@@ -321,13 +321,41 @@ Electron 探针包含计数按钮、文本 `<input>`、原生 `<select>` 和数�
 
 选项验收后，拖动选中的文本曾触发 `wl_data_device_manager.create_data_source` 的空处理器，导致来宾桥断开。现在桥保留 GTK 所需的 data device，创建惰性数据源，取消剪贴板和拖放操作，并完成已排队的拖动图标缓冲释放与帧回调。Electron 数据源创建和退出、拖动图标协议重放、GTK 菜单回归均已验证；真人拖动尚未复测，实际数据传输仍未实现。
 
+### Qt / Electron：原生 resize 与关闭
+
+Intel Mac / HVF，以 `NSWindow.setContentSize` 和 `performClose(nil)` 驱动真实客户端。这里的 resize 指窗口内容区尺寸，不是页面 zoom；操作为程序化 AppKit 调用，不是人工拖边或点红钮。
+
+| 客户端 / 宿主模式 | 改尺寸 | 原生关闭 |
+|---|---|---|
+| Qt Widgets 6.8.3 / `--weston` | Qt 确认 `configure(160,120)`，触发 resize 和重绘；同一 surface 新帧 19,200 像素全部匹配，2× backing 为 320×240。configure 发出前曾提交一帧旧尺寸 96×80 | Qt 收到一次 `closeEvent`，退出码 0；宿主 `CLOSED`、`CLEANUP_OK`，来宾 socket 和锁已回收 |
+| Electron 42.11.18 / `--weston` | renderer 从 240×160 变为 320×280，zoom 和 DPR 均为 1；实际 SHM 为 352×322，包含 `(16,10)` 内容偏移。宿主按整缓冲改窗，未保持请求的 320×280 | `xdg_toplevel.close` → `BrowserWindow.close` 事件 → `beforeunload` → `closed`；Electron 正常退出，窗口与会话回收 |
+| 同一 Electron / `--menu-input-host` | 根窗未启用 `.resizable`，强制改 AppKit 尺寸不发 configure；旧尺寸重绘触发 `invalid TREE_FRAME geometry` | 根窗未启用 `.closable`；`performClose` 未发关闭请求，仅 watchdog 退出 |
+
+下一步让输入宿主共用原生 resize/close 回程；按提交的 XDG 内容几何而非 SHM 外框设置窗口，并避免在途旧帧回写用户请求的尺寸。验证后再做真人连续拖边与关闭。证据：`/tmp/scl-qt-window-controls/` 和 `/tmp/scl-electron-window-controls/{menu,menu-close,weston}/`。
+
+### Electron 单窗动画帧率
+
+Intel i9-9980HK / macOS 14.8.9，QEMU/HVF（2 vCPU、4 GiB），Electron 42.11.18 / Chromium 148。使用 Wayland 软件渲染（`--disable-gpu`），来宾通过 SHM 提交，M2 通过 DAX 转交 AppKit。Content 608×438，实际缓冲 640×480，scale 1。每种负载各运行一次，预热约 2 秒，采样约 10 秒。
+
+| 负载 | 页面 rAF（次/秒） | AppKit 确认帧率 | AppKit 帧间隔 p95 / 最大 |
+|---|---:|---:|---:|
+| CSS transform 位移 | 84.7 | 84.7 FPS | 16.0 / 29.7 ms |
+| Canvas 2D 全画布清底、重绘 96 个矩形 | 78.4 | 78.6 FPS | 18.6 / 35.7 ms |
+
+| 负载 | 宿主 QEMU CPU / 峰值 RSS | 宿主 AppKit CPU / 峰值 RSS | 来宾 Electron CPU / 峰值 RSS | 来宾桥 CPU / 峰值 RSS |
+|---|---:|---:|---:|---:|
+| CSS 位移 | 36.4% / 2452 MiB | 19.4% / 58.6 MiB | 19.0% / 580.6 MiB | 3.3% / 3.6 MiB |
+| Canvas 2D | 41.4% / 2462 MiB | 18.2% / 57.4 MiB | 23.4% / 580.9 MiB | 3.0% / 3.6 MiB |
+
+CPU 按单逻辑核为 100%；RSS 为采样峰值，Electron 为多进程 RSS 之和（共享页可能重复计入），来宾用量也不应再与宿主 QEMU 相加。宿主按 `TREE_FRAME_OK` 统计，每帧确认后才回 ACK；该速率不是屏幕实际呈现帧率。两组平均均高于 60 帧/秒，但 Canvas 的 p95 帧间隔超过 16.7 ms。两组均以 `ELECTRON_RC=0`、`CLEANUP_OK` 结束。原始日志和临时探针保留在 `/tmp/scl-electron-fps/`，未入库。
+
 ### 协议诊断侧车
 
 运行 M2 smoke 时加 `--sidecar-port 8765`，用 `curl 'http://localhost:8765/events?level=warning'` 查询。驱动通过非阻塞匿名管道发送脱敏事件，退出后仍可查询 10 分钟。对独立 C 进程可用侧车的 `--fifo` 模式，直接写入 NDJSON。接口和处置规则见 [protocol-diagnostics skill](../../../.agents/skills/protocol-diagnostics/SKILL.md)。
 
 ### 共享路径后续验收
 
-- Qt 输入与 popup，Qt 和 Electron 的缩放、原生关闭回程，Qt Quick 和 Electron GPU 渲染。
+- Qt 输入与 popup，Electron 输入宿主的 resize/close、两套工具包真人连续拖边和关闭；Qt Quick 和 Electron GPU 渲染。
 - Broader toolkit popup compatibility, nested grabs, outside clicks beyond managed windows, nested popups, movement and constraint adjustment; subsurface stacking, synchronization and teardown; real region, clipboard and drag-and-drop semantics.
 - Physical continuous edge drag, XDG resizing state and final-state delivery, and arbitrary event interleavings (including unmap or close with a frame in flight). The burst above tests scripted AppKit resize coalescing, not a drag gesture or refresh cadence.
 - Display scanout, output enter/leave and display migration, dynamic/fractional scaling, transforms and viewporter. Native 2× backing was verified separately on the i9 host.
