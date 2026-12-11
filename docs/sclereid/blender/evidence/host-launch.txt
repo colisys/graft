@@ -1,0 +1,39 @@
+blender-4.5.17-macos-x64.dmg: SHA256 verified 52aacbe2adcde47d49634e48ae8097eab740a5522fb2c5ab76721753cb92cbba
+APP_CODESIGN_OK
+ProductName:		macOS
+ProductVersion:		13.7.8
+BuildVersion:		22H730
+sw_vers rc= 0
+Graphics/Displays:
+
+    Intel HD Graphics 4000:
+
+      Chipset Model: Intel HD Graphics 4000
+      Type: GPU
+      Bus: Built-In
+      VRAM (Dynamic, Max): 1536 MB
+      Vendor: Intel
+      Device ID: 0x0166
+      Revision ID: 0x0009
+      Metal Support: Metal 2
+      Displays:
+        Color LCD:
+          Display Type: LCD
+          Resolution: 1280 x 800
+          UI Looks like: 1280 x 800
+          Framebuffer Depth: 24-Bit Color (ARGB8888)
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Automatically Adjust Brightness: Yes
+          Connection Type: Internal
+
+system_profiler SPDisplaysDataType rc= 0
+/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/dmg-extracted/Blender/Blender.app/Contents/MacOS/Blender: Mach-O 64-bit executable x86_64
+file /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/dmg-extracted/Blender/Blender.app/Contents/MacOS/Blender rc= 0
+/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/dmg-extracted/Blender/Blender.app/Contents/MacOS/Blender --factory-startup --disable-autoexec --version
+HOST_VERSION_TIMEOUT=30s
+/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/dmg-extracted/Blender/Blender.app/Contents/MacOS/Blender --factory-startup --disable-autoexec --debug-gpu --python-exit-code 22 --python /Users/spikefeng/Graft/exp-wayland/docs/sclereid/blender/scene.py
+HOST_GUI_TIMEOUT=40s
+/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/dmg-extracted/Blender/Blender.app/Contents/MacOS/Blender --factory-startup --disable-autoexec --background --threads 2 --python-exit-code 22 --python /Users/spikefeng/Graft/exp-wayland/docs/sclereid/blender/scene.py
+HOST_CPU_RC=0

@@ -1,0 +1,35 @@
+window=3773 scale=1.0
+PORT=51798
+calibrated offset=6475776 bytes=1052672 PROT_READ MAP_SHARED
+digest seq=1 rgba=b35ba01ed7cb2c22 capture=46058b97fed9853e
+captured seq=1 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=2 rgba=33e41552a72944a2 capture=47a56c2dd697a7be
+captured seq=2 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=3 rgba=7055a9ea1216a322 capture=0f0e9a7c6675803e
+captured seq=3 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=4 rgba=7c47585a06183562 capture=410916803f1bb43e
+captured seq=4 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=5 rgba=73652aa52e623de2 capture=4d5244f7217d9ebe
+captured seq=5 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=6 rgba=d6ffa87da0d8e062 capture=e1b6595941be713e
+captured seq=6 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=7 rgba=305f347068adb4e2 capture=165b53db891999be
+captured seq=7 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=8 rgba=793e9f8e8da300a2 capture=c52ad5b9c8c8847e
+captured seq=8 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=9 rgba=d4e0c7a5d8ee7b22 capture=0992978ad0f972fe
+captured seq=9 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=10 rgba=d3f6efb22863aba2 capture=65d81892cb6b417e
+captured seq=10 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=11 rgba=91dad1711339f222 capture=d29ba66f38956dfe
+captured seq=11 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=12 rgba=1fac5aac3d7f2b62 capture=04962273113ba1fe
+captured seq=12 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=13 rgba=26c365eaebdef7e2 capture=6b84f15c1651387e
+captured seq=13 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=14 rgba=7a64aacfd83fd662 capture=a543654c13de5efe
+captured seq=14 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=15 rgba=e3bd6fb6262a6ee2 capture=348e00407ded337e
+captured seq=15 lit=36064 red_sum=5877669 tries=1 absolute_error=17846
+digest seq=16 rgba=d77c9fba0f69cde2 capture=066918bbd3a35bfe
+captured seq=16 lit=36064 red_sum=5877669 tries=1 absolute_error=17846

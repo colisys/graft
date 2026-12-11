@@ -1,0 +1,12 @@
+ProductName:		macOS
+ProductVersion:		13.7.8
+BuildVersion:		22H730
+14.2
+4.7.5
+QEMU emulator version 10.0.2
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+T _spice_display_channel_get_gl_scanout
+T _spice_display_channel_gl_draw_done
+extern CGLError CGLTexImageIOSurface2D(CGLContextObj ctx, GLenum target, GLenum internal_format,
+- (nullable id <MTLTexture>)newTextureWithDescriptor:(MTLTextureDescriptor *)descriptor iosurface:(IOSurfaceRef)iosurface plane:(NSUInteger)plane API_AVAILABLE(macos(10.11), ios(11.0));
+IOSurfaceRef _Nullable IOSurfaceLookup(IOSurfaceID csid) CF_RETURNS_RETAINED

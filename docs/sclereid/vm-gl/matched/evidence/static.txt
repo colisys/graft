@@ -1,0 +1,2 @@
+All checks passed!
+Source whitespace, Python lint, shell syntax OK

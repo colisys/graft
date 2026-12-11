@@ -1,0 +1,47 @@
+QEMU emulator version 10.0.2
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+Available display backend types:
+none
+egl-headless
+spice-app
+dbus
+
+Some display backends support suboptions, which can be set with
+   -display backend,option=value,option=value...
+For a short list of the suboptions for each display, see the top-level -help output; more detail is in the documentation.
+name "virtio-gpu-gl-device", bus virtio-bus
+name "virtio-gpu-gl-pci", bus PCI, alias "virtio-gpu-gl"
+name "virtio-ramfb-gl", bus PCI
+name "virtio-vga-gl", bus PCI
+spice options:
+  addr=<str>
+  agent-mouse=<bool (on/off)>
+  disable-agent-file-xfer=<bool (on/off)>
+  disable-copy-paste=<bool (on/off)>
+  disable-ticketing=<bool (on/off)>
+  display=<str>
+  gl=<bool (on/off)>
+  head=<num>
+  image-compression=<str>
+  ipv4=<bool (on/off)>
+  ipv6=<bool (on/off)>
+  jpeg-wan-compression=<str>
+  password-secret=<str>
+  plaintext-channel=<str>
+  playback-compression=<bool (on/off)>
+  port=<num>
+  rendernode=<str>
+  sasl=<bool (on/off)>
+  seamless-migration=<bool (on/off)>
+  streaming-video=<str>
+  tls-channel=<str>
+  tls-ciphers=<str>
+  tls-port=<num>
+  unix=<bool (on/off)>
+  x509-cacert-file=<str>
+  x509-cert-file=<str>
+  x509-dh-key-file=<str>
+  x509-dir=<str>
+  x509-key-file=<str>
+  x509-key-password=<str>
+  zlib-glz-wan-compression=<str>

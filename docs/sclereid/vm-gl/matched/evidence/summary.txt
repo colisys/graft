@@ -1,0 +1,4 @@
+tcp 256: 158 frames, 41418752 RGBA bytes, median 163.8112 ms/frame
+tcp 512: 158 frames, 165675008 RGBA bytes, median 455.6502 ms/frame
+dax 256: 158 frames, 41418752 RGBA bytes, median 84.3685 ms/frame
+dax 512: 158 frames, 165675008 RGBA bytes, median 124.9196 ms/frame

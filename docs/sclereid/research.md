@@ -29,6 +29,34 @@ rutabaga 的 Vulkan + Wayland 路径另有 Linux 参考要求：host 6.13+、gue
 | Guest 渲染 | 核对 Colima/Lima 的 VMM 与有效配置；检查 virtio-gpu、`/dev/dri/renderD*`、capset、容器权限。用 EGL、`glxinfo -B`（GLX 对照）或 `vulkaninfo --summary` 检查驱动，配合离屏回读和宿主 GPU 活动。 |
 | 跨 VM 呈现 | 在同机验证双窗、同步和退出重连，与软件路径比较帧时间和内存峰值。零拷贝路径逐项验证格式/modifier、资源导入、生产者 fence、消费完成及回收；否则保留复制路径。 |
 
+## Intel HD 4000：Metal 与 QEMU GPU 最小对照
+
+macOS 13.7.8、QEMU 11.1.3，使用同一份校验过的 Alpine 3.22.2 ISO（Linux `6.12.51-0-lts`）。分别启动 `-machine q35,accel=hvf -cpu host -nic none -vga none -display none -device <model>`，通过串口运行 `modprobe virtio_gpu`，检查 PCI 驱动、`/dev/dri` 和 `dmesg`，最后经 QMP 退出。未使用 Colima。
+
+| 对照 | 实测 |
+|---|---|
+| macOS 宿主 Metal | 显式枚举到 Intel HD Graphics 4000，提交 `out[i] = i * 3 + 7` 的计算任务，GPU 完成后回读 **256/256** 正确。 |
+| Alpine + `apple-gfx-pci` | 枚举到 `106b:eeee`，未绑定驱动，无 `/dev/dri`。该设备对接宿主 `ParavirtualizedGraphics.framework`，上游源码注明主要面向 x86-64 macOS guest [10]；本次没有运行 macOS guest。 |
+| Alpine + `virtio-gpu-pci` | `1af4:1050` 绑定 `virtio-pci`/`virtio_gpu`，有 `card0` 和 `renderD128`，但内核报告 `-virgl -resource_blob -host_visible`，capset 数为 0。 |
+| `virtio-gpu-gl-pci` / `virtio-vga-gl` | 本机 QEMU 构建不含这两个设备；上游支持可选后端，不意味着这个 Darwin 构建可用。 |
+
+另以同一 ISO 启动无显卡、无网络的 guest，用 QEMU `-serial unix:serial` 串口做最小协作调用。Alpine 从 `/dev/urandom` 取种子 `22985`，发送 `METAL_REQ 22985`。宿主使用 `MTLCopyAllDevices()` 显式选中 HD 4000，提交固定 Metal 内核 `v[0] = v[0] * 7 + 42`，等待 `.completed` 后回传 `160937`；guest 用整数运算独立比对后报告 `GUEST_METAL_RPC_OK 160937`，QMP 正常退出。
+
+这证明 **Linux 请求能触发宿主 Metal 并收到正确结果**，不是在 Linux 内加载 `Metal.framework`，也未验证 virtio-gpu 3D 或图形性能。下一阶段应以标准 EGL/Vulkan 客户端、非软件 renderer 与像素回读为验收，不用自定义计算请求替代。
+
+### HD 4000 来宾标准 API：离屏像素回读
+
+同一台 i5-3210M / macOS 13.7.8，MacPorts QEMU 11.1.3，`q35,accel=hvf -cpu host -vga none -device virtio-gpu-pci -display none`。使用上述 standard ISO、一次性 RAM 根文件系统和 QEMU 用户态网络，APK 从 Alpine v3.22/main 经宿主 HTTPS 下载，来宾 apk 检查签名；未使用 Colima。Mesa 25.1.9-r0，Vulkan loader 1.4.313.0-r0。[探针、启动与校验命令](pixels/README.md)。
+
+| 来宾程序 | 实测身份 | 回读的 RGBA8 像素（按返回顺序，每组 4 字节） |
+|---|---|---|
+| EGL surfaceless + GLES pbuffer；逐像素 scissor clear 后 `glReadPixels` | `Mesa Project`；`llvmpipe (LLVM 20.1.8, 256 bits)`；`OpenGL ES 3.2 Mesa 25.1.9` | `ff0000ff 00ff00ff 0000ffff ffffffff` |
+| Vulkan；两层 optimal RGBA8 image 分别 clear，barrier、copy 到 staging buffer、queue wait 后 map | `lvp_icd.x86_64.json`；`llvmpipe (LLVM 20.1.8, 256 bits)`，type 4 (CPU)，vendor `0x10005`，device `0x0000`，driver `104861705` | `ff00ffff ff00ffff 00ffffff 00ffffff` |
+
+宿主独立按固定色表比对串口回读，两项均 16/16 字节相符。这是标准 API 的软件实现，不是 GPU 透传、shader 性能或屏幕呈现测试。仅放行 virtio DRI 驱动、指定 virgl 后，能打开 renderD128，但 `gbm_create_device` 返回 NULL（退出 2）。Vulkan 只加载实际安装的 Intel ANV/HASVK manifest，排除 lvp，`vkEnumeratePhysicalDevices` 返回 `VK_ERROR_INITIALIZATION_FAILED` (-3，退出 2)；该来宾没有 Venus manifest。两种硬件尝试均未产生像素。内核实报 `-virgl +edid -resource_blob -host_visible`、cap sets 0。
+
+`qemu-system-x86_64 -accel help` 列出 tcg/hvf；`-display help` 仅 none/curses/cocoa/spice-app；`-display cocoa,gl=on` 报构建未启用 OpenGL。`-device …,help` 拒绝 virtio-gpu-gl-pci、virtio-vga-gl、virtio-gpu-rutabaga-pci。按 [QEMU macOS 安装指引](https://www.qemu.org/download/) 检查本机发行渠道：PATH 只有 `/opt/local/bin/qemu-system-x86_64`，MacPorts 安装的四个版本都没有 `+gl`，未发现 Homebrew 安装的 QEMU。`port variants qemu` 确实提供 `gl`，portfile 要求 `libepoxy +egl` 和 `virglrenderer`；未安装这些 port，未改宿主构建。第三方 UTM 4.7.5 有 x86_64 QEMU 和 virglrenderer framework，但其 QEMULauncher 直接加载该 framework 执行 `--version`、`-device help` 均以 SIGILL 退出；未测试 UTM GUI。结论仅限本次可运行的本机配置，不排除其他构建或宿主。
+
 ## 本机 OpenGL/EGL 缓冲验证
 
 Intel i9-9980HK / macOS 14.8.9 / QEMU 11.1.3 HVF，Alpine 3.22.2、Mesa 25.1.9、Weston 14.0.2。`-vga none -device virtio-gpu-pci -display none` 下出现 `card0` 和 `renderD128`，内核报告 `-virgl -resource_blob`、capset 数 0；本机 QEMU 不提供 `virtio-gpu-gl-pci`。
@@ -78,3 +106,4 @@ Graft 为 GPL-3.0-or-later。发版前按仅调用、链接和随包分发列出
 [7]: https://gitlab.freedesktop.org/virgl/virglrenderer/-/blob/main/COPYING
 [8]: https://github.com/google/gfxstream/blob/main/LICENSE
 [9]: https://github.com/magma-gpu/rutabaga_gfx/blob/main/Cargo.toml
+[10]: https://github.com/qemu/qemu/blob/master/hw/display/apple-gfx-pci.m

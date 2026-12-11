@@ -1,0 +1,24 @@
+Darwin MBP.local 22.6.0 Darwin Kernel Version 22.6.0: Tue Jul 15 08:22:28 PDT 2025; root:xnu-8796.141.3.713.2~2/RELEASE_X86_64 x86_64
+ProductName:		macOS
+ProductVersion:		13.7.8
+BuildVersion:		22H730
+#!/bin/sh
+exec "/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/vm-launch/launcher" "/Applications/UTM.app/Contents/Frameworks/qemu-x86_64-softmmu.framework/qemu-x86_64-softmmu" -L /Applications/UTM.app/Contents/Resources/qemu "$@"
+Executable=/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/vm-launch/launcher
+Warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.hypervisor</key><true/></dict></plist>
+QEMU emulator version 10.0.2
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+cbcbc84d14a34f657719470408bb295b32ba2768d4eb4d96fa5924f4cdd9d023  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/vm-launch/launcher
+6eb498e1898d138e8a493eae901a580ddc3c1c105bd9ddc84cb9f820855958e7  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/vmlinuz
+022fdfd8789d639d48aa5a90715ef4e34f4b53732b2465c5b1486d2067258b10  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/initramfs
+0c85a2c881a395536c5de8885fb342d3b6f03dbc4bbca846583c3199c36d607d  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/matched.q5PnCy/dax-server
+114332bcd2e91419671dd6f19d2fd0dcc9fe190ee50737474daf9cfedd490e52  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/matched.q5PnCy/tcp-server
+a413697335e2cccba83caba4441eeb2de40a624b8f68d19bab89ed88402210f9  docs/sclereid/scene/gl.c
+fce7681883e2fd2cc960221a8a734ceb5020334307d6326d6bf3e31f0c306edf  docs/sclereid/scene/scene.h
+700aaf5dae42e1925a086f67c061391d3b77aff1fdad8c1f21dea1ec4ed8e02d  docs/sclereid/scene/window.m
+ecb21c0010b6a09966f8ec47eb06119da4bed2d6c2569a9358f64bc31354e047  docs/sclereid/vm-gl/matched/dax-client.c
+1310903c10b110a6fe700ada3cb2c37d33cf821ac1e661cf4a270c7f39df9d57  docs/sclereid/vm-gl/matched/dax-server.m
+f6a265f0696d328c8f87814a0d6bfa362d1434e500cb80a48796b1c9d204cee0  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/alpine-standard-3.22.2-x86_64.iso
+0c85a2c881a395536c5de8885fb342d3b6f03dbc4bbca846583c3199c36d607d  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/matched.Xx3dlg/dax-server
+114332bcd2e91419671dd6f19d2fd0dcc9fe190ee50737474daf9cfedd490e52  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/matched.Xx3dlg/tcp-server

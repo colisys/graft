@@ -1,0 +1,16 @@
+PORT=62916
+window=3730 width=256 scale=1.0 screenCapturePreflight=1
+calibrated offset=6475776 bytes=1052672 PROT_READ MAP_SHARED
+image width=256 lit=36064 red_sum=5877669
+width=256 seq=9..38 captures=30 submit_ms/frame=69.2301 validated_ms/frame=93.7283
+width=256 seq=39..68 captures=30 submit_ms/frame=65.4371 validated_ms/frame=88.8430
+width=256 seq=69..98 captures=30 submit_ms/frame=57.3162 validated_ms/frame=77.6552
+width=256 seq=99..128 captures=30 submit_ms/frame=55.4788 validated_ms/frame=77.1306
+width=256 seq=129..158 captures=30 submit_ms/frame=62.4482 validated_ms/frame=84.2683
+window=3735 width=512 scale=1.0 screenCapturePreflight=1
+image width=512 lit=144368 red_sum=23521780
+width=512 seq=9..38 captures=30 submit_ms/frame=79.0262 validated_ms/frame=136.3200
+width=512 seq=39..68 captures=30 submit_ms/frame=79.2147 validated_ms/frame=124.2990
+width=512 seq=69..98 captures=30 submit_ms/frame=82.4450 validated_ms/frame=141.1524
+width=512 seq=99..128 captures=30 submit_ms/frame=70.5817 validated_ms/frame=118.0945
+width=512 seq=129..158 captures=30 submit_ms/frame=71.0597 validated_ms/frame=113.1029

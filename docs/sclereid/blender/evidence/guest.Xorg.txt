@@ -1,0 +1,237 @@
+[    64.898]
+X.Org X Server 1.21.1.11
+X Protocol Version 11, Revision 0
+[    64.898] Current Operating System: Linux localhost 6.12.51-0-lts #1-Alpine SMP PREEMPT_DYNAMIC 2025-10-07 15:12:03 x86_64
+[    64.898] Kernel command line: console=ttyS0 modules=loop,squashfs,sd-mod,usb-storage
+[    64.898] xorg-server 2:21.1.12-1ubuntu1.9 (For technical support please see http://www.ubuntu.com/support)
+[    64.898] Current version of pixman: 0.42.2
+[    64.898] 	Before reporting problems, check http://wiki.x.org
+	to make sure that you have the latest version.
+[    64.898] Markers: (--) probed, (**) from config file, (==) default setting,
+	(++) from command line, (!!) notice, (II) informational,
+	(WW) warning, (EE) error, (NI) not implemented, (??) unknown.
+[    64.898] (++) Log file: "/root/Xorg.txt", Time: Fri Dec 11 03:40:06 2026
+[    64.936] (++) Using config file: "/root/modesetting.conf"
+[    64.936] (==) Using system config directory "/usr/share/X11/xorg.conf.d"
+[    64.938] (==) No Layout section.  Using the first Screen section.
+[    64.938] (==) No screen section available. Using defaults.
+[    64.938] (**) |-->Screen "Default Screen Section" (0)
+[    64.938] (**) |   |-->Monitor "<default monitor>"
+[    64.947] (==) No device specified for screen "Default Screen Section".
+	Using the first device section listed.
+[    64.947] (**) |   |-->Device "VirtIO"
+[    64.947] (==) No monitor specified for screen "Default Screen Section".
+	Using a default monitor configuration.
+[    64.947] (**) Allowing byte-swapped clients
+[    64.947] (==) Automatically adding devices
+[    64.947] (==) Automatically enabling devices
+[    64.947] (==) Automatically adding GPU devices
+[    64.947] (==) Automatically binding GPU devices
+[    64.947] (==) Max clients allowed: 256, resource mask: 0x1fffff
+[    64.955] (WW) The directory "/usr/share/fonts/X11/cyrillic" does not exist.
+[    64.955] 	Entry deleted from font path.
+[    64.955] (WW) The directory "/usr/share/fonts/X11/100dpi/" does not exist.
+[    64.955] 	Entry deleted from font path.
+[    64.955] (WW) The directory "/usr/share/fonts/X11/75dpi/" does not exist.
+[    64.955] 	Entry deleted from font path.
+[    64.955] (WW) The directory "/usr/share/fonts/X11/Type1" does not exist.
+[    64.955] 	Entry deleted from font path.
+[    64.955] (WW) The directory "/usr/share/fonts/X11/100dpi" does not exist.
+[    64.955] 	Entry deleted from font path.
+[    64.955] (WW) The directory "/usr/share/fonts/X11/75dpi" does not exist.
+[    64.955] 	Entry deleted from font path.
+[    64.955] (==) FontPath set to:
+	/usr/share/fonts/X11/misc,
+	built-ins
+[    64.955] (==) ModulePath set to "/usr/lib/xorg/modules"
+[    64.955] (II) The server relies on udev to provide the list of input devices.
+	If no devices become available, reconfigure udev or disable AutoAddDevices.
+[    64.955] (II) Loader magic: 0x55a24166f020
+[    64.955] (II) Module ABI versions:
+[    64.955] 	X.Org ANSI C Emulation: 0.4
+[    64.955] 	X.Org Video Driver: 25.2
+[    64.955] 	X.Org XInput driver : 24.4
+[    64.955] 	X.Org Server Extension : 10.0
+[    64.957] (EE) dbus-core: error connecting to system bus: org.freedesktop.DBus.Error.FileNotFound (Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory)
+[    64.957] (--) using VT number 7
+
+[    64.957] (II) systemd-logind: logind integration requires -keeptty and -keeptty was not provided, disabling logind integration
+[    64.963] (II) xfree86: Adding drm device (/dev/dri/card0)
+[    64.963] (II) Platform probe for /sys/devices/pci0000:00/0000:00:02.0/drm/card0
+[    65.010] (--) PCI:*(0@0:2:0) 1af4:1050:1af4:1100 rev 1, Mem @ 0xfe000000/8388608, 0xe00004000/16384, 0xfebd0000/4096, BIOS @ 0x????????/131072
+[    65.011] (II) LoadModule: "glx"
+[    65.024] (II) Loading /usr/lib/xorg/modules/extensions/libglx.so
+[    65.145] (II) Module glx: vendor="X.Org Foundation"
+[    65.147] 	compiled for 1.21.1.11, module version = 1.0.0
+[    65.147] 	ABI class: X.Org Server Extension, version 10.0
+[    65.147] (II) LoadModule: "modesetting"
+[    65.148] (II) Loading /usr/lib/xorg/modules/drivers/modesetting_drv.so
+[    65.165] (II) Module modesetting: vendor="X.Org Foundation"
+[    65.165] 	compiled for 1.21.1.11, module version = 1.21.1
+[    65.165] 	Module class: X.Org Video Driver
+[    65.165] 	ABI class: X.Org Video Driver, version 25.2
+[    65.165] (II) modesetting: Driver for Modesetting Kernel Drivers: kms
+[    65.237] (II) modeset(0): using drv /dev/dri/card0
+[    65.237] (II) modeset(0): Creating default Display subsection in Screen section
+	"Default Screen Section" for depth/fbbpp 24/32
+[    65.237] (==) modeset(0): Depth 24, (==) framebuffer bpp 32
+[    65.237] (**) modeset(0): Option "AccelMethod" "none"
+[    65.237] (==) modeset(0): RGB weight 888
+[    65.237] (==) modeset(0): Default visual is TrueColor
+[    65.237] (**) modeset(0): glamor disabled
+[    65.237] (II) modeset(0): ShadowFB: preferred NO, enabled NO
+[    65.237] (II) modeset(0): Output Virtual-1 has no monitor section
+[    65.276] (II) modeset(0): EDID for output Virtual-1
+[    65.276] (II) modeset(0): Manufacturer: RHT  Model: 1234  Serial#: 0
+[    65.276] (II) modeset(0): Year: 2014  Week: 42
+[    65.276] (II) modeset(0): EDID Version: 1.4
+[    65.276] (II) modeset(0): Digital Display Input
+[    65.276] (II) modeset(0): 8 bits per channel
+[    65.276] (II) modeset(0): Digital interface is DisplayPort
+[    65.276] (II) modeset(0): Max Image Size [cm]: horiz.: 32  vert.: 20
+[    65.276] (II) modeset(0): Gamma: 2.20
+[    65.276] (II) modeset(0): No DPMS capabilities specified
+[    65.276] (II) modeset(0): Supported color encodings: RGB 4:4:4
+[    65.276] (II) modeset(0): Default color space is primary color space
+[    65.276] (II) modeset(0): First detailed timing is preferred mode
+[    65.276] (II) modeset(0): Preferred mode is native pixel format and refresh rate
+[    65.276] (II) modeset(0): redX: 0.640 redY: 0.330   greenX: 0.300 greenY: 0.600
+[    65.276] (II) modeset(0): blueX: 0.150 blueY: 0.060   whiteX: 0.312 whiteY: 0.329
+[    65.276] (II) modeset(0): Supported established timings:
+[    65.276] (II) modeset(0): 640x480@60Hz
+[    65.276] (II) modeset(0): 800x600@60Hz
+[    65.276] (II) modeset(0): 1024x768@60Hz
+[    65.276] (II) modeset(0): Manufacturer's mask: 0
+[    65.276] (II) modeset(0): Supported standard timings:
+[    65.276] (II) modeset(0): #0: hsize: 2048  vsize 1152  refresh: 60  vid: 49377
+[    65.276] (II) modeset(0): #1: hsize: 1920  vsize 1080  refresh: 60  vid: 49361
+[    65.276] (II) modeset(0): #2: hsize: 1920  vsize 1200  refresh: 60  vid: 209
+[    65.276] (II) modeset(0): #3: hsize: 1600  vsize 1200  refresh: 60  vid: 16553
+[    65.276] (II) modeset(0): #4: hsize: 1680  vsize 1050  refresh: 60  vid: 179
+[    65.276] (II) modeset(0): #5: hsize: 1440  vsize 900  refresh: 60  vid: 149
+[    65.276] (II) modeset(0): #6: hsize: 1280  vsize 1024  refresh: 60  vid: 32897
+[    65.276] (II) modeset(0): #7: hsize: 1280  vsize 960  refresh: 60  vid: 16513
+[    65.276] (II) modeset(0): Supported detailed timing:
+[    65.276] (II) modeset(0): clock: 107.3 MHz   Image Size:  325 x 203 mm
+[    65.276] (II) modeset(0): h_active: 1280  h_sync: 1600  h_sync_end 1638 h_blank_end 1728 h_border: 0
+[    65.276] (II) modeset(0): v_active: 800  v_sync: 804  v_sync_end 808 v_blanking: 828 v_border: 0
+[    65.276] (II) modeset(0): Established timings III: (not decoded)
+[    65.276] (II) modeset(0): Ranges: V min: 50 V max: 125 Hz, H min: 30 H max: 160 kHz,
+[    65.276] (II) modeset(0): Monitor name: QEMU Monitor
+[    65.276] (II) modeset(0): Number of EDID sections to follow: 1
+[    65.276] (II) modeset(0): EDID (in hex):
+[    65.276] (II) modeset(0): 	00ffffffffffff004914341200000000
+[    65.278] (II) modeset(0): 	2a180104a520147806ee91a3544c9926
+[    65.278] (II) modeset(0): 	0f5054210800e1c0d1c0d100a940b300
+[    65.278] (II) modeset(0): 	950081808140ea2900c051201c304026
+[    65.278] (II) modeset(0): 	444045cb10000018000000f7000a0040
+[    65.278] (II) modeset(0): 	82002820000000000000000000fd0032
+[    65.278] (II) modeset(0): 	7d1ea0ff010a202020202020000000fc
+[    65.278] (II) modeset(0): 	0051454d55204d6f6e69746f720a013a
+[    65.278] (II) modeset(0): 	02030b00467d6560591f610000001000
+[    65.278] (II) modeset(0): 	00000000000000000000000000000000
+[    65.278] (II) modeset(0): 	10000000000000000000000000000000
+[    65.278] (II) modeset(0): 	00001000000000000000000000000000
+[    65.278] (II) modeset(0): 	00000000100000000000000000000000
+[    65.278] (II) modeset(0): 	00000000000010000000000000000000
+[    65.278] (II) modeset(0): 	00000000000000001000000000000000
+[    65.278] (II) modeset(0): 	0000000000000000000000000000002f
+[    65.278] (II) modeset(0): Printing probed modes for output Virtual-1
+[    65.278] (II) modeset(0): Modeline "1280x800"x75.0  107.30  1280 1600 1638 1728  800 804 808 828 -hsync -vsync (62.1 kHz eP)
+[    65.278] (II) modeset(0): Modeline "5120x2160"x50.0  742.50  5120 6216 6304 6600  2160 2168 2178 2250 +hsync +vsync (112.5 kHz e)
+[    65.278] (II) modeset(0): Modeline "4096x2160"x50.0  594.00  4096 5064 5152 5280  2160 2168 2178 2250 +hsync +vsync (112.5 kHz e)
+[    65.278] (II) modeset(0): Modeline "3840x2160"x60.0  594.00  3840 4016 4104 4400  2160 2168 2178 2250 +hsync +vsync (135.0 kHz e)
+[    65.278] (II) modeset(0): Modeline "3840x2160"x50.0  594.00  3840 4896 4984 5280  2160 2168 2178 2250 +hsync +vsync (112.5 kHz e)
+[    65.278] (II) modeset(0): Modeline "3840x2160"x59.9  593.41  3840 4016 4104 4400  2160 2168 2178 2250 +hsync +vsync (134.9 kHz e)
+[    65.278] (II) modeset(0): Modeline "1920x1440"x60.0  234.00  1920 2048 2256 2600  1440 1441 1444 1500 -hsync +vsync (90.0 kHz e)
+[    65.278] (II) modeset(0): Modeline "2560x1080"x50.0  185.62  2560 3108 3152 3300  1080 1084 1089 1125 +hsync +vsync (56.2 kHz e)
+[    65.278] (II) modeset(0): Modeline "1856x1392"x60.0  218.25  1856 1952 2176 2528  1392 1393 1396 1439 -hsync +vsync (86.3 kHz e)
+[    65.278] (II) modeset(0): Modeline "1792x1344"x60.0  204.75  1792 1920 2120 2448  1344 1345 1348 1394 -hsync +vsync (83.6 kHz e)
+[    65.278] (II) modeset(0): Modeline "2048x1152"x60.0  162.00  2048 2074 2154 2250  1152 1153 1156 1200 +hsync +vsync (72.0 kHz e)
+[    65.278] (II) modeset(0): Modeline "1920x1200"x59.9  193.25  1920 2056 2256 2592  1200 1203 1209 1245 -hsync +vsync (74.6 kHz e)
+[    65.278] (II) modeset(0): Modeline "1920x1080"x60.0  148.50  1920 2008 2052 2200  1080 1084 1089 1125 -hsync -vsync (67.5 kHz e)
+[    65.278] (II) modeset(0): Modeline "1920x1080"x50.0  148.50  1920 2448 2492 2640  1080 1084 1089 1125 +hsync +vsync (56.2 kHz e)
+[    65.278] (II) modeset(0): Modeline "1600x1200"x60.0  162.00  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (75.0 kHz e)
+[    65.278] (II) modeset(0): Modeline "1680x1050"x60.0  146.25  1680 1784 1960 2240  1050 1053 1059 1089 -hsync +vsync (65.3 kHz e)
+[    65.280] (II) modeset(0): Modeline "1400x1050"x60.0  121.75  1400 1488 1632 1864  1050 1053 1057 1089 -hsync +vsync (65.3 kHz e)
+[    65.280] (II) modeset(0): Modeline "1280x1024"x60.0  108.00  1280 1328 1440 1688  1024 1025 1028 1066 +hsync +vsync (64.0 kHz e)
+[    65.280] (II) modeset(0): Modeline "1440x900"x59.9  106.50  1440 1520 1672 1904  900 903 909 934 -hsync +vsync (55.9 kHz e)
+[    65.280] (II) modeset(0): Modeline "1280x960"x60.0  108.00  1280 1376 1488 1800  960 961 964 1000 +hsync +vsync (60.0 kHz e)
+[    65.280] (II) modeset(0): Modeline "1360x768"x60.0   85.50  1360 1424 1536 1792  768 771 777 795 +hsync +vsync (47.7 kHz e)
+[    65.280] (II) modeset(0): Modeline "1280x768"x59.9   79.50  1280 1344 1472 1664  768 771 778 798 -hsync +vsync (47.8 kHz e)
+[    65.280] (II) modeset(0): Modeline "1024x768"x60.0   65.00  1024 1048 1184 1344  768 771 777 806 -hsync -vsync (48.4 kHz e)
+[    65.280] (II) modeset(0): Modeline "800x600"x60.3   40.00  800 840 968 1056  600 601 605 628 +hsync +vsync (37.9 kHz e)
+[    65.280] (II) modeset(0): Modeline "640x480"x60.0   25.20  640 656 752 800  480 490 492 525 -hsync -vsync (31.5 kHz e)
+[    65.280] (II) modeset(0): Modeline "640x480"x59.9   25.18  640 656 752 800  480 490 492 525 -hsync -vsync (31.5 kHz e)
+[    65.280] (II) modeset(0): Output Virtual-1 connected
+[    65.280] (II) modeset(0): Using exact sizes for initial modes
+[    65.280] (II) modeset(0): Output Virtual-1 using initial mode 1280x800 +0+0
+[    65.280] (==) modeset(0): Using gamma correction (1.0, 1.0, 1.0)
+[    65.280] (==) modeset(0): DPI set to (96, 96)
+[    65.280] (II) Loading sub module "fb"
+[    65.280] (II) LoadModule: "fb"
+[    65.280] (II) Module "fb" already built-in
+[    65.386] (==) modeset(0): Backing store enabled
+[    65.386] (==) modeset(0): Silken mouse enabled
+[    65.394] (II) modeset(0): Initializing kms color map for depth 24, 8 bpc.
+[    65.396] (==) modeset(0): DPMS enabled
+[    65.396] (II) Initializing extension Generic Event Extension
+[    65.397] (II) Initializing extension SHAPE
+[    65.397] (II) Initializing extension MIT-SHM
+[    65.397] (II) Initializing extension XInputExtension
+[    65.402] (II) Initializing extension XTEST
+[    65.405] (II) Initializing extension BIG-REQUESTS
+[    65.407] (II) Initializing extension SYNC
+[    65.407] (II) Initializing extension XKEYBOARD
+[    65.409] (II) Initializing extension XC-MISC
+[    65.409] (II) Initializing extension SECURITY
+[    65.410] (II) Initializing extension XFIXES
+[    65.412] (II) Initializing extension RENDER
+[    65.412] (II) Initializing extension RANDR
+[    65.413] (II) Initializing extension COMPOSITE
+[    65.413] (II) Initializing extension DAMAGE
+[    65.413] (II) Initializing extension MIT-SCREEN-SAVER
+[    65.415] (II) Initializing extension DOUBLE-BUFFER
+[    65.415] (II) Initializing extension RECORD
+[    65.415] (II) Initializing extension DPMS
+[    65.419] (II) Initializing extension Present
+[    65.419] (II) Initializing extension DRI3
+[    65.419] (II) Initializing extension X-Resource
+[    65.419] (II) Initializing extension XVideo
+[    65.419] (II) Initializing extension XVideo-MotionCompensation
+[    65.419] (II) Initializing extension SELinux
+[    65.419] (II) SELinux: Disabled on system
+[    65.419] (II) Initializing extension GLX
+[    65.419] (II) AIGLX: Screen 0 is not DRI2 capable
+[    69.450] (II) IGLX: Loaded and initialized swrast
+[    69.451] (II) GLX: Initialized DRISWRAST GL provider for screen 0
+[    69.451] (II) Initializing extension XFree86-VidModeExtension
+[    69.451] (II) Initializing extension XFree86-DGA
+[    69.454] (II) Initializing extension XFree86-DRI
+[    69.454] (II) Initializing extension DRI2
+[    69.454] (II) modeset(0): Damage tracking initialized
+[    69.454] (II) modeset(0): Setting screen physical size to 338 x 211
+[    70.252] (EE) dbus-core: error connecting to system bus: org.freedesktop.DBus.Error.FileNotFound (Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory)
+[    73.170] (II) modeset(0): EDID vendor "RHT", prod id 4660
+[    73.172] (II) modeset(0): Using EDID range info for horizontal sync
+[    73.173] (II) modeset(0): Using EDID range info for vertical refresh
+[    73.173] (II) modeset(0): Printing DDC gathered Modelines:
+[    73.173] (II) modeset(0): Modeline "1280x800"x0.0  107.30  1280 1600 1638 1728  800 804 808 828 -hsync -vsync (62.1 kHz eP)
+[    73.173] (II) modeset(0): Modeline "1280x768"x0.0   79.50  1280 1344 1472 1664  768 771 778 798 -hsync +vsync (47.8 kHz e)
+[    73.173] (II) modeset(0): Modeline "1360x768"x0.0   85.50  1360 1424 1536 1792  768 771 777 795 +hsync +vsync (47.7 kHz e)
+[    73.173] (II) modeset(0): Modeline "1400x1050"x0.0  121.75  1400 1488 1632 1864  1050 1053 1057 1089 -hsync +vsync (65.3 kHz e)
+[    73.173] (II) modeset(0): Modeline "1792x1344"x0.0  204.75  1792 1920 2120 2448  1344 1345 1348 1394 -hsync +vsync (83.6 kHz e)
+[    73.173] (II) modeset(0): Modeline "1856x1392"x0.0  218.25  1856 1952 2176 2528  1392 1393 1396 1439 -hsync +vsync (86.3 kHz e)
+[    73.173] (II) modeset(0): Modeline "1920x1440"x0.0  234.00  1920 2048 2256 2600  1440 1441 1444 1500 -hsync +vsync (90.0 kHz e)
+[    73.173] (II) modeset(0): Modeline "1920x1080"x0.0  148.50  1920 2448 2492 2640  1080 1084 1089 1125 +hsync +vsync (56.2 kHz e)
+[    73.173] (II) modeset(0): Modeline "800x600"x0.0   40.00  800 840 968 1056  600 601 605 628 +hsync +vsync (37.9 kHz e)
+[    73.173] (II) modeset(0): Modeline "640x480"x0.0   25.18  640 656 752 800  480 490 492 525 -hsync -vsync (31.5 kHz e)
+[    73.173] (II) modeset(0): Modeline "1024x768"x0.0   65.00  1024 1048 1184 1344  768 771 777 806 -hsync -vsync (48.4 kHz e)
+[    73.173] (II) modeset(0): Modeline "2048x1152"x60.0  197.97  2048 2184 2408 2768  1152 1153 1156 1192 -hsync +vsync (71.5 kHz e)
+[    73.175] (II) modeset(0): Modeline "1920x1080"x60.0  172.80  1920 2040 2248 2576  1080 1081 1084 1118 -hsync +vsync (67.1 kHz e)
+[    73.175] (II) modeset(0): Modeline "1920x1200"x0.0  193.25  1920 2056 2256 2592  1200 1203 1209 1245 -hsync +vsync (74.6 kHz e)
+[    73.175] (II) modeset(0): Modeline "1600x1200"x0.0  162.00  1600 1664 1856 2160  1200 1201 1204 1250 +hsync +vsync (75.0 kHz e)
+[    73.175] (II) modeset(0): Modeline "1680x1050"x0.0  146.25  1680 1784 1960 2240  1050 1053 1059 1089 -hsync +vsync (65.3 kHz e)
+[    73.175] (II) modeset(0): Modeline "1440x900"x0.0  106.50  1440 1520 1672 1904  900 903 909 934 -hsync +vsync (55.9 kHz e)
+[    73.175] (II) modeset(0): Modeline "1280x1024"x0.0  108.00  1280 1328 1440 1688  1024 1025 1028 1066 +hsync +vsync (64.0 kHz e)
+[    73.175] (II) modeset(0): Modeline "1280x960"x0.0  108.00  1280 1376 1488 1800  960 961 964 1000 +hsync +vsync (60.0 kHz e)

@@ -1,0 +1,18 @@
+enumerated=Intel HD Graphics 4000
+Metal device=Intel HD Graphics 4000
+window=3706 width=256 scale=1.0 screenCapturePreflight=1
+image width=256 lit=36064 red_sum=5877668
+width=256 seq=9..38 captures=30 submit_ms/frame=17.1826 validated_ms/frame=48.4834
+width=256 seq=39..68 captures=30 submit_ms/frame=17.1387 validated_ms/frame=59.7363
+width=256 seq=69..98 captures=30 submit_ms/frame=19.7849 validated_ms/frame=65.1853
+width=256 seq=99..128 captures=30 submit_ms/frame=13.7148 validated_ms/frame=70.1236
+width=256 seq=129..158 captures=30 submit_ms/frame=17.5748 validated_ms/frame=60.2620
+image width=256 lit=36224 red_sum=5918468
+window=3712 width=512 scale=1.0 screenCapturePreflight=1
+image width=512 lit=144368 red_sum=23521780
+width=512 seq=9..38 captures=30 submit_ms/frame=44.3806 validated_ms/frame=136.9730
+width=512 seq=39..68 captures=30 submit_ms/frame=40.7631 validated_ms/frame=104.2450
+width=512 seq=69..98 captures=30 submit_ms/frame=41.6671 validated_ms/frame=108.1720
+width=512 seq=99..128 captures=30 submit_ms/frame=63.8467 validated_ms/frame=152.5611
+width=512 seq=129..158 captures=30 submit_ms/frame=45.5149 validated_ms/frame=110.4586
+image width=512 lit=144528 red_sum=23562580

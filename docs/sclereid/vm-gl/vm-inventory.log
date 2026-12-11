@@ -1,0 +1,96 @@
+ProductName:		macOS
+ProductVersion:		13.7.8
+BuildVersion:		22H730
+Graphics/Displays:
+
+    Intel HD Graphics 4000:
+
+      Chipset Model: Intel HD Graphics 4000
+      Type: GPU
+      Bus: Built-In
+      VRAM (Dynamic, Max): 1536 MB
+      Vendor: Intel
+      Device ID: 0x0166
+      Revision ID: 0x0009
+      Metal Support: Metal 2
+      Displays:
+        Color LCD:
+          Display Type: LCD
+          Resolution: 1280 x 800
+          UI Looks like: 1280 x 800
+          Framebuffer Depth: 24-Bit Color (ARGB8888)
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Automatically Adjust Brightness: Yes
+          Connection Type: Internal
+
+The following ports are currently installed:
+  qemu @11.1.0_2+cocoa+curses+spice+spice_protocol+target_arm+target_i386+target_x86_64+usb+vnc
+  qemu @11.1.1_0+cocoa+curses+spice+spice_protocol+target_arm+target_i386+target_x86_64+usb+vnc
+  qemu @11.1.2_0+cocoa+curses+spice+spice_protocol+target_arm+target_i386+target_x86_64+usb+vnc
+  qemu @11.1.3_1+cocoa+curses+spice+spice_protocol+target_arm+target_i386+target_x86_64+usb+vnc (active)
+qemu has the variants:
+[+]cocoa: Use the native Mac OS X graphical user interface
+   curl: Support network block devices using CURL
+[+]curses: Use the curses text-only user interface
+   dbus: Export the VM display through D-Bus
+   fuse: Support exporting block devices via FUSE
+   gl: Support 3D acceleration in guests
+   gtk3: Use the GTK+3 graphical user interface
+   sdl2: Use the SDL 2 graphical user interface
+[+]spice: Support Spice server
+     * requires spice_protocol
+   spice_protocol: Support Spice protocol
+   ssh: Support remote block devices over SSH
+   target_alpha: Add target support for alpha
+[+]target_arm: Add target support for arm, aarch64
+   target_cris: Add target support for cris
+   target_hppa: Add target support for hppa
+[+]target_i386: Add target support for i386
+   target_m68k: Add target support for m68k
+   target_microblaze: Add target support for microblaze, microblazeel
+   target_mips: Add target support for mips, mipsel, mips64, mips64el
+   target_nios2: Add target support for nios2
+   target_or1k: Add target support for or1k
+   target_ppc: Add target support for ppc, ppc64
+   target_riscv32: Add target support for riscv32
+   target_riscv64: Add target support for riscv64
+   target_rx: Add target support for rx
+   target_s390x: Add target support for s390x
+   target_sh4: Add target support for sh4, sh4eb
+   target_sparc: Add target support for sparc, sparc64
+   target_tricore: Add target support for tricore
+[+]target_x86_64: Add target support for x86_64
+   target_xtensa: Add target support for xtensa, xtensaeb
+[+]usb: Support forwarding of USB devices to the guest
+   vde: Support VDE networking
+[+]vnc: Support VNC server
+variant gl description {Support 3D acceleration in guests} {
+    configure.args-replace  --disable-opengl --enable-opengl \
+                            --disable-virglrenderer --enable-virglrenderer
+    depends_lib-append      port:libepoxy \
+                            port:virglrenderer
+    require_active_variants libepoxy egl
+
+    # ui/egl-helpers.c is only compiled with opengl enabled.  Mesa's
+    # surfaceless EGL, which is what is used here, typedefs
+    # EGLNativeDisplayType to int, so passing it to eglGetPlatformDisplayEXT()
+    # is an integer-to-pointer conversion -- an error from clang 15 onwards.
+    patchfiles-append       patch-qemu-egl-native-display-cast.diff
+}
+# XXX: Unsure if this does support x86_64. Upstream only really deals with arm64 so use only that for now.
+supported_archs     arm64
+Available display backend types:
+none
+curses
+cocoa
+spice-app
+
+Some display backends support suboptions, which can be set with
+   -display backend,option=value,option=value...
+For a short list of the suboptions for each display, see the top-level -help output; more detail is in the documentation.
+qemu-system-x86_64: -device virtio-vga-gl: 'virtio-vga-gl' is not a valid device model name
+Error from event: 未能完成操作。（OSStatus错误-1743。）
+NOTE: utmctl does not work from SSH sessions or before logging in.
+UUID                                 Status   Name

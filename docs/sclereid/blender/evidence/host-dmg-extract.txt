@@ -1,0 +1,37 @@
+
+7-Zip (z) 23.01 (x64) : Copyright (c) 1999-2023 Igor Pavlov : 2023-06-20
+ 64-bit locale=en_US.UTF-8 Threads:4 OPEN_MAX:1048575
+
+Scanning the drive for archives:
+1 file, 339778015 bytes (325 MiB)
+
+Extracting archive: blender-4.5.17-macos-x64.dmg
+--
+Path = blender-4.5.17-macos-x64.dmg
+Type = Dmg
+Physical Size = 339778015
+Method = Copy Zero2 ZLIB CRC
+Blocks = 898
+Comment = blender-4.5.17-stable+v45.2f5ec98689b8-darwin.x86_64-release
+----
+Path = 4.hfs
+Size = 931106816
+Packed Size = 339700633
+Comment = disk image (Apple_HFS : 4)
+Method = Copy Zero2 ZLIB CRC
+--
+Path = 4.hfs
+Type = HFS
+Physical Size = 931106816
+Method = HFS+
+Cluster Size = 4096
+Free Space = 917504
+Created = 2026-11-24 02:37:33
+Modified = 2026-11-24 09:37:36
+
+Everything is Ok
+
+Folders: 874
+Files: 5432
+Size:       913902789
+Compressed: 339778015

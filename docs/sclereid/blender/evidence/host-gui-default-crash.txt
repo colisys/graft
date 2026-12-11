@@ -1,0 +1,18 @@
+# Blender 4.5.17, Commit date: 2026-11-23 15:05, Hash 2f5ec98689b8
+
+# backtrace
+0   Blender                             0x000000010a44f6d7 _Z33BLI_system_backtrace_with_os_infoP7__sFILEPKv + 55
+1   Blender                             0x00000001099b53e8 _ZL19sig_handle_crash_fni + 280
+2   libsystem_platform.dylib            0x00007ff813a255ed _sigtramp + 29
+3   ???                                 0x00006000029f9f80 0x0 + 105553160281984
+4   Blender                             0x000000010a9e278f _ZN7blender4draw9DebugDraw5resetEv + 351
+5   Blender                             0x000000010a552f9f _Z18GPU_context_createPvS_ + 431
+6   Blender                             0x000000010a885f7f _ZL28wm_window_ghostwindow_ensureP15wmWindowManagerP8wmWindowb + 607
+7   Blender                             0x000000010a885d0d _Z29wm_window_ghostwindows_ensureP15wmWindowManager + 125
+8   Blender                             0x000000010a839729 _Z8WM_checkP8bContext + 185
+9   Blender                             0x000000010a85002b _Z19wm_homefile_read_exP8bContextPK21wmHomeFileRead_ParamsP10ReportListPP21wmFileReadPost_Params + 2619
+10  Blender                             0x000000010a85df22 _Z7WM_initP8bContextiPPKc + 322
+11  Blender                             0x00000001099b0a05 main + 773
+12  dyld                                0x00007ff81369d418 start + 1896
+
+# Python backtrace

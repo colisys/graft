@@ -1,0 +1,6 @@
+initial-guest-4.5.17.png: pixels=1024000 distinct_rgb=1 black=1024000 red_dominant=0 uniform_rgb=(0, 0, 0)
+initial-guest-5.3.1.png: pixels=1024000 distinct_rgb=1 black=1024000 red_dominant=0 uniform_rgb=(0, 0, 0)
+initial-guest-4.5.17.xwd: pixels=1024000 distinct_rgb=1 black=0 red_dominant=0 uniform_rgb=(24, 24, 24)
+initial-guest-5.3.1.xwd: pixels=1024000 distinct_rgb=1 black=0 red_dominant=0 uniform_rgb=(24, 24, 24)
+host-cpu.png: pixels=65536 distinct_rgb=5838 black=0 red_dominant=31700
+initial-cpu-4.5.17.png: pixels=65536 distinct_rgb=5838 black=0 red_dominant=31700

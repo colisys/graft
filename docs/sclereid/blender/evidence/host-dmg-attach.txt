@@ -1,0 +1,12 @@
+blender-4.5.17-macos-x64.dmg: SHA256 verified 52aacbe2adcde47d49634e48ae8097eab740a5522fb2c5ab76721753cb92cbba
+canceling...hdiutil: attach canceled
+Traceback (most recent call last):
+  File "/Users/spikefeng/Graft/exp-wayland/docs/sclereid/blender/host.py", line 22, in <module>
+        raise ValueError(f"{name}: expected {expected}, got {actual}")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    print(f"{name}: SHA256 verified {actual}", flush=True)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', '/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/dmg-mount', '/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/blender-4.5.17-macos-x64.dmg']' returned non-zero exit status 1.

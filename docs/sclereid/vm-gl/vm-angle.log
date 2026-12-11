@@ -1,0 +1,6 @@
+init=1 configs=1 error=3000
+renderer=ANGLE (Intel Inc., Intel HD Graphics 4000 OpenGL Engine, OpenGL 4.1 INTEL-16.5.14) version=OpenGL ES 3.0.0 (ANGLE 2.1.22612 git hash: 40dfb3a8bd65)
+ANGLE_DEFAULT_PLATFORM=metal
+init=0 configs=0 error=3008
+ANGLE_DEFAULT_PLATFORM=gl
+init=0 configs=0 error=3008

@@ -1,0 +1,3 @@
+['/private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/dmg-extracted/Blender/Blender.app/Contents/MacOS/Blender', '--factory-startup', '--disable-autoexec', '--python-exit-code', '22', '--python', '/Users/spikefeng/Graft/exp-wayland/docs/sclereid/blender/scene.py']
+Writing: /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/host-tmp/blender.crash.txt
+HOST_GUI_DEFAULT_RC=-11

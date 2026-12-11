@@ -1,0 +1,253 @@
+[0/1] Planning build
+Building for debugging...
+Build complete! (13.49s)
+Test Suite 'All tests' started at 2026-12-11 10:15:15.404.
+Test Suite 'GraftPackageTests.xctest' started at 2026-12-11 10:15:15.414.
+Test Suite 'AppWrapperGeneratorTests' started at 2026-12-11 10:15:15.415.
+Test Case '-[GraftCoreTests.AppWrapperGeneratorTests testUpgradeLauncherScriptAppliesChangedConfiguration]' started.
+Test Case '-[GraftCoreTests.AppWrapperGeneratorTests testUpgradeLauncherScriptAppliesChangedConfiguration]' passed (0.065 seconds).
+Test Case '-[GraftCoreTests.AppWrapperGeneratorTests testUpgradeLauncherScriptRewritesLegacyScriptOnce]' started.
+Test Case '-[GraftCoreTests.AppWrapperGeneratorTests testUpgradeLauncherScriptRewritesLegacyScriptOnce]' passed (0.029 seconds).
+Test Suite 'AppWrapperGeneratorTests' passed at 2026-12-11 10:15:15.511.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.094 (0.096) seconds
+Test Suite 'ApplicationProfileTests' started at 2026-12-11 10:15:15.512.
+Test Case '-[GraftCoreTests.ApplicationProfileTests testChromiumResolvesToChromiumProfile]' started.
+Test Case '-[GraftCoreTests.ApplicationProfileTests testChromiumResolvesToChromiumProfile]' passed (0.006 seconds).
+Test Case '-[GraftCoreTests.ApplicationProfileTests testElectronCategoryIsDetectedWithoutExecutable]' started.
+Test Case '-[GraftCoreTests.ApplicationProfileTests testElectronCategoryIsDetectedWithoutExecutable]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.ApplicationProfileTests testFirefoxProfileCarriesSandboxEnvironment]' started.
+Test Case '-[GraftCoreTests.ApplicationProfileTests testFirefoxProfileCarriesSandboxEnvironment]' passed (0.005 seconds).
+Test Case '-[GraftCoreTests.ApplicationProfileTests testGenericProfileDoesNotInheritChromiumFlags]' started.
+Test Case '-[GraftCoreTests.ApplicationProfileTests testGenericProfileDoesNotInheritChromiumFlags]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.ApplicationProfileTests testVisualStudioCodeResolvesToElectronProfile]' started.
+Test Case '-[GraftCoreTests.ApplicationProfileTests testVisualStudioCodeResolvesToElectronProfile]' passed (0.003 seconds).
+Test Suite 'ApplicationProfileTests' passed at 2026-12-11 10:15:15.532.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.017 (0.020) seconds
+Test Suite 'BaseImageTests' started at 2026-12-11 10:15:15.532.
+Test Case '-[GraftCoreTests.BaseImageTests testAlpineIsMarkedNonElectron]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testAlpineIsMarkedNonElectron]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testContainerAndImageNamesAreUnique]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testContainerAndImageNamesAreUnique]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testDesktopImagesIncludeIconThemesAndSVGSupport]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testDesktopImagesIncludeIconThemesAndSVGSupport]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testDisplayScalePreservesDefaultAndOnlyChangesNewLaunchTokens]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testDisplayScalePreservesDefaultAndOnlyChangesNewLaunchTokens]' passed (0.050 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testDockerfileTemplatesUseTheirPackageManager]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testDockerfileTemplatesUseTheirPackageManager]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testDockerfileUsesRegistryMirror]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testDockerfileUsesRegistryMirror]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testDockerRegistryReferenceRewrite]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testDockerRegistryReferenceRewrite]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testElectronFrameRateUnlockAddsLimitRemovalFlags]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testElectronFrameRateUnlockAddsLimitRemovalFlags]' passed (0.012 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testElectronGPUFlagToggle]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testElectronGPUFlagToggle]' passed (0.015 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testFirefoxAddsSandboxEnvironment]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testFirefoxAddsSandboxEnvironment]' passed (0.006 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testFirefoxUsesTarballOnDebianBases]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testFirefoxUsesTarballOnDebianBases]' passed (0.010 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testFrameRateUnlockDoesNotAffectNonElectronApps]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testFrameRateUnlockDoesNotAffectNonElectronApps]' passed (0.003 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testMigratesLegacyShellLauncher]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testMigratesLegacyShellLauncher]' passed (0.053 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testNamedEnvironmentsUseSeparateContainersAndVolumes]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testNamedEnvironmentsUseSeparateContainersAndVolumes]' passed (0.004 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testPackageManagers]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testPackageManagers]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testPresetSupportDiffersByBase]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testPresetSupportDiffersByBase]' passed (0.011 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testRockyUsesNativeRPMAndNamespacedImage]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testRockyUsesNativeRPMAndNamespacedImage]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.BaseImageTests testUbuntuKeepsLegacyNames]' started.
+Test Case '-[GraftCoreTests.BaseImageTests testUbuntuKeepsLegacyNames]' passed (0.002 seconds).
+Test Suite 'BaseImageTests' passed at 2026-12-11 10:15:15.733.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.179 (0.201) seconds
+Test Suite 'BuiltinDockerfileTests' started at 2026-12-11 10:15:15.733.
+Test Case '-[GraftCoreTests.BuiltinDockerfileTests testTemplateKeepsLineContinuations]' started.
+Test Case '-[GraftCoreTests.BuiltinDockerfileTests testTemplateKeepsLineContinuations]' passed (0.002 seconds).
+Test Suite 'BuiltinDockerfileTests' passed at 2026-12-11 10:15:15.736.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'DesktopEntryParserTests' started at 2026-12-11 10:15:15.736.
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testBatchParsing]' started.
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testBatchParsing]' passed (0.010 seconds).
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testParsesBasicEntry]' started.
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testParsesBasicEntry]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testPrefersChineseLocalizedName]' started.
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testPrefersChineseLocalizedName]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testRejectsHiddenOnlyEntryWithoutExec]' started.
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testRejectsHiddenOnlyEntryWithoutExec]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testUnescapesValues]' started.
+Test Case '-[GraftCoreTests.DesktopEntryParserTests testUnescapesValues]' passed (0.014 seconds).
+Test Suite 'DesktopEntryParserTests' passed at 2026-12-11 10:15:15.768.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.030 (0.033) seconds
+Test Suite 'DesktopExecParserTests' started at 2026-12-11 10:15:15.769.
+Test Case '-[GraftCoreTests.DesktopExecParserTests testExecutableTokenSkipsEnv]' started.
+Test Case '-[GraftCoreTests.DesktopExecParserTests testExecutableTokenSkipsEnv]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.DesktopExecParserTests testExpandsContextualFieldCodes]' started.
+Test Case '-[GraftCoreTests.DesktopExecParserTests testExpandsContextualFieldCodes]' passed (0.008 seconds).
+Test Case '-[GraftCoreTests.DesktopExecParserTests testHandlesQuotes]' started.
+Test Case '-[GraftCoreTests.DesktopExecParserTests testHandlesQuotes]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.DesktopExecParserTests testStripsFieldCodes]' started.
+Test Case '-[GraftCoreTests.DesktopExecParserTests testStripsFieldCodes]' passed (0.001 seconds).
+Test Suite 'DesktopExecParserTests' passed at 2026-12-11 10:15:15.782.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'DisplayBackendTests' started at 2026-12-11 10:15:15.782.
+Test Case '-[GraftCoreTests.DisplayBackendTests testBackendRegistryExposesBothKinds]' started.
+Test Case '-[GraftCoreTests.DisplayBackendTests testBackendRegistryExposesBothKinds]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.DisplayBackendTests testLauncherBuilderRejectsUnsupportedBackend]' started.
+Test Case '-[GraftCoreTests.DisplayBackendTests testLauncherBuilderRejectsUnsupportedBackend]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.DisplayBackendTests testOrchestratorUsesSelectedBackendEnvironment]' started.
+Test Case '-[GraftCoreTests.DisplayBackendTests testOrchestratorUsesSelectedBackendEnvironment]' passed (0.012 seconds).
+Test Case '-[GraftCoreTests.DisplayBackendTests testWaylandBackendIsExplicitlyUnimplemented]' started.
+Test Case '-[GraftCoreTests.DisplayBackendTests testWaylandBackendIsExplicitlyUnimplemented]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.DisplayBackendTests testXQuartzGPURequiresIndirectGLX]' started.
+Test Case '-[GraftCoreTests.DisplayBackendTests testXQuartzGPURequiresIndirectGLX]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.DisplayBackendTests testXQuartzSessionExposesDisplayAndRefreshShim]' started.
+Test Case '-[GraftCoreTests.DisplayBackendTests testXQuartzSessionExposesDisplayAndRefreshShim]' passed (0.001 seconds).
+Test Suite 'DisplayBackendTests' passed at 2026-12-11 10:15:15.804.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.019 (0.022) seconds
+Test Suite 'HostArchitectureTests' started at 2026-12-11 10:15:15.804.
+Test Case '-[GraftCoreTests.HostArchitectureTests testDockerPlatformMatchesDockerNaming]' started.
+Test Case '-[GraftCoreTests.HostArchitectureTests testDockerPlatformMatchesDockerNaming]' passed (0.002 seconds).
+Test Suite 'HostArchitectureTests' passed at 2026-12-11 10:15:15.809.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.005) seconds
+Test Suite 'InstallNoticeTests' started at 2026-12-11 10:15:15.810.
+Test Case '-[GraftCoreTests.InstallNoticeTests testContainsRequiredLegalText]' started.
+Test Case '-[GraftCoreTests.InstallNoticeTests testContainsRequiredLegalText]' passed (0.004 seconds).
+Test Case '-[GraftCoreTests.InstallNoticeTests testDisclaimerMentionsNoRedistribution]' started.
+Test Case '-[GraftCoreTests.InstallNoticeTests testDisclaimerMentionsNoRedistribution]' passed (0.001 seconds).
+Test Suite 'InstallNoticeTests' passed at 2026-12-11 10:15:15.815.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'LauncherHotStartTests' started at 2026-12-11 10:15:15.816.
+Test Case '-[GraftCoreTests.LauncherHotStartTests testMissingContainerStillCreatesAndPolls]' started.
+Test Case '-[GraftCoreTests.LauncherHotStartTests testMissingContainerStillCreatesAndPolls]' passed (1.560 seconds).
+Test Case '-[GraftCoreTests.LauncherHotStartTests testRunningContainerSkipsRedundantStatePoll]' started.
+Test Case '-[GraftCoreTests.LauncherHotStartTests testRunningContainerSkipsRedundantStatePoll]' passed (1.317 seconds).
+Test Case '-[GraftCoreTests.LauncherHotStartTests testStoppedContainerStillStartsAndPolls]' started.
+Test Case '-[GraftCoreTests.LauncherHotStartTests testStoppedContainerStillStartsAndPolls]' passed (1.496 seconds).
+Test Case '-[GraftCoreTests.LauncherHotStartTests testTerminatingLauncherKillsContainerProcess]' started.
+Test Case '-[GraftCoreTests.LauncherHotStartTests testTerminatingLauncherKillsContainerProcess]' passed (0.308 seconds).
+Test Suite 'LauncherHotStartTests' passed at 2026-12-11 10:15:20.499.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 4.681 (4.683) seconds
+Test Suite 'LauncherScriptBuilderTests' started at 2026-12-11 10:15:20.499.
+Test Case '-[GraftCoreTests.LauncherScriptBuilderTests testGeneratedScriptHasValidBashSyntax]' started.
+Test Case '-[GraftCoreTests.LauncherScriptBuilderTests testGeneratedScriptHasValidBashSyntax]' passed (0.092 seconds).
+Test Case '-[GraftCoreTests.LauncherScriptBuilderTests testInjectionIsQuoted]' started.
+Test Case '-[GraftCoreTests.LauncherScriptBuilderTests testInjectionIsQuoted]' passed (0.003 seconds).
+Test Case '-[GraftCoreTests.LauncherScriptBuilderTests testScriptContainsBootSequence]' started.
+Test Case '-[GraftCoreTests.LauncherScriptBuilderTests testScriptContainsBootSequence]' passed (0.004 seconds).
+Test Suite 'LauncherScriptBuilderTests' passed at 2026-12-11 10:15:20.601.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.099 (0.102) seconds
+Test Suite 'LogStoreTests' started at 2026-12-11 10:15:20.601.
+Test Case '-[GraftCoreTests.LogStoreTests testBurstPublishesOneOrderedSuffixButPersistsAllLines]' started.
+Test Case '-[GraftCoreTests.LogStoreTests testBurstPublishesOneOrderedSuffixButPersistsAllLines]' passed (0.199 seconds).
+Test Case '-[GraftCoreTests.LogStoreTests testClearDropsPublishedAndPendingLinesWithoutClearingFile]' started.
+Test Case '-[GraftCoreTests.LogStoreTests testClearDropsPublishedAndPendingLinesWithoutClearingFile]' passed (0.084 seconds).
+Test Suite 'LogStoreTests' passed at 2026-12-11 10:15:20.885.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.283 (0.284) seconds
+Test Suite 'PackageManagerInstallerTests' started at 2026-12-11 10:15:20.885.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testAutomaticFallsBackToHomebrew]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testAutomaticFallsBackToHomebrew]' passed (0.009 seconds).
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testAutomaticPrefersMacPorts]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testAutomaticPrefersMacPorts]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testExplicitSelectionRequiresTheTool]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testExplicitSelectionRequiresTheTool]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testHomebrewColimaPlan]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testHomebrewColimaPlan]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testMacPortsColimaPlanIsPrivileged]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testMacPortsColimaPlanIsPrivileged]' passed (0.003 seconds).
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testNoManagerAvailable]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testNoManagerAvailable]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testPackageManagerKindsHaveUniqueIDs]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testPackageManagerKindsHaveUniqueIDs]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testXQuartzPlanUsesGitHubReleases]' started.
+Test Case '-[GraftCoreTests.PackageManagerInstallerTests testXQuartzPlanUsesGitHubReleases]' passed (0.001 seconds).
+Test Suite 'PackageManagerInstallerTests' passed at 2026-12-11 10:15:20.915.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.022 (0.029) seconds
+Test Suite 'PresetCatalogTests' started at 2026-12-11 10:15:20.915.
+Test Case '-[GraftCoreTests.PresetCatalogTests testPresetsHaveUniqueIdentifiers]' started.
+Test Case '-[GraftCoreTests.PresetCatalogTests testPresetsHaveUniqueIdentifiers]' passed (0.002 seconds).
+Test Suite 'PresetCatalogTests' passed at 2026-12-11 10:15:20.917.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'ProcessRunnerTests' started at 2026-12-11 10:15:20.918.
+Test Case '-[GraftCoreTests.ProcessRunnerTests testCapturesStdoutAndExitCode]' started.
+Test Case '-[GraftCoreTests.ProcessRunnerTests testCapturesStdoutAndExitCode]' passed (0.020 seconds).
+Test Case '-[GraftCoreTests.ProcessRunnerTests testReportsNonZeroExit]' started.
+Test Case '-[GraftCoreTests.ProcessRunnerTests testReportsNonZeroExit]' passed (0.031 seconds).
+Test Case '-[GraftCoreTests.ProcessRunnerTests testStreamsCarriageReturnProgress]' started.
+Test Case '-[GraftCoreTests.ProcessRunnerTests testStreamsCarriageReturnProgress]' passed (0.029 seconds).
+Test Case '-[GraftCoreTests.ProcessRunnerTests testTimeoutTerminatesProcess]' started.
+Test Case '-[GraftCoreTests.ProcessRunnerTests testTimeoutTerminatesProcess]' passed (0.343 seconds).
+Test Suite 'ProcessRunnerTests' passed at 2026-12-11 10:15:21.343.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.423 (0.425) seconds
+Test Suite 'RefreshRateTests' started at 2026-12-11 10:15:21.343.
+Test Case '-[GraftCoreTests.RefreshRateTests testCappedRefreshUsesShimAndDisablesLegacyUnlockFlags]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testCappedRefreshUsesShimAndDisablesLegacyUnlockFlags]' passed (0.006 seconds).
+Test Case '-[GraftCoreTests.RefreshRateTests testDetectedRefreshRateIsPositive]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testDetectedRefreshRateIsPositive]' passed (0.445 seconds).
+Test Case '-[GraftCoreTests.RefreshRateTests testHostDefaultsLeaveOneCoreForMacOS]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testHostDefaultsLeaveOneCoreForMacOS]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.RefreshRateTests testLauncherScriptCopiesShimAndPassesRefreshRate]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testLauncherScriptCopiesShimAndPassesRefreshRate]' passed (0.008 seconds).
+Test Case '-[GraftCoreTests.RefreshRateTests testModeResolution]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testModeResolution]' passed (0.005 seconds).
+Test Case '-[GraftCoreTests.RefreshRateTests testShimFilesAreAvailableForSupportedImages]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testShimFilesAreAvailableForSupportedImages]' passed (0.010 seconds).
+Test Case '-[GraftCoreTests.RefreshRateTests testUnlimitedModeStillUsesLegacyFlags]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testUnlimitedModeStillUsesLegacyFlags]' passed (0.010 seconds).
+Test Case '-[GraftCoreTests.RefreshRateTests testWrapperTokensLeaveShimEnvironmentToLauncherScript]' started.
+Test Case '-[GraftCoreTests.RefreshRateTests testWrapperTokensLeaveShimEnvironmentToLauncherScript]' passed (0.006 seconds).
+Test Suite 'RefreshRateTests' passed at 2026-12-11 10:15:21.838.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.490 (0.495) seconds
+Test Suite 'SessionRegistryTests' started at 2026-12-11 10:15:21.845.
+Test Case '-[GraftCoreTests.SessionRegistryTests testDeadMarkerIsReportedStaleAndRemoved]' started.
+Test Case '-[GraftCoreTests.SessionRegistryTests testDeadMarkerIsReportedStaleAndRemoved]' passed (0.013 seconds).
+Test Case '-[GraftCoreTests.SessionRegistryTests testLiveMarkerSurvivesAge]' started.
+Test Case '-[GraftCoreTests.SessionRegistryTests testLiveMarkerSurvivesAge]' passed (0.017 seconds).
+Test Case '-[GraftCoreTests.SessionRegistryTests testMarkerCarriesContainerAndPIDFile]' started.
+Test Case '-[GraftCoreTests.SessionRegistryTests testMarkerCarriesContainerAndPIDFile]' passed (0.010 seconds).
+Test Suite 'SessionRegistryTests' passed at 2026-12-11 10:15:21.887.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.040 (0.042) seconds
+Test Suite 'ShellQuoteTests' started at 2026-12-11 10:15:21.887.
+Test Case '-[GraftCoreTests.ShellQuoteTests testJoin]' started.
+Test Case '-[GraftCoreTests.ShellQuoteTests testJoin]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.ShellQuoteTests testLeavesSafeWordsUntouched]' started.
+Test Case '-[GraftCoreTests.ShellQuoteTests testLeavesSafeWordsUntouched]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.ShellQuoteTests testQuotesSpacesAndSingleQuotes]' started.
+Test Case '-[GraftCoreTests.ShellQuoteTests testQuotesSpacesAndSingleQuotes]' passed (0.002 seconds).
+Test Suite 'ShellQuoteTests' passed at 2026-12-11 10:15:21.896.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.009) seconds
+Test Suite 'SourceInstallCommandTests' started at 2026-12-11 10:15:21.896.
+Test Case '-[GraftCoreTests.SourceInstallCommandTests testWrapperAnswersConfirmationPrompt]' started.
+Test Case '-[GraftCoreTests.SourceInstallCommandTests testWrapperAnswersConfirmationPrompt]' passed (0.373 seconds).
+Test Case '-[GraftCoreTests.SourceInstallCommandTests testWrapperKeepsCommandAndAddsNonInteractiveSettings]' started.
+Test Case '-[GraftCoreTests.SourceInstallCommandTests testWrapperKeepsCommandAndAddsNonInteractiveSettings]' passed (0.002 seconds).
+Test Suite 'SourceInstallCommandTests' passed at 2026-12-11 10:15:22.273.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.375 (0.377) seconds
+Test Suite 'VSCodeDownloadSourceTests' started at 2026-12-11 10:15:22.274.
+Test Case '-[GraftCoreTests.VSCodeDownloadSourceTests testArchitectureSubstitution]' started.
+Test Case '-[GraftCoreTests.VSCodeDownloadSourceTests testArchitectureSubstitution]' passed (0.004 seconds).
+Test Case '-[GraftCoreTests.VSCodeDownloadSourceTests testRejectsUntrustedOrIncompleteTemplates]' started.
+Test Case '-[GraftCoreTests.VSCodeDownloadSourceTests testRejectsUntrustedOrIncompleteTemplates]' passed (0.003 seconds).
+Test Suite 'VSCodeDownloadSourceTests' passed at 2026-12-11 10:15:22.282.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.009) seconds
+Test Suite 'WaylandCompositorTests' started at 2026-12-11 10:15:22.283.
+Test Case '-[GraftWaylandTests.WaylandCompositorTests testDisplaysSharedMemorySurfaceFromWaylandClient]' started.
+Test Case '-[GraftWaylandTests.WaylandCompositorTests testDisplaysSharedMemorySurfaceFromWaylandClient]' passed (0.019 seconds).
+Test Suite 'WaylandCompositorTests' passed at 2026-12-11 10:15:22.303.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.019 (0.020) seconds
+Test Suite 'XQuartzInstallerTests' started at 2026-12-11 10:15:22.303.
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testDestinationKeepsPackageFilename]' started.
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testDestinationKeepsPackageFilename]' passed (0.009 seconds).
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testExtractsPackageAssetFromReleaseJSON]' started.
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testExtractsPackageAssetFromReleaseJSON]' passed (0.007 seconds).
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testFallbackIsGitHubPackage]' started.
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testFallbackIsGitHubPackage]' passed (0.009 seconds).
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testRejectsReleaseWithoutPackage]' started.
+Test Case '-[GraftCoreTests.XQuartzInstallerTests testRejectsReleaseWithoutPackage]' passed (0.002 seconds).
+Test Suite 'XQuartzInstallerTests' passed at 2026-12-11 10:15:22.334.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.028 (0.031) seconds
+Test Suite 'GraftPackageTests.xctest' passed at 2026-12-11 10:15:22.334.
+	 Executed 89 tests, with 0 failures (0 unexpected) in 6.837 (6.920) seconds
+Test Suite 'All tests' passed at 2026-12-11 10:15:22.335.
+	 Executed 89 tests, with 0 failures (0 unexpected) in 6.837 (6.931) seconds

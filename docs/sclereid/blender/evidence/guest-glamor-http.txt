@@ -1,0 +1,9 @@
+127.0.0.1 - - [11/Dec/2026 11:22:18] "GET /guest.sh HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 11:22:28] "GET /ubuntu.tar.gz HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 11:22:59] "GET /scene.py HTTP/1.1" 200 -
+Traceback (most recent call last):
+  File "/Users/spikefeng/Graft/exp-wayland/docs/sclereid/blender/guest.py", line 85, in <module>
+    str(cache / "vm-launch/qemu"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/spikefeng/Graft/exp-wayland/docs/sclereid/blender/guest.py", line 71, in wait
+EOFError: b'BLENDER_GUEST_DONE'

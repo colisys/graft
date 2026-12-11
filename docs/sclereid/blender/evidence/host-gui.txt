@@ -1,0 +1,4 @@
+[Metal] Device does not support argument buffers tier 2
+[Metal] Device does not support barycentrics coordinates
+[Metal] Device does not support metal 2.2 or higher
+Writing: /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/blender.e7m8DY/host-tmp/blender.crash.txt

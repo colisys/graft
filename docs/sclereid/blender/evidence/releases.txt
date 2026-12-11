@@ -1,0 +1,20 @@
+Fri Dec 11 03:13:50 UTC 2026
+--- official listing all
+<a href="Blender4.5/">Blender4.5/</a>                                        24-Nov-2026 08:59                   -
+<a href="Blender5.3/">Blender5.3/</a>                                        08-Dec-2026 10:11                   -
+--- official listing 4.5
+<head><title>Index of /release/Blender4.5/</title></head>
+<h1>Index of /release/Blender4.5/</h1><hr><pre><a href="../">../</a>
+<a href="blender-4.5.17-linux-x64.tar.xz">blender-4.5.17-linux-x64.tar.xz</a>                    24-Nov-2026 08:53           377826816
+<a href="blender-4.5.17-macos-arm64.dmg">blender-4.5.17-macos-arm64.dmg</a>                     24-Nov-2026 08:48           311552366
+<a href="blender-4.5.17-macos-x64.dmg">blender-4.5.17-macos-x64.dmg</a>                       24-Nov-2026 08:55           339778015
+<a href="blender-4.5.17.sha256">blender-4.5.17.sha256</a>                              24-Nov-2026 08:58                 880
+--- official listing 5.3
+<head><title>Index of /release/Blender5.3/</title></head>
+<h1>Index of /release/Blender5.3/</h1><hr><pre><a href="../">../</a>
+<a href="blender-5.3.1-linux-x64.tar.xz">blender-5.3.1-linux-x64.tar.xz</a>                     08-Dec-2026 10:06           405880728
+<a href="blender-5.3.1-macos-arm64.dmg">blender-5.3.1-macos-arm64.dmg</a>                      08-Dec-2026 10:04           359925342
+<a href="blender-5.3.1.sha256">blender-5.3.1.sha256</a>                               08-Dec-2026 10:01                 777
+blender-4.5.17-linux-x64.tar.xz: OK (b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d)
+blender-4.5.17-macos-x64.dmg: OK (52aacbe2adcde47d49634e48ae8097eab740a5522fb2c5ab76721753cb92cbba)
+blender-5.3.1-linux-x64.tar.xz: OK (32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe)

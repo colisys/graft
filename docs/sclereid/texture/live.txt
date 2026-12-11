@@ -1,0 +1,23 @@
+[   14.463227] [drm] features: +virgl +edid -resource_blob -host_visible
+[   14.463242] [drm] features: -context_init
+[   14.505687] [drm] number of scanouts: 1
+[   14.511002] [drm] number of cap sets: 2
+[   14.583708] [drm] cap set 0: id 1, max-version 1, max-size 308
+[   14.782430] [drm] cap set 1: id 2, max-version 2, max-size 1376
+PROBE renderer=virgl (ANGLE (Intel Inc., Intel HD Graphics 4000 OpenGL Eng...)
+PROBE guest PRIME fd available=1
+PROBE AddFB=0
+PROBE SetCrtc=0 size=1280x800 marker=17,83,191
+PROBE_DONE=0
+ * Terminating remaining processes ...[  198.880115] reboot: Power downVIEW renderer=Intel HD Graphics 4000 OpenGL Engine
+VIEW channel=1
+VIEW connect=1
+VIEW channel=2
+VIEW channel=4
+VIEW channel=3
+VIEW offered=1280x800 lookup=1
+VIEW CGLImport=0 FBO=8cd5 validation_pixel=170,170,170 glError=0
+VIEW offered=1280x800 lookup=1
+VIEW CGLImport=0 FBO=8cd5 validation_pixel=17,83,191 glError=0
+VIEW offered=1280x800 lookup=1
+VIEW CGLImport=0 FBO=8cd5 validation_pixel=170,170,170 glError=0

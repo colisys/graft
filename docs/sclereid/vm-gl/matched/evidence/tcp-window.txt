@@ -1,0 +1,15 @@
+PORT=62771
+window=3724 width=256 scale=1.0 screenCapturePreflight=1
+image width=256 lit=36064 red_sum=5877669
+width=256 seq=9..38 captures=30 submit_ms/frame=148.9400 validated_ms/frame=171.1729
+width=256 seq=39..68 captures=30 submit_ms/frame=141.4543 validated_ms/frame=163.7965
+width=256 seq=69..98 captures=30 submit_ms/frame=142.2639 validated_ms/frame=163.9385
+width=256 seq=99..128 captures=30 submit_ms/frame=139.9114 validated_ms/frame=159.2792
+width=256 seq=129..158 captures=30 submit_ms/frame=143.3814 validated_ms/frame=164.9768
+window=3729 width=512 scale=1.0 screenCapturePreflight=1
+image width=512 lit=144368 red_sum=23521780
+width=512 seq=9..38 captures=30 submit_ms/frame=412.7535 validated_ms/frame=460.7227
+width=512 seq=39..68 captures=30 submit_ms/frame=413.3518 validated_ms/frame=455.9457
+width=512 seq=69..98 captures=30 submit_ms/frame=396.0552 validated_ms/frame=445.5710
+width=512 seq=99..128 captures=30 submit_ms/frame=396.5652 validated_ms/frame=442.5402
+width=512 seq=129..158 captures=30 submit_ms/frame=428.2692 validated_ms/frame=481.4646

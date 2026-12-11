@@ -1,0 +1,99 @@
+#!/bin/sh
+set -eu
+url=$1
+root=/mnt/blender
+# Only the fresh single virtio disk created by guest.py is eligible.
+set -- /sys/block/vd*
+[ "$#" -eq 1 ] && [ "$1" = /sys/block/vda ]
+[ "$(cat "$1/size")" = 25165824 ]
+dd if=/dev/vda of=/tmp/blank-disk-head bs=4096 count=1
+dd if=/dev/zero of=/tmp/blank-reference bs=4096 count=1
+cmp /tmp/blank-disk-head /tmp/blank-reference
+modprobe ext4
+apk add --no-network e2fsprogs
+mkfs.ext4 -q /dev/vda
+mkdir -p "$root"
+mount -t ext4 /dev/vda "$root"
+wget -qO /tmp/ubuntu.tar.gz "$url/ubuntu.tar.gz"
+tar -xzf /tmp/ubuntu.tar.gz -C "$root"
+for fs in dev proc sys; do mount --bind "/$fs" "$root/$fs"; done
+mount -t devpts devpts "$root/dev/pts"
+cp /etc/resolv.conf "$root/etc/resolv.conf"
+wget -qO "$root/root/scene.py" "$url/scene.py"
+export url
+chroot "$root" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
+    LANG=C.UTF-8 DEBIAN_FRONTEND=noninteractive URL="$url" /bin/bash <<'BASH'
+set -eu
+cat /etc/os-release
+uname -m
+getconf GNU_LIBC_VERSION
+awk '/^flags/ {print; exit}' /proc/cpuinfo
+# Package signatures are validated by apt with the Ubuntu archive keyring.
+apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update
+apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 install -y --no-install-recommends \
+    ca-certificates curl xserver-xorg-core x11-utils x11-xserver-utils x11-apps mesa-utils \
+    libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libxkbcommon0 libxkbcommon-x11-0 \
+    libxi6 libxfixes3 libxrender1 libxxf86vm1 libsm6 libwayland-client0 \
+    libdecor-0-0 libpulse0 libjack-jackd2-0 xfonts-base xz-utils
+mkdir -p /run/user/0 /tmp/.X11-unix
+chmod 700 /run/user/0
+chmod 1777 /tmp/.X11-unix
+export DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/0
+Xorg :0 -nolisten tcp -noreset -verbose 3 -logfile /root/Xorg.txt >/root/xserver.txt 2>&1 &
+xpid=$!
+trap 'kill "$xpid" 2>/dev/null || true' EXIT
+for i in $(seq 1 30); do xdpyinfo >/dev/null 2>&1 && break; sleep 1; done
+cat /root/xserver.txt
+xrandr || true
+curl -fsS -T /root/Xorg.txt "$URL/guest.Xorg.txt" || true
+ls -l /dev/dri || true
+# Record defaults, then explicitly select the real virgl driver (no version overrides).
+timeout 25 glxinfo -B || true
+timeout 25 env EGL_PLATFORM=surfaceless GALLIUM_DRIVER=virgl eglinfo -B || true
+for v in 4.5.17 5.3.1; do
+    f=blender-$v-linux-x64.tar.xz
+    # READY is only published after independent host checksum verification.
+    for i in $(seq 1 240); do
+        curl -fsS "$URL/$f.pin" -o /root/"$f.pin" 2>/dev/null && break
+        sleep 3
+    done
+    cd /root
+    curl --retry 2 -fsSLO "$URL/$f"
+    sha256sum -c "$f.pin"
+    tar -xf "$f"
+    b=/root/blender-$v-linux-x64/blender
+    ldd "$b" | awk '/not found/'
+    set +e
+    "$b" --version; echo "VERSION_RC $v $?"
+    for mode in default virgl; do
+        if [ "$mode" = virgl ]; then export GALLIUM_DRIVER=virgl; else unset GALLIUM_DRIVER; fi
+        export BLENDER_USER_RESOURCES=/root/profile-$v-$mode
+        export BENCH_OUTPUT=/root/guest-$v.png BENCH_MODE=gui
+        echo "GUI_START $v $mode"
+        timeout -k 5 40 "$b" --factory-startup --disable-autoexec --debug-gpu \
+            --python-exit-code 22 --python /root/scene.py &
+        bpid=$!
+        sleep 8
+        if kill -0 "$bpid" 2>/dev/null; then
+            xwininfo -root -tree || true
+            xwd -root -silent -out "/root/guest-$v.xwd" && \
+                curl -fsS -T "/root/guest-$v.xwd" "$URL/guest-$v.xwd"
+        fi
+        wait "$bpid"; echo "GUI_RC $v $mode $?"
+        if [ -s "$BENCH_OUTPUT" ]; then
+            curl -fsS -T "$BENCH_OUTPUT" "$URL/guest-$v.png"
+            rm "$BENCH_OUTPUT"
+        fi
+    done
+    unset GALLIUM_DRIVER
+    if [ "$v" = 4.5.17 ]; then
+        BENCH_MODE=cpu BENCH_OUTPUT=/root/cpu-$v.png timeout -k 5 180 "$b" --background \
+            --factory-startup --disable-autoexec --threads 2 --python-exit-code 22 --python /root/scene.py
+        echo "CPU_RC $v $?"
+        if [ -s /root/cpu-$v.png ]; then curl -fsS -T /root/cpu-$v.png "$URL/cpu-$v.png"; fi
+    fi
+    set -e
+done
+BASH
+umount "$root/dev/pts" "$root/sys" "$root/proc" "$root/dev" "$root"
+echo BLENDER_GUEST_DONE

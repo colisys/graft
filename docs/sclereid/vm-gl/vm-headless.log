@@ -1,0 +1,8 @@
+egl-headless,gl=es
+qemu-x86_64-softmmu: OpenGL is not supported by display backend 'egl-headless'
+egl-headless,gl=core
+qemu-x86_64-softmmu: egl: eglChooseConfig failed (core mode): EGL_SUCCESS
+qemu-x86_64-softmmu: egl: display init failed
+egl-headless,gl=on
+qemu-x86_64-softmmu: egl: eglChooseConfig failed (core mode): EGL_SUCCESS
+qemu-x86_64-softmmu: egl: display init failed

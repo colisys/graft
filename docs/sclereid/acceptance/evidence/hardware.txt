@@ -1,0 +1,8 @@
+ProductName:		macOS
+ProductVersion:		13.7.8
+BuildVersion:		22H730
+Intel(R) Core(TM) i5-3210M CPU @ 2.50GHz
+4.7.5
+a413697335e2cccba83caba4441eeb2de40a624b8f68d19bab89ed88402210f9  ../scene/gl.c
+fce7681883e2fd2cc960221a8a734ceb5020334307d6326d6bf3e31f0c306edf  ../scene/scene.h
+ac80da732efc38dd03413170225167874321d816dcb02a3e3132f5fcd5cb4487  /private/tmp/commandcode-501/-Users-spikefeng-Graft/b9728a55-e46a-40b4-8475-f881c22e2afc/scratchpad/vm-launch/qemu

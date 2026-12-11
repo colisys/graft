@@ -1,0 +1,6 @@
+guest-4.5.17.png: pixels=1024000 distinct_rgb=1 black=1024000 red_dominant=0 uniform_rgb=(0, 0, 0)
+guest-4.5.17.xwd: pixels=1024000 distinct_rgb=46446 black=660 red_dominant=44784
+guest-5.3.1.png: pixels=1024000 distinct_rgb=1 black=1024000 red_dominant=0 uniform_rgb=(0, 0, 0)
+guest-5.3.1.xwd: pixels=1024000 distinct_rgb=41072 black=287 red_dominant=46200
+guest-4.5.17-x11.png: pixels=1024000 distinct_rgb=46446 black=660 red_dominant=44784
+guest-5.3.1-x11.png: pixels=1024000 distinct_rgb=41072 black=287 red_dominant=46200
