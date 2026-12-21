@@ -1,5 +1,5 @@
-NO OPEN-SOURCE AI RESTRICTIONS (附加条款 / Rider)
-SPDX-License-Identifier: LicenseRef-NO-OPEN-SOURCE-AI-1.0
+NON-OPEN-SOURCE AI RESTRICTIONS (附加条款 / Rider)
+SPDX-License-Identifier: LicenseRef-NON-OPEN-SOURCE-AI-1.0
 
 Copyright (c) colisys
 
@@ -12,13 +12,13 @@ Party, GNU General Public License v3.0 or later (GPL-3.0-or-later) continues to 
 of any kind is granted to any Excluded Party.
 
 1. NOTICE AND FLOW-DOWN.
-   The above copyright notice, this rider, and Section 2 (NO OPEN-SOURCE AI
+   The above copyright notice, this rider, and Section 2 (NON-OPEN-SOURCE AI
    RESTRICTIONS) shall be included in all copies or substantial portions of
    the Work. Any redistribution, sublicense, fork, derivative work, or
    artifact derived from the Work must remain subject to Section 2. Any
    purported license, permission, or sublicense to an Excluded Party is void.
 
-2. NO OPEN-SOURCE AI RESTRICTIONS AND RESERVATION OF RIGHTS.
+2. NON-OPEN-SOURCE AI RESTRICTIONS AND RESERVATION OF RIGHTS.
    This Section 2 is a limitation on the scope of the license grant and an
    express reservation of all rights against Excluded Parties, including a
    machine-readable and contractual opt-out from text and data mining,
