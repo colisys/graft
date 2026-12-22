@@ -1,0 +1,766 @@
+The Meson build system
+Version: 1.12.1
+Source dir: /private/tmp/mesa-26.3.2
+Build dir: /private/tmp/mesa-build
+Build type: cross build
+DEPRECATION: Option "shared-glapi" is deprecated
+Project name: mesa
+Project version: 26.3.2
+C compiler for the host machine: /opt/local/bin/zig cc -target x86_64-linux-musl (clang 22.1.8 "clang version 22.1.8")
+C linker for the host machine: /opt/local/bin/zig cc -target x86_64-linux-musl ld.zigcc 0.17.1
+C++ compiler for the host machine: /opt/local/bin/zig c++ -target x86_64-linux-musl (clang 22.1.8 "clang version 22.1.8")
+C++ linker for the host machine: /opt/local/bin/zig c++ -target x86_64-linux-musl ld.zigcc 0.17.1
+C compiler for the build machine: cc (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C linker for the build machine: cc ld64 1115.7.3
+C++ compiler for the build machine: c++ (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C++ linker for the build machine: c++ ld64 1115.7.3
+Build machine cpu family: x86_64
+Build machine cpu: x86_64
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Target machine cpu family: x86_64
+Target machine cpu: x86_64
+Checking for size of "void*" : 8 
+../../../private/tmp/mesa-26.3.2/meson.build:647: WARNING: cannot auto-detect -mtls-dialect when cross-compiling, using compiler default
+Dependency libglvnd for host machine skipped: feature glvnd disabled
+Program glslangValidator found: NO
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Run-time dependency libdrm found: YES 2.4.134
+Dependency libva for host machine skipped: feature gallium-va disabled
+Program python3.16 found: NO
+Program python3.15 found: NO
+Program python3.14 found: YES 3.14.10 3.14.10 (/Users/apple/.venv/bin/python3.14)
+Fetching value of define "ETIME" : 62 
+Compiler for C supports arguments -gsplit-dwarf: YES 
+Compiler for C supports link arguments -Wl,--gdb-index: NO 
+Checking for function "bswap32" : YES 
+Checking for function "bswap64" : YES 
+Checking for function "clz" : YES 
+Checking for function "clzll" : YES 
+Checking for function "ctz" : YES 
+Checking for function "expect" : YES 
+Checking for function "ffs" : YES 
+Checking for function "ffsll" : YES 
+Checking for function "popcount" : YES 
+Checking for function "popcountll" : YES 
+Checking for function "unreachable" : YES 
+Checking for function "types_compatible_p" : YES 
+Checking for function "__builtin_add_overflow" : YES 
+Checking for function "__builtin_add_overflow_p" : NO 
+Checking for function "__builtin_sub_overflow_p" : NO 
+Checking for function "__builtin_arm_get_fpscr" : NO 
+Checking for function "__builtin_arm_set_fpscr" : NO 
+Checking for function "__builtin_aarch64_get_fpcr" : NO 
+Checking for function "__builtin_aarch64_set_fpcr" : NO 
+Compiler for C supports function attribute const: YES 
+Compiler for C supports function attribute flatten: YES 
+Compiler for C supports function attribute malloc: YES 
+Compiler for C supports function attribute pure: YES 
+Compiler for C supports function attribute unused: YES 
+Compiler for C supports function attribute warn_unused_result: YES 
+Compiler for C supports function attribute weak: YES 
+Compiler for C supports function attribute format: YES 
+Compiler for C supports function attribute packed: YES 
+Compiler for C supports function attribute returns_nonnull: YES 
+Compiler for C supports function attribute alias: YES 
+Compiler for C supports function attribute noreturn: YES 
+Compiler for C supports function attribute optimize: NO 
+Compiler for C supports function attribute cold: YES 
+Compiler for C supports function attribute visibility:hidden: YES 
+Checking if "__uint128_t" compiles: YES 
+Checking for function "reallocarray" : YES 
+Checking for function "fmemopen" : YES 
+Checking for function "mallinfo2" : NO 
+Checking if "gc-sections" links: YES 
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES 
+Compiler for C supports arguments -Werror=missing-prototypes: YES 
+Compiler for C supports arguments -Werror=return-type: YES 
+Compiler for C supports arguments -Werror=empty-body: YES 
+Compiler for C supports arguments -Werror=incompatible-pointer-types: YES 
+Compiler for C supports arguments -Werror=int-conversion: YES 
+Compiler for C supports arguments -Wimplicit-fallthrough: YES 
+Compiler for C supports arguments -Wmisleading-indentation: YES 
+Compiler for C supports arguments -Wno-error=maybe-uninitialized: NO 
+Compiler for C supports arguments -Wno-missing-field-initializers: YES 
+Compiler for C supports arguments -Wno-format-truncation: YES 
+Compiler for C supports arguments -Wno-nonnull-compare: NO 
+Compiler for C supports arguments -fno-math-errno: YES 
+Compiler for C supports arguments -fno-trapping-math: YES 
+Compiler for C supports arguments -Qunused-arguments: YES 
+Compiler for C supports arguments -fno-common: YES 
+Compiler for C supports arguments -Wno-unknown-pragmas: YES 
+Compiler for C supports arguments -fzero-init-padding-bits=unions: NO 
+Compiler for C supports arguments -Wno-microsoft-enum-value: YES 
+Compiler for C supports arguments -Wno-unused-function: YES 
+Compiler for C supports arguments -Werror=format: YES 
+Compiler for C supports arguments -Wformat-security: YES 
+Compiler for C supports arguments -Werror=thread-safety: YES 
+Compiler for C supports arguments -ffunction-sections: YES 
+Compiler for C supports arguments -fdata-sections: YES 
+Compiler for C supports arguments -Wno-unused-variable: YES 
+Compiler for C supports arguments -Wno-unused-but-set-variable: YES 
+Compiler for C supports arguments /wd4189: NO 
+Compiler for C++ supports arguments -Werror=return-type: YES 
+Compiler for C++ supports arguments -Werror=empty-body: YES 
+Compiler for C++ supports arguments -Wmisleading-indentation: YES 
+Compiler for C++ supports arguments -Wno-error=maybe-uninitialized: NO 
+Compiler for C++ supports arguments -Wno-non-virtual-dtor: YES 
+Compiler for C++ supports arguments -Wno-missing-field-initializers: YES 
+Compiler for C++ supports arguments -Wno-format-truncation: YES 
+Compiler for C++ supports arguments -fno-math-errno: YES 
+Compiler for C++ supports arguments -fno-trapping-math: YES 
+Compiler for C++ supports arguments -Qunused-arguments: YES 
+Compiler for C++ supports arguments -flifetime-dse=1: NO 
+Compiler for C++ supports arguments -Wno-unknown-pragmas: YES 
+Compiler for C++ supports arguments -fzero-init-padding-bits=unions: NO 
+Compiler for C++ supports arguments -Wno-microsoft-enum-value: YES 
+Compiler for C++ supports arguments -Werror=format: YES 
+Compiler for C++ supports arguments -Wformat-security: YES 
+Compiler for C++ supports arguments -ffunction-sections: YES 
+Compiler for C++ supports arguments -fdata-sections: YES 
+Compiler for C++ supports arguments -Wno-unused-variable: YES 
+Compiler for C++ supports arguments -Wno-unused-but-set-variable: YES 
+Compiler for C++ supports arguments /wd4189: NO 
+Compiler for C supports arguments -Wno-override-init: YES 
+Compiler for C supports arguments -Wno-initializer-overrides: YES 
+Compiler for C supports arguments -Werror=pointer-arith: YES 
+Compiler for C supports arguments -Werror=vla: YES 
+Compiler for C supports arguments -Werror=gnu-empty-initializer: YES 
+Compiler for C supports arguments -Wgnu-pointer-arith: YES 
+Compiler for C++ supports arguments -Werror=pointer-arith: YES 
+Compiler for C++ supports arguments -Werror=vla: YES 
+Compiler for C++ supports arguments -Werror=gnu-empty-initializer: YES 
+Compiler for C++ supports arguments -Wgnu-pointer-arith: YES 
+Compiler for C supports arguments -Werror=date-time: YES 
+Compiler for C supports arguments -Werror=gnu-alignof-expression: YES 
+Compiler for C supports arguments -Werror=ignored-qualifiers: YES 
+Compiler for C supports arguments -Werror=implicit-fallthrough: YES 
+Compiler for C supports arguments -Werror=int-conversion: YES (cached)
+Compiler for C supports arguments -Werror=missing-prototypes: YES (cached)
+Compiler for C supports arguments -Werror=pragma-pack: YES 
+Compiler for C supports arguments -Werror=pragma-pack-suspicious-include: YES 
+Compiler for C supports arguments -Werror=sizeof-array-div: YES 
+Compiler for C supports arguments -Werror=string-plus-int: YES 
+Compiler for C supports arguments -Werror=unreachable-code-loop-increment: YES 
+Compiler for C++ supports arguments -D_LIBCPP_ENABLE_THREAD_SAFETY_ANNOTATIONS: YES 
+Compiler for C++ supports arguments -Werror=date-time: YES 
+Compiler for C++ supports arguments -Werror=gnu-alignof-expression: YES 
+Compiler for C++ supports arguments -Werror=ignored-qualifiers: YES 
+Compiler for C++ supports arguments -Werror=implicit-fallthrough: YES 
+Compiler for C++ supports arguments -Werror=pragma-pack: YES 
+Compiler for C++ supports arguments -Werror=pragma-pack-suspicious-include: YES 
+Compiler for C++ supports arguments -Werror=sizeof-array-div: YES 
+Compiler for C++ supports arguments -Werror=string-plus-int: YES 
+Compiler for C++ supports arguments -Werror=unreachable-code-loop-increment: YES 
+Compiler for C++ supports arguments -Werror=missing-prototypes: YES 
+Checking for function "__builtin_ia32_clflushopt" : YES 
+Checking if "GCC atomic builtins" compiles: YES 
+Checking if "GCC atomic builtins required -latomic" links: YES 
+Checking if "GCC 64bit atomics" with dependency  links: YES 
+Library ws2_32 found: NO
+Header "sys/sysmacros.h" has symbol "major" : YES 
+Header "sys/sysmacros.h" has symbol "minor" : YES 
+Header "sys/sysmacros.h" has symbol "makedev" : YES 
+Header "sys/mkdev.h" has symbol "major" : NO 
+Check usable header "sched.h" : YES 
+Checking for function "sched_getaffinity" : YES 
+Check usable header "xlocale.h" : NO 
+Check usable header "linux/futex.h" : YES 
+Check usable header "endian.h" : YES 
+Check usable header "dlfcn.h" : YES 
+Check usable header "sys/shm.h" : YES 
+Check usable header "cet.h" : YES 
+Check usable header "pthread_np.h" : NO 
+Check usable header "poll.h" : YES 
+Check usable header "sys/inotify.h" : YES 
+Check usable header "linux/udmabuf.h" : YES 
+Checking for function "strtof" : YES 
+Checking for function "mkostemp" : YES 
+Checking for function "memfd_create" : YES 
+Checking for function "random_r" : NO 
+Checking for function "flock" : YES 
+Checking for function "strtok_r" : YES 
+Checking for function "getrandom" : YES 
+Checking for function "qsort_s" : NO 
+Checking for function "posix_fallocate" : YES 
+Checking for function "secure_getenv" : YES 
+Checking for function "sysconf" : YES 
+Header "unistd.h" has symbol "_SC_PHYS_PAGES" : YES 
+Compiler for C++ supports arguments -fno-permissive: YES 
+Checking if "GNU qsort_r" links: YES 
+Header "time.h" has symbol "struct timespec" : YES 
+Checking for function "thrd_create" : YES 
+Header "errno.h" has symbol "program_invocation_name" : YES 
+Header "math.h" has symbol "issignaling" : NO 
+Checking for function "posix_memalign" : YES 
+Checking whether type "struct dirent" has member "d_type" : YES 
+Checking if "strtod has locale support" links: YES 
+Checking if "Bsymbolic" links: YES 
+Checking if "version-script" links: YES 
+Checking if "dynamic-list" links: NO 
+Compiler for C supports link arguments -Wl,--build-id=sha1: YES 
+Checking for function "dlopen" : YES 
+Checking for function "dladdr" with dependency : YES 
+Checking for function "dl_iterate_phdr" : YES 
+Checking for function "clock_gettime" : YES 
+Dependency zlib for host machine skipped: feature zlib disabled
+Dependency libdisplay-info for host machine skipped: feature display-info disabled
+Dependency libzstd for host machine skipped: feature zstd disabled
+Run-time dependency threads found: YES
+Checking for function "pthread_setaffinity_np" with dependency threads: YES 
+Dependency expat for host machine skipped: feature expat disabled
+Library m found: YES
+Found CMake: NO
+Run-time dependency libudev found: NO  (tried pkg-config and cmake)
+Dependency llvm(modules: bitwriter, engine, mcdisassembler, core, executionengine, scalaropts, transformutils, instcombine, mcjit) for host machine skipped: feature llvm disabled
+Run-time dependency spirv-tools found: NO  (tried pkg-config and cmake)
+Run-time dependency lua54 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua5.4 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua-5.4 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua53 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua5.3 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua-5.3 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua found: NO  (tried pkg-config and cmake)
+Run-time dependency libelf found: NO  (tried pkg-config and cmake)
+Library elf found: NO
+Dependency valgrind for host machine skipped: feature valgrind disabled
+Program bison found: YES (/opt/local/bin/bison)
+Program bison found: YES 3.8.2 3.8.2 (/opt/local/bin/bison)
+Program flex found: YES (/opt/local/bin/flex)
+Program ln found: YES (/bin/ln)
+Dependency libunwind for host machine skipped: feature libunwind disabled
+Library sensors found: NO
+Program nm found: YES (/opt/local/bin/nm)
+Program symbols-check.py found: YES (/opt/local/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14 /private/tmp/mesa-26.3.2/bin/symbols-check.py)
+Program install_megadrivers.py found: YES (/opt/local/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14 /private/tmp/mesa-26.3.2/bin/install_megadrivers.py)
+Checking for size of "void *" : 8 
+Compiler for C supports arguments -Wno-error: YES 
+Program decode.py found: YES (/private/tmp/mesa-26.3.2/src/compiler/isaspec/decode.py)
+Program encode.py found: YES (/private/tmp/mesa-26.3.2/src/compiler/isaspec/encode.py)
+Program sphinx-build skipped: feature html-docs disabled
+Build targets in project: 67
+
+mesa 26.3.2
+
+  Directories
+    prefix           : /usr
+    libdir           : lib
+    includedir       : include
+
+  Common C and C++ arguments
+    c_cpp_args       :
+
+  OpenGL
+    OpenGL           : NO
+    ES1              : NO
+    ES2              : NO
+    GLVND            : NO
+
+  DRI
+    Platform         : drm
+    Driver dir       : /usr/lib/dri
+
+  GLX
+    Enabled          : NO
+    Provider         : None
+
+  EGL
+    Enabled          : NO
+
+  GBM
+    Enabled          : NO
+
+  Vulkan
+    Drivers          : gfxstream
+    Platforms        :
+    ICD dir          : /usr/share/vulkan/icd.d
+    Intel Ray tracing: NO
+
+  Video
+    Codecs           : all_free av1dec av1enc vp9dec mpeg12dec jpegdec
+    APIs             : vulkan
+    Encoding         : YES
+
+  LLVM
+    Required         : disabled
+
+  Gallium
+    Enabled          : NO
+
+  Perfetto
+    Enabled          : NO
+
+  Teflon (TensorFlow Lite delegate)
+    Enabled          : NO
+
+  Torx (PyTorch backend)
+    Enabled          : NO
+
+  User defined options
+    Cross files      : /private/tmp/zig-musl-cross.txt
+    build-tests      : false
+    buildtype        : release
+    display-info     : disabled
+    egl              : disabled
+    expat            : disabled
+    gallium-drivers  : 
+    gbm              : disabled
+    gles1            : disabled
+    gles2            : disabled
+    glx              : disabled
+    libdir           : lib
+    libunwind        : disabled
+    llvm             : disabled
+    opengl           : false
+    platforms        : 
+    prefix           : /usr
+    shader-cache     : disabled
+    shared-glapi     : disabled
+    tools            : 
+    valgrind         : disabled
+    virtgpu_kumquat  : false
+    vulkan-drivers   : gfxstream
+    vulkan-icd-dir   : /usr/share/vulkan/icd.d
+    xmlconfig        : disabled
+    zlib             : disabled
+    zstd             : disabled
+
+Found ninja-1.13.2 at /opt/local/bin/ninja
+ninja: Entering directory `/private/tmp/mesa-build'
+[1/254] Generating src/util/driconf_static.h with a custom command
+[2/254] Generating src/util/shader_stats.h with a custom command (wrapped by meson to capture output)
+
+****
+lxml or rnc2rng missing, skipping validation
+If this script fails, install for diagnostics
+****
+
+
+[3/254] Generating src/compiler/ir_expression_operation.h with a custom command (wrapped by meson to capture output)
+[4/254] Generating src/compiler/nir/nir_builder_opcodes.h with a custom command (wrapped by meson to capture output)
+[5/254] Generating src/compiler/nir/nir_opcodes.h with a custom command (wrapped by meson to capture output)
+[6/254] Generating src/compiler/nir/nir_intrinsics.h with a custom command
+[7/254] Generating src/compiler/nir/nir_intrinsics_indices.h with a custom command
+[8/254] Generating src/compiler/spirv/spirv_info with a custom command
+[9/254] Generating src/util/format/u_format_gen.h with a custom command (wrapped by meson to capture output)
+[10/254] Generating src/util/format/u_format_pack.h with a custom command (wrapped by meson to capture output)
+[11/254] Generating src/util/format/u_format_table.c with a custom command (wrapped by meson to capture output)
+[12/254] Generating src/compiler/builtin_types.h with a custom command
+[13/254] Generating src/vulkan/util/vk_struct_type_cast with a custom command
+[14/254] Generating src/vulkan/util/vk_dispatch_table with a custom command
+[15/254] Generating src/vulkan/util/vk_enum_to_str with a custom command
+[16/254] Generating src/vulkan/util/vk_extensions with a custom command
+[17/254] Generating src/vulkan/runtime/vk_common_entrypoints with a custom command
+[18/254] Generating src/vulkan/runtime/vk_dispatch_trampolines with a custom command
+[19/254] Generating src/vulkan/runtime/vk_physical_device_features with a custom command
+[20/254] Generating src/vulkan/runtime/vk_physical_device_properties with a custom command
+[21/254] Generating src/vulkan/runtime/vk_cmd_enqueue_entrypoints with a custom command
+[22/254] Generating src/vulkan/runtime/vk_physical_device_spirv_caps with a custom command
+[23/254] Generating src/vulkan/runtime/vk_cmd_queue with a custom command
+[24/254] Generating src/vulkan/runtime/vk_synchronization_helpers with a custom command
+[25/254] Compiling C object src/c11/impl/libmesa_util_c11.a.p/time.c.o
+[26/254] Generating src/vulkan/wsi/wsi_entrypoints with a custom command
+[27/254] Compiling C object src/c11/impl/libmesa_util_c11.a.p/threads_posix.c.o
+[28/254] Compiling C object src/util/blake3/libblake3.a.p/blake3.c.o
+[29/254] Compiling C object src/util/blake3/libblake3.a.p/blake3_portable.c.o
+[30/254] Compiling C object src/util/blake3/libblake3.a.p/blake3_dispatch.c.o
+[31/254] Compiling C object src/util/blake3/libblake3.a.p/blake3_sse2_x86-64_unix.S.o
+[32/254] Compiling C object src/util/blake3/libblake3.a.p/blake3_sse41_x86-64_unix.S.o
+[33/254] Generating src/util/format_srgb with a custom command (wrapped by meson to capture output)
+[34/254] Compiling C object src/util/blake3/libblake3.a.p/blake3_avx2_x86-64_unix.S.o
+[35/254] Compiling C object src/util/libmesa_util_clflush.a.p/cache_ops_x86.c.o
+[36/254] Compiling C object src/util/blake3/libblake3.a.p/blake3_avx512_x86-64_unix.S.o
+[37/254] Compiling C object src/util/libmesa_util_clflushopt.a.p/cache_ops_x86_clflushopt.c.o
+[38/254] Compiling C object src/util/libmesa_util.a.p/meson-generated_.._format_srgb.c.o
+[39/254] Compiling C object src/util/libmesa_util.a.p/anon_file.c.o
+[40/254] Compiling C object src/util/libmesa_util_simd.a.p/streaming-load-memcpy.c.o
+[41/254] Compiling C object src/util/libmesa_util.a.p/bitscan.c.o
+[42/254] Compiling C object src/util/libmesa_util.a.p/blob.c.o
+[43/254] Compiling C object src/util/libmesa_util.a.p/cnd_monotonic.c.o
+[44/254] Compiling C object src/util/libmesa_util.a.p/build_id.c.o
+[45/254] Compiling C object src/util/libmesa_util.a.p/compress.c.o
+[46/254] Compiling C object src/util/libmesa_util.a.p/thread_sched.c.o
+[47/254] Compiling C object src/util/libmesa_util.a.p/crc32.c.o
+[48/254] Compiling C object src/util/libmesa_util.a.p/disk_cache.c.o
+[49/254] Compiling C object src/util/libmesa_util.a.p/double.c.o
+[50/254] Compiling C object src/util/libmesa_util.a.p/disk_cache_os.c.o
+[51/254] Compiling C object src/util/libmesa_util.a.p/dag.c.o
+[52/254] Compiling C object src/util/libmesa_util.a.p/fast_idiv_by_const.c.o
+[53/254] Compiling C object src/util/libmesa_util.a.p/float8.c.o
+[54/254] Compiling C object src/util/libmesa_util.a.p/futex.c.o
+[55/254] Compiling C object src/util/libmesa_util.a.p/helpers.c.o
+[56/254] Compiling C object src/util/libmesa_util.a.p/half_float.c.o
+[57/254] Compiling C object src/util/libmesa_util.a.p/fossilize_db.c.o
+[58/254] Compiling C object src/util/libmesa_util.a.p/u_idalloc.c.o
+[59/254] Compiling C object src/util/libmesa_util.a.p/log.c.o
+[60/254] Compiling C object src/util/libmesa_util.a.p/memstream.c.o
+[61/254] Compiling C object src/util/libmesa_util.a.p/hash_table.c.o
+[62/254] Compiling C object src/util/libmesa_util.a.p/lut.c.o
+[63/254] Compiling C object src/util/libmesa_util.a.p/mesa-blake3.c.o
+[64/254] Compiling C object src/util/libmesa_util.a.p/os_time.c.o
+[65/254] Generating src/vulkan/runtime/vk_format_info with a custom command
+[66/254] Compiling C object src/util/libmesa_util.a.p/os_file.c.o
+[67/254] Compiling C object src/util/libmesa_util.a.p/os_file_notify.c.o
+[68/254] Compiling C object src/util/libmesa_util.a.p/os_memory_fd.c.o
+[69/254] Compiling C object src/util/libmesa_util.a.p/os_socket.c.o
+[70/254] Compiling C object src/util/libmesa_util.a.p/os_misc.c.o
+[71/254] Compiling C object src/util/libmesa_util.a.p/pb_slab.c.o
+[72/254] Compiling C object src/util/libmesa_util.a.p/rwlock.c.o
+[73/254] Compiling C object src/util/libmesa_util.a.p/u_process.c.o
+[74/254] Compiling C object src/util/libmesa_util.a.p/rand_xor.c.o
+[75/254] Compiling C object src/util/libmesa_util.a.p/perf_u_trace.c.o
+[76/254] Compiling C object src/util/libmesa_util.a.p/range_minimum_query.c.o
+[77/254] Compiling C object src/util/libmesa_util.a.p/ralloc.c.o
+[78/254] Compiling C object src/util/libmesa_util.a.p/rb_tree.c.o
+[79/254] Compiling C object src/util/libmesa_util.a.p/simple_mtx.c.o
+[80/254] Compiling C object src/util/libmesa_util.a.p/rgtc.c.o
+[81/254] Compiling C object src/util/libmesa_util.a.p/register_allocate.c.o
+[82/254] Compiling C object src/util/libmesa_util.a.p/set.c.o
+[83/254] Compiling C object src/util/libmesa_util.a.p/slab.c.o
+[84/254] Compiling C object src/util/libmesa_util.a.p/strndup.c.o
+[85/254] Compiling C object src/util/libmesa_util.a.p/sparse_array.c.o
+[86/254] Compiling C object src/util/libmesa_util.a.p/string_buffer.c.o
+[87/254] Compiling C object src/util/libmesa_util.a.p/softfloat.c.o
+[88/254] Compiling C object src/util/libmesa_util.a.p/strtod.c.o
+[89/254] Compiling C++ object src/util/libmesa_util.a.p/u_qsort.cpp.o
+[90/254] Compiling C object src/util/libmesa_util.a.p/u_atomic.c.o
+[91/254] Compiling C object src/util/libmesa_util.a.p/u_call_once.c.o
+[92/254] Compiling C object src/util/libmesa_util.a.p/u_dl.c.o
+[93/254] Compiling C object src/util/libmesa_util.a.p/u_dynarray.c.o
+[94/254] Compiling C object src/util/libmesa_util.a.p/u_hash_table.c.o
+[95/254] Compiling C object src/util/libmesa_util.a.p/u_range_remap.c.o
+[96/254] Compiling C object src/util/libmesa_util.a.p/u_queue.c.o
+[97/254] Compiling C object src/util/libmesa_util.a.p/u_string.c.o
+[98/254] Compiling C++ object src/util/libmesa_util.a.p/texcompress_astc.cpp.o
+[99/254] Compiling C object src/util/libmesa_util.a.p/u_shader_variant_cache.c.o
+[100/254] Compiling C object src/util/libmesa_util.a.p/u_thread.c.o
+[101/254] Compiling C object src/util/libmesa_util.a.p/u_vector.c.o
+[102/254] Compiling C++ object src/util/libmesa_util.a.p/texcompress_astc_luts_wrap.cpp.o
+[103/254] Compiling C object src/util/libmesa_util.a.p/u_mm.c.o
+[104/254] Compiling C object src/util/libmesa_util.a.p/u_math.c.o
+[105/254] Compiling C++ object src/util/libmesa_util.a.p/texcompress_astc_luts.cpp.o
+[106/254] Compiling C object src/util/libmesa_util.a.p/u_debug.c.o
+[107/254] Compiling C object src/util/libmesa_util.a.p/u_debug_memory.c.o
+[108/254] Compiling C object src/util/libmesa_util.a.p/u_cpu_detect.c.o
+[109/254] Compiling C object src/util/libmesa_util.a.p/vl_zscan_data.c.o
+[110/254] Compiling C object src/util/libmesa_util.a.p/u_worklist.c.o
+[111/254] Compiling C object src/util/libmesa_util.a.p/vma.c.o
+[112/254] Compiling C object src/util/libmesa_util.a.p/u_printf.c.o
+[113/254] Compiling C object src/util/libmesa_util.a.p/mesa_cache_db_multipart.c.o
+[114/254] Compiling C object src/util/libmesa_util.a.p/mesa_cache_db.c.o
+[115/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_etc.c.o
+[116/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_latc.c.o
+[117/254] Compiling C object src/util/libmesa_util.a.p/format_u_format.c.o
+[118/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_other.c.o
+[119/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_fxt1.c.o
+[120/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_unpack_neon.c.o
+[121/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_rgtc.c.o
+[122/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_tests.c.o
+[123/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_bptc.c.o
+[124/254] Compiling C object src/util/libmesa_util.a.p/u_debug_stack.c.o
+[125/254] Compiling C object src/util/libmesa_util.a.p/u_sync_provider.c.o
+[126/254] Generating src/git_sha1.h with a custom command
+[127/254] Compiling C object src/util/libmesa_util.a.p/u_debug_symbol.c.o
+[128/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_yuv.c.o
+[129/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_zs.c.o
+[130/254] Compiling C object src/vulkan/util/libvulkan_util.a.p/meson-generated_.._vk_extensions.c.o
+[131/254] Compiling C object src/util/libxmlconfig.a.p/xmlconfig.c.o
+[132/254] Compiling C object src/util/libmesa_util.a.p/format_u_format_s3tc.c.o
+[133/254] Compiling C object src/vulkan/util/libvulkan_util.a.p/vk_alloc.c.o
+[134/254] Compiling C object src/vulkan/util/libvulkan_util.a.p/vk_format.c.o
+[135/254] Compiling C object src/vulkan/util/libvulkan_util.a.p/vk_util.c.o
+[136/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_cmd_enqueue_entrypoints.c.o
+[137/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_common_entrypoints.c.o
+[138/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_format_info.c.o
+[139/254] Compiling C object src/vulkan/util/libvulkan_util.a.p/meson-generated_.._vk_dispatch_table.c.o
+[140/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_synchronization_helpers.c.o
+[141/254] Compiling C object src/vulkan/util/libvulkan_util.a.p/meson-generated_.._vk_enum_to_str.c.o
+[142/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_physical_device_spirv_caps.c.o
+[143/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_dispatch_trampolines.c.o
+[144/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_blend.c.o
+[145/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/rmv_vk_rmv_common.c.o
+[146/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/rmv_vk_rmv_exporter.c.o
+[147/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_physical_device_properties.c.o
+[148/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_buffer.c.o
+[149/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_buffer_view.c.o
+[150/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_cmd_copy.c.o
+[151/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_cmd_enqueue.c.o
+[152/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_command_pool.c.o
+[153/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_debug_report.c.o
+[154/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_command_buffer.c.o
+[155/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_debug_utils.c.o
+[156/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_deferred_operation.c.o
+[157/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_descriptors.c.o
+[158/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_descriptor_set_layout.c.o
+[159/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_descriptor_update_template.c.o
+[160/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_device_generated_commands.c.o
+[161/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_device_memory.c.o
+[162/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_device.c.o
+[163/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_framebuffer.c.o
+[164/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_fence.c.o
+[165/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_memory.c.o
+[166/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_cmd_queue.c.o
+[167/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_frame_pacer.c.o
+[168/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_log.c.o
+[169/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_image.c.o
+[170/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_meta_object_list.c.o
+[171/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_object.c.o
+[172/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_physical_device.c.o
+[173/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_pipeline_layout.c.o
+[174/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_query_pool.c.o
+[175/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/meson-generated_.._vk_physical_device_features.c.o
+[176/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_standard_sample_locations.c.o
+[177/254] Compiling C object src/util/libmesa_util.a.p/meson-generated_.._format_u_format_table.c.o
+[178/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_graphics_state.c.o
+[179/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_sampler.c.o
+[180/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_semaphore.c.o
+[181/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_queue.c.o
+[182/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_sync_dummy.c.o
+[183/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_sync_binary.c.o
+[184/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_sync.c.o
+[185/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_sync_timeline.c.o
+[186/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_render_pass.c.o
+[187/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_synchronization.c.o
+[188/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_ycbcr_conversion.c.o
+[189/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_drm_syncobj.c.o
+[190/254] Compiling C object src/vulkan/wsi/libvulkan_wsi.a.p/meson-generated_.._wsi_common_entrypoints.c.o
+[191/254] Compiling C object src/vulkan/runtime/libvulkan_lite_instance.a.p/vk_instance.c.o
+[192/254] Compiling C object src/vulkan/wsi/libvulkan_wsi.a.p/wsi_common_headless.c.o
+[193/254] Compiling C object src/vulkan/wsi/libvulkan_wsi.a.p/wsi_common_drm.c.o
+[194/254] Compiling C++ object src/gfxstream/aemu/libaemu.a.p/ring_buffer.cpp.o
+[195/254] Compiling C++ object src/gfxstream/guest/platform/drm/libplatform_virtgpu_drm.a.p/DrmSync.cpp.o
+[196/254] Compiling C++ object src/gfxstream/guest/platform/kumquat/libplatform_virtgpu_kumquat.a.p/VirtGpuKumquatStub.cpp.o
+[197/254] Compiling C object src/vulkan/wsi/libvulkan_wsi.a.p/wsi_common.c.o
+[198/254] Compiling C++ object src/gfxstream/aemu/libaemu.a.p/Stream.cpp.o
+[199/254] Compiling C object src/vulkan/wsi/libvulkan_wsi.a.p/wsi_common_display.c.o
+[200/254] Compiling C++ object src/gfxstream/guest/platform/drm/libplatform_virtgpu_drm.a.p/DrmVirtGpuBlobMapping.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlobMapping.cpp:8:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:61:21: warning: 'getDeviceHandle' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   61 |     virtual int64_t getDeviceHandle(void);
+      |                     ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:186:21: note: overridden virtual function is here
+  186 |     virtual int64_t getDeviceHandle(void) = 0;
+      |                     ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlobMapping.cpp:8:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:63:32: warning: 'getCaps' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   63 |     virtual struct VirtGpuCaps getCaps(void);
+      |                                ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:188:32: note: overridden virtual function is here
+  188 |     virtual struct VirtGpuCaps getCaps(void) = 0;
+      |                                ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlobMapping.cpp:8:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:70:32: warning: 'importBlob' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   70 |     virtual VirtGpuResourcePtr importBlob(const struct VirtGpuExternalHandle& handle);
+      |                                ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:194:32: note: overridden virtual function is here
+  194 |     virtual VirtGpuResourcePtr importBlob(const struct VirtGpuExternalHandle& handle) = 0;
+      |                                ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlobMapping.cpp:8:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:71:17: warning: 'execBuffer' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   71 |     virtual int execBuffer(struct VirtGpuExecBuffer& execbuffer, const VirtGpuResource* blob);
+      |                 ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:196:17: note: overridden virtual function is here
+  196 |     virtual int execBuffer(struct VirtGpuExecBuffer& execbuffer, const VirtGpuResource* blob) = 0;
+      |                 ^
+4 warnings generated.
+[201/254] Compiling C++ object src/gfxstream/guest/connection-manager/libconnection_manager.a.p/GfxStreamConnection.cpp.o
+[202/254] Compiling C++ object src/gfxstream/guest/platform/libplatform_virtgpu.a.p/VirtGpu.cpp.o
+[203/254] Compiling C object src/vulkan/runtime/libvulkan_lite_runtime.a.p/vk_video.c.o
+[204/254] Compiling C++ object src/gfxstream/guest/platform/drm/libplatform_virtgpu_drm.a.p/DrmVirtGpuBlob.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlob.cpp:16:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:61:21: warning: 'getDeviceHandle' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   61 |     virtual int64_t getDeviceHandle(void);
+      |                     ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:186:21: note: overridden virtual function is here
+  186 |     virtual int64_t getDeviceHandle(void) = 0;
+      |                     ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlob.cpp:16:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:63:32: warning: 'getCaps' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   63 |     virtual struct VirtGpuCaps getCaps(void);
+      |                                ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:188:32: note: overridden virtual function is here
+  188 |     virtual struct VirtGpuCaps getCaps(void) = 0;
+      |                                ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlob.cpp:16:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:70:32: warning: 'importBlob' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   70 |     virtual VirtGpuResourcePtr importBlob(const struct VirtGpuExternalHandle& handle);
+      |                                ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:194:32: note: overridden virtual function is here
+  194 |     virtual VirtGpuResourcePtr importBlob(const struct VirtGpuExternalHandle& handle) = 0;
+      |                                ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuBlob.cpp:16:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:71:17: warning: 'execBuffer' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   71 |     virtual int execBuffer(struct VirtGpuExecBuffer& execbuffer, const VirtGpuResource* blob);
+      |                 ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:196:17: note: overridden virtual function is here
+  196 |     virtual int execBuffer(struct VirtGpuExecBuffer& execbuffer, const VirtGpuResource* blob) = 0;
+      |                 ^
+4 warnings generated.
+[205/254] Generating src/gfxstream/guest/vulkan_enc/gfxstream_vk_entrypoints with a custom command
+[206/254] Linking static target src/c11/impl/libmesa_util_c11.a
+[207/254] Linking static target src/util/blake3/libblake3.a
+[208/254] Compiling C++ object src/gfxstream/guest/connection-manager/libconnection_manager.a.p/QemuPipeStreamStub.cpp.o
+[209/254] Compiling C++ object src/gfxstream/guest/GoldfishAddressSpace/libgoldfish_address_space.a.p/AddressSpaceStream.cpp.o
+[210/254] Compiling C++ object src/gfxstream/guest/GoldfishAddressSpace/libgoldfish_address_space.a.p/VirtioGpuAddressSpaceStream.cpp.o
+[211/254] Compiling C++ object src/gfxstream/guest/platform/drm/libplatform_virtgpu_drm.a.p/DrmVirtGpuDevice.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuDevice.cpp:19:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:61:21: warning: 'getDeviceHandle' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   61 |     virtual int64_t getDeviceHandle(void);
+      |                     ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:186:21: note: overridden virtual function is here
+  186 |     virtual int64_t getDeviceHandle(void) = 0;
+      |                     ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuDevice.cpp:19:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:63:32: warning: 'getCaps' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   63 |     virtual struct VirtGpuCaps getCaps(void);
+      |                                ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:188:32: note: overridden virtual function is here
+  188 |     virtual struct VirtGpuCaps getCaps(void) = 0;
+      |                                ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuDevice.cpp:19:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:70:32: warning: 'importBlob' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   70 |     virtual VirtGpuResourcePtr importBlob(const struct VirtGpuExternalHandle& handle);
+      |                                ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:194:32: note: overridden virtual function is here
+  194 |     virtual VirtGpuResourcePtr importBlob(const struct VirtGpuExternalHandle& handle) = 0;
+      |                                ^
+In file included from ../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuDevice.cpp:19:
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpu.h:71:17: warning: 'execBuffer' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   71 |     virtual int execBuffer(struct VirtGpuExecBuffer& execbuffer, const VirtGpuResource* blob);
+      |                 ^
+../mesa-26.3.2/src/gfxstream/guest/platform/include/VirtGpu.h:196:17: note: overridden virtual function is here
+  196 |     virtual int execBuffer(struct VirtGpuExecBuffer& execbuffer, const VirtGpuResource* blob) = 0;
+      |                 ^
+../mesa-26.3.2/src/gfxstream/guest/platform/drm/DrmVirtGpuDevice.cpp:43:24: warning: unused function 'align_up' [-Wunused-function]
+   43 | static inline uint32_t align_up(uint32_t n, uint32_t a) { return ((n + a - 1) / a) * a; }
+      |                        ^~~~~~~~
+5 warnings generated.
+[212/254] Linking static target src/util/libmesa_util_clflush.a
+[213/254] Linking static target src/util/libmesa_util_clflushopt.a
+[214/254] Linking static target src/util/libmesa_util_simd.a
+[215/254] Linking static target src/util/libmesa_util.a
+[216/254] Compiling C++ object src/gfxstream/guest/connection-manager/libconnection_manager.a.p/VirtioGpuPipeStream.cpp.o
+[217/254] Linking static target src/util/libxmlconfig.a
+[218/254] Linking static target src/vulkan/util/libvulkan_util.a
+[219/254] Linking static target src/vulkan/runtime/libvulkan_lite_runtime.a
+[220/254] Linking static target src/vulkan/runtime/libvulkan_lite_instance.a
+[221/254] Linking static target src/vulkan/wsi/libvulkan_wsi.a
+[222/254] Linking static target src/gfxstream/aemu/libaemu.a
+[223/254] Compiling C++ object src/gfxstream/guest/vulkan/stubs/libgfxstream_vk_stubs.a.p/GfxStreamRenderControl.cpp.o
+[224/254] Linking static target src/gfxstream/guest/platform/kumquat/libplatform_virtgpu_kumquat.a
+[225/254] Linking static target src/gfxstream/guest/platform/drm/libplatform_virtgpu_drm.a
+[226/254] Linking static target src/gfxstream/guest/platform/libplatform_virtgpu.a
+[227/254] Compiling C++ object src/gfxstream/guest/connection-manager/libconnection_manager.a.p/GfxStreamConnectionManager.cpp.o
+[228/254] Linking static target src/gfxstream/guest/GoldfishAddressSpace/libgoldfish_address_space.a
+[229/254] Linking static target src/gfxstream/guest/vulkan/stubs/libgfxstream_vk_stubs.a
+[230/254] Linking static target src/gfxstream/guest/connection-manager/libconnection_manager.a
+[231/254] Compiling C object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/meson-generated_.._.._vulkan_enc_gfxstream_vk_entrypoints.c.o
+[232/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_GfxStreamVulkanConnection.cpp.o
+[233/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/gfxstream_vk_wsi.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan/gfxstream_vk_wsi.cpp:7:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[234/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_CommandBufferStagingStream.cpp.o
+[235/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/gfxstream_vk_cmd.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan/gfxstream_vk_cmd.cpp:8:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[236/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_HostVisibleMemoryVirtualization.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/HostVisibleMemoryVirtualization.cpp:10:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[237/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_Resources.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.cpp:5:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[238/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/gfxstream_vk_device.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan/gfxstream_vk_device.cpp:13:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[239/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_DescriptorSetVirtualization.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/DescriptorSetVirtualization.cpp:11:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[240/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_Validation.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Validation.cpp:8:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[241/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_VulkanStreamGuest.cpp.o
+[242/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_gfxstream_vk_private.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.cpp:6:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[243/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_goldfish_vk_extension_structs_guest.cpp.o
+[244/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_goldfish_vk_counting_guest.cpp.o
+[245/254] Generating src/gfxstream/guest/vulkan/gfxstream_vk_icd with a custom command
+[246/254] Generating src/gfxstream/guest/vulkan/gfxstream_vk_devenv_icd with a custom command
+[247/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_func_table.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/autogenerated/func_table.cpp:36:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[248/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_goldfish_vk_deepcopy_guest.cpp.o
+[249/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_goldfish_vk_marshaling_guest.cpp.o
+[250/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_goldfish_vk_transform_guest.cpp.o
+[251/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_goldfish_vk_reserved_marshaling_guest.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/autogenerated/goldfish_vk_reserved_marshaling_guest.cpp:51:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[252/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_autogenerated_VkEncoder.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/autogenerated/VkEncoder.cpp:42:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[253/254] Compiling C++ object src/gfxstream/guest/vulkan/libvulkan_gfxstream.so.p/.._vulkan_enc_ResourceTracker.cpp.o
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/ResourceTracker.cpp:11:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/Resources.h:19:
+In file included from ../mesa-26.3.2/src/gfxstream/guest/vulkan_enc/gfxstream_vk_private.h:46:
+../mesa-26.3.2/src/vulkan/runtime/vk_buffer.h:144:1: warning: unused function 'vk_buffer_alignment' [-Wunused-function]
+  144 | vk_buffer_alignment(const VkBufferCreateInfo *info)
+      | ^~~~~~~~~~~~~~~~~~~
+1 warning generated.
+[254/254] Linking target src/gfxstream/guest/vulkan/libvulkan_gfxstream.so
+warning: ignoring deprecated linker optimization setting "1"
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /opt/local/bin/ninja -C /private/tmp/mesa-build -j 8
+-rw-r--r--  1 apple  wheel      184 Dec 21 20:16 /private/tmp/g1-guest-gfxstream-out/gfxstream_icd.json
+-rwxr-xr-x  1 apple  wheel   169176 Dec 21 20:16 /private/tmp/g1-guest-gfxstream-out/gfxstream_probe
+-rwxr-xr-x  1 apple  wheel  2691496 Dec 21 20:16 /private/tmp/g1-guest-gfxstream-out/libvulkan_gfxstream.so

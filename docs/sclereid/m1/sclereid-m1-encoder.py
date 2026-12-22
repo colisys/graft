@@ -7,6 +7,9 @@ import secrets
 import hashlib
 import mmap
 import os
+
+def _qemu():
+    return os.environ.get('SCLEREID_QEMU') or os.environ.get('GRAFT_QEMU') or 'qemu-system-x86_64'
 from pathlib import Path
 import re
 import selectors
@@ -56,7 +59,7 @@ class Guest:
         f.truncate(REGION)
         self.region = stack.enter_context(mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ))
         self.vm = subprocess.Popen([
-            'qemu-system-x86_64', '-machine', 'q35,accel=hvf', '-cpu', 'host',
+            _qemu(), '-machine', 'q35,accel=hvf', '-cpu', 'host',
             '-smp', '2', '-m', '3072M,slots=1,maxmem=4G' if svt else '1024M,slots=1,maxmem=2G', *(['-netdev', f'user,id=n,restrict=on,ipv6=off,hostfwd=tcp:127.0.0.1:{live_port}-10.0.2.15:9000',
                '-device', 'virtio-net-pci,netdev=n'] if live_port else ['-nic', 'none']),
             '-display', 'none', '-monitor', 'none', '-serial', 'stdio', '-no-reboot',

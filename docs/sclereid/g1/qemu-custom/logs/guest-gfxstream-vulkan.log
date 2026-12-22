@@ -1,0 +1,1662 @@
+dyld[38596]: <DC63AFB1-BE3E-3763-8FA7-C141413E3214> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14
+dyld[38596]: <1FE7D5B5-32A8-389E-B4A0-18594D55896A> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/Python
+dyld[38596]: <3328EA52-A80B-3A35-ABAC-3D54A3172545> /opt/local/lib/libintl.8.dylib
+dyld[38596]: <72F0A461-29F1-3420-9BE2-2B80ACC219F1> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[38596]: <E01894F6-AF13-3950-BCFD-1C7716997B1F> /usr/lib/libobjc.A.dylib
+dyld[38596]: <D43012DA-3286-3548-922F-5EE096755E0C> /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+dyld[38596]: <59026213-70B1-3DEA-892D-5E4679B41D24> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[38596]: <D5197D37-8F13-3189-880E-5CFD7D87899C> /usr/lib/liboah.dylib
+dyld[38596]: <77294C29-E8E1-3811-B7C3-513C28886353> /usr/lib/libfakelink.dylib
+dyld[38596]: <152BE7D8-CB48-32D8-A45B-80A3BA48C96F> /usr/lib/libicucore.A.dylib
+dyld[38596]: <C024568D-5AF7-3398-9C8A-EAEE8E3B13BC> /usr/lib/libSystem.B.dylib
+dyld[38596]: <DA65954E-800F-3D2F-BCF0-2F31ED7ABA20> /System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking
+dyld[38596]: <628BB178-D3D5-3207-A520-A1062D062616> /usr/lib/libc++abi.dylib
+dyld[38596]: <31F9790C-22E7-3CED-80D4-52867331326F> /usr/lib/libc++.1.dylib
+dyld[38596]: <F720FF66-1482-31BE-95EB-918CD5894468> /usr/lib/system/libcache.dylib
+dyld[38596]: <6A7A666C-738F-32BC-8870-19EACA205FFC> /usr/lib/system/libcommonCrypto.dylib
+dyld[38596]: <F3B68903-C502-3548-8019-3E12B1A293CD> /usr/lib/system/libcompiler_rt.dylib
+dyld[38596]: <412545FB-46E4-38CD-B872-B625E2ED350E> /usr/lib/system/libcopyfile.dylib
+dyld[38596]: <64E88428-0620-3BA7-A247-6679B6784531> /usr/lib/system/libcorecrypto.dylib
+dyld[38596]: <1B5BC7CE-4058-3461-839D-24E12C03A809> /usr/lib/system/libdispatch.dylib
+dyld[38596]: <AA2E0187-444D-35CA-968C-A86F93403A2C> /usr/lib/system/libdyld.dylib
+dyld[38596]: <FB9AA0E2-8B44-3269-B622-E1B44792BE3D> /usr/lib/system/libkeymgr.dylib
+dyld[38596]: <6C842C0E-E2EA-3ABC-8687-6BD57A200801> /usr/lib/system/libmacho.dylib
+dyld[38596]: <84BDE99B-9B06-324B-A75A-59BD9A8E7925> /usr/lib/system/libquarantine.dylib
+dyld[38596]: <30FA130A-DAEE-3164-AD4C-6AF73CBD6740> /usr/lib/system/libremovefile.dylib
+dyld[38596]: <C0B32E8C-33B0-3925-B9BF-A0EF1B84B9BF> /usr/lib/system/libsystem_asl.dylib
+dyld[38596]: <044F7FF7-7DE4-3F9B-A443-7471BF189D9A> /usr/lib/system/libsystem_blocks.dylib
+dyld[38596]: <163B6214-C567-3D92-99E4-B85415FB81E2> /usr/lib/system/libsystem_c.dylib
+dyld[38596]: <E4CE6879-6E79-3F52-AF91-AB12A241108C> /usr/lib/system/libsystem_collections.dylib
+dyld[38596]: <4717DBC2-0338-33D0-A0E8-2E65A6E16C0A> /usr/lib/system/libsystem_configuration.dylib
+dyld[38596]: <FCA29AA0-041A-3D45-AA16-3D85E5484C8D> /usr/lib/system/libsystem_containermanager.dylib
+dyld[38596]: <645AE501-B755-3663-964F-0578CCEC23D3> /usr/lib/system/libsystem_coreservices.dylib
+dyld[38596]: <B76A8839-90F2-3744-8C22-7C32B88CA178> /usr/lib/system/libsystem_darwin.dylib
+dyld[38596]: <2D6BA40E-D57F-35C6-853A-79AD5F7679F6> /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[38596]: <9C1F8F21-A07E-3C16-AC18-E51ABB6F9E46> /usr/lib/system/libsystem_dnssd.dylib
+dyld[38596]: <B4FA092F-D26B-3A94-B33D-854AFE3CACC3> /usr/lib/system/libsystem_eligibility.dylib
+dyld[38596]: <7CC3950A-B420-37D4-BD69-D3CF7ECFEF93> /usr/lib/system/libsystem_featureflags.dylib
+dyld[38596]: <A3D9938D-5771-33FA-A110-0101AE45E57F> /usr/lib/system/libsystem_info.dylib
+dyld[38596]: <9D5640EB-7A65-3B69-957D-DC229DEA0033> /usr/lib/system/libsystem_m.dylib
+dyld[38596]: <A7F33314-BA25-3B33-A634-156D4554154C> /usr/lib/system/libsystem_malloc.dylib
+dyld[38596]: <B8187CE5-9B00-3EA5-9D6F-9EBCF0B93120> /usr/lib/system/libsystem_networkextension.dylib
+dyld[38596]: <6AC50956-2722-3875-BB4E-BFA39FFFA26E> /usr/lib/system/libsystem_notify.dylib
+dyld[38596]: <A4DCD3AD-966E-3A5B-948E-1F666D93F022> /usr/lib/system/libsystem_sandbox.dylib
+dyld[38596]: <9EC3BBEB-FBEE-3056-B311-D7BDB6ECAF40> /usr/lib/system/libsystem_sanitizers.dylib
+dyld[38596]: <883AEF47-9B3B-3096-ABD6-B751486889AD> /usr/lib/system/libsystem_secinit.dylib
+dyld[38596]: <9419D8B3-682E-37C0-ACE9-6125E601C289> /usr/lib/system/libsystem_kernel.dylib
+dyld[38596]: <3697852B-D9A7-3372-8CE1-CDEB34C31CBF> /usr/lib/system/libsystem_platform.dylib
+dyld[38596]: <B299628A-6884-321F-B99A-46EAAA427093> /usr/lib/system/libsystem_pthread.dylib
+dyld[38596]: <D5C8A18A-D938-38FD-8BA7-B04020C3C286> /usr/lib/system/libsystem_symptoms.dylib
+dyld[38596]: <E35D68C9-391F-3E37-9AAF-B7C2186AB377> /usr/lib/system/libsystem_trace.dylib
+dyld[38596]: <27CE54E5-70F6-3615-969F-EC2BE09262F1> /usr/lib/system/libunwind.dylib
+dyld[38596]: <0C3F6110-4D45-3A6E-8FC1-13900CE06E69> /usr/lib/system/libxpc.dylib
+dyld[38596]: <17B8F358-E83B-36A9-9879-3518C1DA306F> /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[38596]: <87E268BE-475A-343E-9ADF-ACA631B3A799> /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[38596]: <BD09A2AD-F784-3DDE-A064-22017DF60630> /usr/lib/libDiagnosticMessagesClient.dylib
+dyld[38596]: <510A9F88-775B-393D-A82F-E7A73E04ED82> /usr/lib/libenergytrace.dylib
+dyld[38596]: <608AC7AB-975D-3C09-AC70-A48C92CBE415> /usr/lib/libbsm.0.dylib
+dyld[38596]: <C386C840-7EB3-374B-B694-3D70F7295C70> /usr/lib/libz.1.dylib
+dyld[38596]: <9B836654-CF2B-323B-9A2E-7438250A6697> /usr/lib/system/libkxld.dylib
+dyld[38596]: <896EE387-6899-3E0C-8D29-270302DD49AA> /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+dyld[38596]: <41C3155C-43FF-3344-9B1F-EFA43CB1DF0B> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+dyld[38596]: <2E6DE0ED-2458-3866-A260-B59E1CB18DC6> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
+dyld[38596]: <6A0BA2BE-2EC2-3775-8B83-0149D9F42537> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+dyld[38596]: <F79CAFAC-5DDC-3852-9856-8B29663ACD28> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices
+dyld[38596]: <7AC38B57-DA0F-3FAC-8102-DD1F27498026> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit
+dyld[38596]: <8DB258B2-64CB-31C7-9AEF-9972B69E7289> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+dyld[38596]: <C473B97A-5EE0-3B89-9F9E-D5E651C1A87E> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+dyld[38596]: <5FCC2D4B-945A-3321-A8C4-9848738FEF47> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices
+dyld[38596]: <17E2CAF3-0CB6-3FD3-930B-2AE1EF103689> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList
+dyld[38596]: <0D504634-422E-3574-A7F3-383B07016984> /System/Library/Frameworks/Security.framework/Versions/A/Security
+dyld[38596]: <F9828AD2-6978-31B1-9673-393B3F01889D> /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+dyld[38596]: <84A9D3BD-D6EC-3953-9909-C38971A271F8> /usr/lib/libapple_nghttp2.dylib
+dyld[38596]: <0275FB53-30A3-3276-B1CC-B10F5A3B30DC> /usr/lib/libcompression.dylib
+dyld[38596]: <FB822C78-68E4-33E6-8DCA-0200841A1591> /usr/lib/libsqlite3.dylib
+dyld[38596]: <F76AA69F-8A70-392F-A07D-56A61A25737D> /System/Library/Frameworks/Network.framework/Versions/A/Network
+dyld[38596]: <BEBBBB7F-0326-3A5A-9BEA-E459CC2D55F3> /usr/lib/libCoreEntitlements.dylib
+dyld[38596]: <261A003B-E48E-3757-9C4B-E8A68DCF21CD> /System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity
+dyld[38596]: <B6B49660-BDA2-3C74-A4AE-C5F661C243AC> /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+dyld[38596]: <27F18ADB-021E-3352-A98C-687E1BF23E40> /usr/lib/libMobileGestalt.dylib
+dyld[38596]: <D9B7401B-7DFC-3CC9-B4E0-19D5CBA3259B> /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+dyld[38596]: <85C23A88-C716-3AD0-894D-3DE756C7E66B> /usr/lib/libcoretls.dylib
+dyld[38596]: <47AF7A54-C7D9-3A1A-86EE-6450C0862399> /usr/lib/libcoretls_cfhelpers.dylib
+dyld[38596]: <97EBC751-EA07-3BCB-A8DB-3D074FB8CFC3> /usr/lib/libpam.2.dylib
+dyld[38596]: <110E7B1D-3B9E-3B3A-96E8-18311CD88D8E> /usr/lib/libxar.1.dylib
+dyld[38596]: <45359C82-CDD9-3B85-BAE9-6A7BAD585F6C> /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+dyld[38596]: <BB6126F9-B5FF-3E01-8781-76073866A68D> /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[38596]: <B04685F8-C77C-3F0F-BED3-39F14A1E120A> /usr/lib/libarchive.2.dylib
+dyld[38596]: <0FD34FFE-E029-3B4E-90A2-CF26DB7D0DD1> /usr/lib/libxml2.2.dylib
+dyld[38596]: <D0AF503F-1813-3675-B862-A38E6F267EED> /usr/lib/liblangid.dylib
+dyld[38596]: <667D9B46-C1F1-392C-8F93-8E3B3E5497E5> /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+dyld[38596]: <1E478431-E2B4-3B99-9AB0-F3BE8BFA8218> /System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal
+dyld[38596]: <AAD4EFF7-FB3B-3787-BC0A-0C537E1EBCCB> /System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal
+dyld[38596]: <AFC53FA5-BD72-3718-9D5E-FE5CC23D8073> /System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal
+dyld[38596]: <A56031BD-88CA-3097-872D-45DC36392550> /usr/lib/swift/libswiftCore.dylib
+dyld[38596]: <5C061A65-F553-3D23-B79A-CDB47AFFF753> /usr/lib/swift/libswiftCoreFoundation.dylib
+dyld[38596]: <50FDD634-946B-3140-9A94-1D7AEA83B2AC> /usr/lib/swift/libswiftDarwin.dylib
+dyld[38596]: <09120C70-1999-3F1F-8C60-E007529F6444> /usr/lib/swift/libswiftDispatch.dylib
+dyld[38596]: <9A3CFE5D-6CD9-3F0C-9EAC-6E7B1EAAAE09> /usr/lib/swift/libswiftIOKit.dylib
+dyld[38596]: <68661701-15B2-369B-8BDD-517AEEB180FF> /usr/lib/swift/libswiftObjectiveC.dylib
+dyld[38596]: <BEA988DB-7016-3E50-B02F-0D83514E1711> /usr/lib/swift/libswiftXPC.dylib
+dyld[38596]: <66126279-2274-3A36-9726-6166DA401EE6> /usr/lib/swift/libswift_Concurrency.dylib
+dyld[38596]: <F7C5DB27-1DFD-3983-A219-8E77BC07435F> /usr/lib/swift/libswift_StringProcessing.dylib
+dyld[38596]: <E88578CA-35A7-3282-80D7-5BA4C43D84DB> /usr/lib/swift/libswiftos.dylib
+dyld[38596]: <914C51BD-7E49-3BC9-B4FF-BF3A6549A21A> /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+dyld[38596]: <EAF8B46F-8BA8-3A66-8F5A-6786F32DE91D> /usr/lib/libpcap.A.dylib
+dyld[38596]: <E40222CA-4100-3E6F-B3B3-757B85E4504A> /usr/lib/libdns_services.dylib
+dyld[38596]: <A9CF9C4A-FED5-3555-91DA-0A2D8E0CF8DD> /usr/lib/libnetwork.dylib
+dyld[38596]: <D465ABA3-BA5B-3681-A3E8-55075A96CE2A> /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+dyld[38596]: <2C8ADA1B-0A29-396F-9FBD-B7D4ECD37003> /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+dyld[38596]: <869D9EC7-1699-3D03-869B-9F8362ECB1D3> /usr/lib/liblzma.5.dylib
+dyld[38596]: <84FA207B-9BF6-3E5E-B9B9-DBD84C697885> /usr/lib/swift/libswift_RegexParser.dylib
+dyld[38596]: <3A8DB184-D983-37AF-9A38-FD6197D8FD76> /usr/lib/libbz2.1.0.dylib
+dyld[38596]: <F53A4D14-7F60-31F3-AF19-DA2749F2F010> /usr/lib/libiconv.2.dylib
+dyld[38596]: <379AEC13-3064-3AEF-A1B7-D6D04F06068C> /usr/lib/libcharset.1.dylib
+dyld[38596]: <F9FAB763-92E3-3885-9C74-411E82B6F3EE> /usr/lib/libheimdal-asn1.dylib
+dyld[38596]: <B73C6FBB-DE63-3495-91CB-16D8CAB094C0> /usr/lib/libCheckFix.dylib
+dyld[38596]: <C2E15FC2-B894-3B84-9A68-738D124CACB4> /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+dyld[38596]: <65E07F68-4ACC-3B2A-84E0-62535D0D4152> /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+dyld[38596]: <0D0EECDE-A6D3-3894-A120-54760A6646B3> /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+dyld[38596]: <8C271BE0-7B38-3C0A-BC71-7C9A19FF6A1B> /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate
+dyld[38596]: <06494495-7A64-3652-8CCC-966F3677607F> /usr/lib/libmecab.dylib
+dyld[38596]: <55FF3318-7A3C-344B-AE7F-8298E99ACF7C> /usr/lib/libCRFSuite.dylib
+dyld[38596]: <70EA5B8A-B453-3431-9065-FDEDC7CB5B3F> /usr/lib/libgermantok.dylib
+dyld[38596]: <9FF47422-7A54-3DCE-9F5E-C2F6E07CB366> /usr/lib/libThaiTokenizer.dylib
+dyld[38596]: <6AF231B0-C661-3C7A-BBB9-855CD8878E47> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+dyld[38596]: <5A2B9D4D-F9C8-3644-A9BD-45B1254F7980> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib
+dyld[38596]: <02A3729D-66A0-30F4-B404-46AEE61FE256> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib
+dyld[38596]: <6A810FFE-B088-3A85-B27C-EF41B9FED018> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+dyld[38596]: <7DD0DBB2-61B8-35C8-93D8-38889FE7C5CC> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+dyld[38596]: <1FFC150F-2EE5-3A70-9FD7-6C0F1FF87477> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib
+dyld[38596]: <D3017B10-8E7C-3E26-81A6-1D150D796CA6> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib
+dyld[38596]: <0543DDFA-D710-3562-B100-15AC04E43B70> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib
+dyld[38596]: <B7398B3F-595A-37C8-9C31-3CC15D119A6B> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib
+dyld[38596]: <D4E17627-9479-392F-9B38-55CD7D8AD14F> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+dyld[38596]: <F4A1D8D4-9A43-316D-A7C8-6C61FBBFA534> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+dyld[38596]: <8D471D8F-7BFF-345B-B49E-0FD562CBBED5> /System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL
+dyld[38596]: <930ECAAE-714F-38AF-A00A-5F892EB6C3B5> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory
+dyld[38596]: <98AB54A8-1691-33B8-A814-F2D427D0211A> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+dyld[38596]: <F65A1CD1-0D03-37AB-B14A-2261498DC02C> /System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS
+dyld[38596]: <27A0F965-3013-3813-A3DC-97B56C2FC61E> /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+dyld[38596]: <28BC2388-EA61-31F6-AD3E-B44188F6795E> /usr/lib/libutil.dylib
+dyld[38596]: <0E0493E8-2D29-31B6-8DF9-68C2ED7C3809> /System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary
+dyld[38596]: <BA5CB74B-0F82-3588-82F6-A79A3A5C14EF> /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+dyld[38596]: <6559B776-4F92-3E10-9745-6C5E1ED22113> /usr/lib/libapp_launch_measurement.dylib
+dyld[38596]: <87EFB452-4CA6-3AC9-82BE-EC8F9E0A31F8> /System/Library/PrivateFrameworks/AppleMobileFileIntegrity.framework/Versions/A/AppleMobileFileIntegrity
+dyld[38596]: <6FF6F0CB-1CFF-3F57-AA85-F7000D25BAD0> /usr/lib/libmis.dylib
+dyld[38596]: <DF0B6941-BDCE-38ED-B3BB-D86EDC41F70B> /System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices
+dyld[38596]: <E99F3C88-6DB2-3B02-9F8F-559A6341F21D> /System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper
+dyld[38596]: <74348C85-9DA7-3C10-8E8B-58BF744E3DD7> /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+dyld[38596]: <22D00548-1214-3CF7-9B35-E18EEE1DFE15> /System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce
+dyld[38596]: <FCDCF440-C5C5-3881-9990-4B9888C695FD> /System/Library/PrivateFrameworks/LanguageModeling.framework/Versions/A/LanguageModeling
+dyld[38596]: <0CD0CFDB-6D3F-33A6-934E-61E6070CDF50> /usr/lib/libxslt.1.dylib
+dyld[38596]: <901E0057-4192-3617-8FFF-4F432DA5D7EA> /usr/lib/libcmph.dylib
+dyld[38596]: <23E64DA8-8E81-349D-B5AD-6F815F63AC9D> /System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji
+dyld[38596]: <258E8256-6CF2-360E-B9E6-9501E71699A4> /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+dyld[38596]: <3F0B8E4D-3523-344A-8F98-825C9D976CE7> /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+dyld[38596]: <E33CCB23-602F-3558-AF20-105BA6BC8819> /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+dyld[38596]: <3DC312C3-073F-39AA-A01C-5D6DD6222E7C> /usr/lib/libTLE.dylib
+dyld[38596]: <9D033DDE-8B1E-3E80-8EA2-2ABBE4BAE3F4> /opt/local/lib/libiconv.2.dylib
+dyld[38596]: <E7387445-4690-3A6A-938F-F986D2BD732F> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python
+dyld[38596]: <1FE7D5B5-32A8-389E-B4A0-18594D55896A> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/Python
+dyld[38596]: <3328EA52-A80B-3A35-ABAC-3D54A3172545> /opt/local/lib/libintl.8.dylib
+dyld[38596]: <72F0A461-29F1-3420-9BE2-2B80ACC219F1> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[38596]: <E01894F6-AF13-3950-BCFD-1C7716997B1F> /usr/lib/libobjc.A.dylib
+dyld[38596]: <D43012DA-3286-3548-922F-5EE096755E0C> /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+dyld[38596]: <59026213-70B1-3DEA-892D-5E4679B41D24> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[38596]: <D5197D37-8F13-3189-880E-5CFD7D87899C> /usr/lib/liboah.dylib
+dyld[38596]: <77294C29-E8E1-3811-B7C3-513C28886353> /usr/lib/libfakelink.dylib
+dyld[38596]: <152BE7D8-CB48-32D8-A45B-80A3BA48C96F> /usr/lib/libicucore.A.dylib
+dyld[38596]: <C024568D-5AF7-3398-9C8A-EAEE8E3B13BC> /usr/lib/libSystem.B.dylib
+dyld[38596]: <DA65954E-800F-3D2F-BCF0-2F31ED7ABA20> /System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking
+dyld[38596]: <628BB178-D3D5-3207-A520-A1062D062616> /usr/lib/libc++abi.dylib
+dyld[38596]: <31F9790C-22E7-3CED-80D4-52867331326F> /usr/lib/libc++.1.dylib
+dyld[38596]: <F720FF66-1482-31BE-95EB-918CD5894468> /usr/lib/system/libcache.dylib
+dyld[38596]: <6A7A666C-738F-32BC-8870-19EACA205FFC> /usr/lib/system/libcommonCrypto.dylib
+dyld[38596]: <F3B68903-C502-3548-8019-3E12B1A293CD> /usr/lib/system/libcompiler_rt.dylib
+dyld[38596]: <412545FB-46E4-38CD-B872-B625E2ED350E> /usr/lib/system/libcopyfile.dylib
+dyld[38596]: <64E88428-0620-3BA7-A247-6679B6784531> /usr/lib/system/libcorecrypto.dylib
+dyld[38596]: <1B5BC7CE-4058-3461-839D-24E12C03A809> /usr/lib/system/libdispatch.dylib
+dyld[38596]: <AA2E0187-444D-35CA-968C-A86F93403A2C> /usr/lib/system/libdyld.dylib
+dyld[38596]: <FB9AA0E2-8B44-3269-B622-E1B44792BE3D> /usr/lib/system/libkeymgr.dylib
+dyld[38596]: <6C842C0E-E2EA-3ABC-8687-6BD57A200801> /usr/lib/system/libmacho.dylib
+dyld[38596]: <84BDE99B-9B06-324B-A75A-59BD9A8E7925> /usr/lib/system/libquarantine.dylib
+dyld[38596]: <30FA130A-DAEE-3164-AD4C-6AF73CBD6740> /usr/lib/system/libremovefile.dylib
+dyld[38596]: <C0B32E8C-33B0-3925-B9BF-A0EF1B84B9BF> /usr/lib/system/libsystem_asl.dylib
+dyld[38596]: <044F7FF7-7DE4-3F9B-A443-7471BF189D9A> /usr/lib/system/libsystem_blocks.dylib
+dyld[38596]: <163B6214-C567-3D92-99E4-B85415FB81E2> /usr/lib/system/libsystem_c.dylib
+dyld[38596]: <E4CE6879-6E79-3F52-AF91-AB12A241108C> /usr/lib/system/libsystem_collections.dylib
+dyld[38596]: <4717DBC2-0338-33D0-A0E8-2E65A6E16C0A> /usr/lib/system/libsystem_configuration.dylib
+dyld[38596]: <FCA29AA0-041A-3D45-AA16-3D85E5484C8D> /usr/lib/system/libsystem_containermanager.dylib
+dyld[38596]: <645AE501-B755-3663-964F-0578CCEC23D3> /usr/lib/system/libsystem_coreservices.dylib
+dyld[38596]: <B76A8839-90F2-3744-8C22-7C32B88CA178> /usr/lib/system/libsystem_darwin.dylib
+dyld[38596]: <2D6BA40E-D57F-35C6-853A-79AD5F7679F6> /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[38596]: <9C1F8F21-A07E-3C16-AC18-E51ABB6F9E46> /usr/lib/system/libsystem_dnssd.dylib
+dyld[38596]: <B4FA092F-D26B-3A94-B33D-854AFE3CACC3> /usr/lib/system/libsystem_eligibility.dylib
+dyld[38596]: <7CC3950A-B420-37D4-BD69-D3CF7ECFEF93> /usr/lib/system/libsystem_featureflags.dylib
+dyld[38596]: <A3D9938D-5771-33FA-A110-0101AE45E57F> /usr/lib/system/libsystem_info.dylib
+dyld[38596]: <9D5640EB-7A65-3B69-957D-DC229DEA0033> /usr/lib/system/libsystem_m.dylib
+dyld[38596]: <A7F33314-BA25-3B33-A634-156D4554154C> /usr/lib/system/libsystem_malloc.dylib
+dyld[38596]: <B8187CE5-9B00-3EA5-9D6F-9EBCF0B93120> /usr/lib/system/libsystem_networkextension.dylib
+dyld[38596]: <6AC50956-2722-3875-BB4E-BFA39FFFA26E> /usr/lib/system/libsystem_notify.dylib
+dyld[38596]: <A4DCD3AD-966E-3A5B-948E-1F666D93F022> /usr/lib/system/libsystem_sandbox.dylib
+dyld[38596]: <9EC3BBEB-FBEE-3056-B311-D7BDB6ECAF40> /usr/lib/system/libsystem_sanitizers.dylib
+dyld[38596]: <883AEF47-9B3B-3096-ABD6-B751486889AD> /usr/lib/system/libsystem_secinit.dylib
+dyld[38596]: <9419D8B3-682E-37C0-ACE9-6125E601C289> /usr/lib/system/libsystem_kernel.dylib
+dyld[38596]: <3697852B-D9A7-3372-8CE1-CDEB34C31CBF> /usr/lib/system/libsystem_platform.dylib
+dyld[38596]: <B299628A-6884-321F-B99A-46EAAA427093> /usr/lib/system/libsystem_pthread.dylib
+dyld[38596]: <D5C8A18A-D938-38FD-8BA7-B04020C3C286> /usr/lib/system/libsystem_symptoms.dylib
+dyld[38596]: <E35D68C9-391F-3E37-9AAF-B7C2186AB377> /usr/lib/system/libsystem_trace.dylib
+dyld[38596]: <27CE54E5-70F6-3615-969F-EC2BE09262F1> /usr/lib/system/libunwind.dylib
+dyld[38596]: <0C3F6110-4D45-3A6E-8FC1-13900CE06E69> /usr/lib/system/libxpc.dylib
+dyld[38596]: <17B8F358-E83B-36A9-9879-3518C1DA306F> /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[38596]: <87E268BE-475A-343E-9ADF-ACA631B3A799> /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[38596]: <BD09A2AD-F784-3DDE-A064-22017DF60630> /usr/lib/libDiagnosticMessagesClient.dylib
+dyld[38596]: <510A9F88-775B-393D-A82F-E7A73E04ED82> /usr/lib/libenergytrace.dylib
+dyld[38596]: <608AC7AB-975D-3C09-AC70-A48C92CBE415> /usr/lib/libbsm.0.dylib
+dyld[38596]: <C386C840-7EB3-374B-B694-3D70F7295C70> /usr/lib/libz.1.dylib
+dyld[38596]: <9B836654-CF2B-323B-9A2E-7438250A6697> /usr/lib/system/libkxld.dylib
+dyld[38596]: <896EE387-6899-3E0C-8D29-270302DD49AA> /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+dyld[38596]: <41C3155C-43FF-3344-9B1F-EFA43CB1DF0B> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+dyld[38596]: <2E6DE0ED-2458-3866-A260-B59E1CB18DC6> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
+dyld[38596]: <6A0BA2BE-2EC2-3775-8B83-0149D9F42537> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+dyld[38596]: <F79CAFAC-5DDC-3852-9856-8B29663ACD28> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices
+dyld[38596]: <7AC38B57-DA0F-3FAC-8102-DD1F27498026> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit
+dyld[38596]: <8DB258B2-64CB-31C7-9AEF-9972B69E7289> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+dyld[38596]: <C473B97A-5EE0-3B89-9F9E-D5E651C1A87E> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+dyld[38596]: <5FCC2D4B-945A-3321-A8C4-9848738FEF47> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices
+dyld[38596]: <17E2CAF3-0CB6-3FD3-930B-2AE1EF103689> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList
+dyld[38596]: <0D504634-422E-3574-A7F3-383B07016984> /System/Library/Frameworks/Security.framework/Versions/A/Security
+dyld[38596]: <F9828AD2-6978-31B1-9673-393B3F01889D> /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+dyld[38596]: <84A9D3BD-D6EC-3953-9909-C38971A271F8> /usr/lib/libapple_nghttp2.dylib
+dyld[38596]: <0275FB53-30A3-3276-B1CC-B10F5A3B30DC> /usr/lib/libcompression.dylib
+dyld[38596]: <FB822C78-68E4-33E6-8DCA-0200841A1591> /usr/lib/libsqlite3.dylib
+dyld[38596]: <F76AA69F-8A70-392F-A07D-56A61A25737D> /System/Library/Frameworks/Network.framework/Versions/A/Network
+dyld[38596]: <BEBBBB7F-0326-3A5A-9BEA-E459CC2D55F3> /usr/lib/libCoreEntitlements.dylib
+dyld[38596]: <261A003B-E48E-3757-9C4B-E8A68DCF21CD> /System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity
+dyld[38596]: <B6B49660-BDA2-3C74-A4AE-C5F661C243AC> /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+dyld[38596]: <27F18ADB-021E-3352-A98C-687E1BF23E40> /usr/lib/libMobileGestalt.dylib
+dyld[38596]: <D9B7401B-7DFC-3CC9-B4E0-19D5CBA3259B> /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+dyld[38596]: <85C23A88-C716-3AD0-894D-3DE756C7E66B> /usr/lib/libcoretls.dylib
+dyld[38596]: <47AF7A54-C7D9-3A1A-86EE-6450C0862399> /usr/lib/libcoretls_cfhelpers.dylib
+dyld[38596]: <97EBC751-EA07-3BCB-A8DB-3D074FB8CFC3> /usr/lib/libpam.2.dylib
+dyld[38596]: <110E7B1D-3B9E-3B3A-96E8-18311CD88D8E> /usr/lib/libxar.1.dylib
+dyld[38596]: <45359C82-CDD9-3B85-BAE9-6A7BAD585F6C> /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+dyld[38596]: <BB6126F9-B5FF-3E01-8781-76073866A68D> /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[38596]: <B04685F8-C77C-3F0F-BED3-39F14A1E120A> /usr/lib/libarchive.2.dylib
+dyld[38596]: <0FD34FFE-E029-3B4E-90A2-CF26DB7D0DD1> /usr/lib/libxml2.2.dylib
+dyld[38596]: <D0AF503F-1813-3675-B862-A38E6F267EED> /usr/lib/liblangid.dylib
+dyld[38596]: <667D9B46-C1F1-392C-8F93-8E3B3E5497E5> /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+dyld[38596]: <1E478431-E2B4-3B99-9AB0-F3BE8BFA8218> /System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal
+dyld[38596]: <AAD4EFF7-FB3B-3787-BC0A-0C537E1EBCCB> /System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal
+dyld[38596]: <AFC53FA5-BD72-3718-9D5E-FE5CC23D8073> /System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal
+dyld[38596]: <A56031BD-88CA-3097-872D-45DC36392550> /usr/lib/swift/libswiftCore.dylib
+dyld[38596]: <5C061A65-F553-3D23-B79A-CDB47AFFF753> /usr/lib/swift/libswiftCoreFoundation.dylib
+dyld[38596]: <50FDD634-946B-3140-9A94-1D7AEA83B2AC> /usr/lib/swift/libswiftDarwin.dylib
+dyld[38596]: <09120C70-1999-3F1F-8C60-E007529F6444> /usr/lib/swift/libswiftDispatch.dylib
+dyld[38596]: <9A3CFE5D-6CD9-3F0C-9EAC-6E7B1EAAAE09> /usr/lib/swift/libswiftIOKit.dylib
+dyld[38596]: <68661701-15B2-369B-8BDD-517AEEB180FF> /usr/lib/swift/libswiftObjectiveC.dylib
+dyld[38596]: <BEA988DB-7016-3E50-B02F-0D83514E1711> /usr/lib/swift/libswiftXPC.dylib
+dyld[38596]: <66126279-2274-3A36-9726-6166DA401EE6> /usr/lib/swift/libswift_Concurrency.dylib
+dyld[38596]: <F7C5DB27-1DFD-3983-A219-8E77BC07435F> /usr/lib/swift/libswift_StringProcessing.dylib
+dyld[38596]: <E88578CA-35A7-3282-80D7-5BA4C43D84DB> /usr/lib/swift/libswiftos.dylib
+dyld[38596]: <914C51BD-7E49-3BC9-B4FF-BF3A6549A21A> /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+dyld[38596]: <EAF8B46F-8BA8-3A66-8F5A-6786F32DE91D> /usr/lib/libpcap.A.dylib
+dyld[38596]: <E40222CA-4100-3E6F-B3B3-757B85E4504A> /usr/lib/libdns_services.dylib
+dyld[38596]: <A9CF9C4A-FED5-3555-91DA-0A2D8E0CF8DD> /usr/lib/libnetwork.dylib
+dyld[38596]: <D465ABA3-BA5B-3681-A3E8-55075A96CE2A> /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+dyld[38596]: <2C8ADA1B-0A29-396F-9FBD-B7D4ECD37003> /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+dyld[38596]: <869D9EC7-1699-3D03-869B-9F8362ECB1D3> /usr/lib/liblzma.5.dylib
+dyld[38596]: <84FA207B-9BF6-3E5E-B9B9-DBD84C697885> /usr/lib/swift/libswift_RegexParser.dylib
+dyld[38596]: <3A8DB184-D983-37AF-9A38-FD6197D8FD76> /usr/lib/libbz2.1.0.dylib
+dyld[38596]: <F53A4D14-7F60-31F3-AF19-DA2749F2F010> /usr/lib/libiconv.2.dylib
+dyld[38596]: <379AEC13-3064-3AEF-A1B7-D6D04F06068C> /usr/lib/libcharset.1.dylib
+dyld[38596]: <F9FAB763-92E3-3885-9C74-411E82B6F3EE> /usr/lib/libheimdal-asn1.dylib
+dyld[38596]: <B73C6FBB-DE63-3495-91CB-16D8CAB094C0> /usr/lib/libCheckFix.dylib
+dyld[38596]: <C2E15FC2-B894-3B84-9A68-738D124CACB4> /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+dyld[38596]: <65E07F68-4ACC-3B2A-84E0-62535D0D4152> /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+dyld[38596]: <0D0EECDE-A6D3-3894-A120-54760A6646B3> /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+dyld[38596]: <8C271BE0-7B38-3C0A-BC71-7C9A19FF6A1B> /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate
+dyld[38596]: <06494495-7A64-3652-8CCC-966F3677607F> /usr/lib/libmecab.dylib
+dyld[38596]: <55FF3318-7A3C-344B-AE7F-8298E99ACF7C> /usr/lib/libCRFSuite.dylib
+dyld[38596]: <70EA5B8A-B453-3431-9065-FDEDC7CB5B3F> /usr/lib/libgermantok.dylib
+dyld[38596]: <9FF47422-7A54-3DCE-9F5E-C2F6E07CB366> /usr/lib/libThaiTokenizer.dylib
+dyld[38596]: <6AF231B0-C661-3C7A-BBB9-855CD8878E47> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+dyld[38596]: <5A2B9D4D-F9C8-3644-A9BD-45B1254F7980> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib
+dyld[38596]: <02A3729D-66A0-30F4-B404-46AEE61FE256> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib
+dyld[38596]: <6A810FFE-B088-3A85-B27C-EF41B9FED018> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+dyld[38596]: <7DD0DBB2-61B8-35C8-93D8-38889FE7C5CC> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+dyld[38596]: <1FFC150F-2EE5-3A70-9FD7-6C0F1FF87477> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib
+dyld[38596]: <D3017B10-8E7C-3E26-81A6-1D150D796CA6> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib
+dyld[38596]: <0543DDFA-D710-3562-B100-15AC04E43B70> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib
+dyld[38596]: <B7398B3F-595A-37C8-9C31-3CC15D119A6B> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib
+dyld[38596]: <D4E17627-9479-392F-9B38-55CD7D8AD14F> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+dyld[38596]: <F4A1D8D4-9A43-316D-A7C8-6C61FBBFA534> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+dyld[38596]: <8D471D8F-7BFF-345B-B49E-0FD562CBBED5> /System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL
+dyld[38596]: <930ECAAE-714F-38AF-A00A-5F892EB6C3B5> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory
+dyld[38596]: <98AB54A8-1691-33B8-A814-F2D427D0211A> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+dyld[38596]: <F65A1CD1-0D03-37AB-B14A-2261498DC02C> /System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS
+dyld[38596]: <27A0F965-3013-3813-A3DC-97B56C2FC61E> /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+dyld[38596]: <28BC2388-EA61-31F6-AD3E-B44188F6795E> /usr/lib/libutil.dylib
+dyld[38596]: <0E0493E8-2D29-31B6-8DF9-68C2ED7C3809> /System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary
+dyld[38596]: <BA5CB74B-0F82-3588-82F6-A79A3A5C14EF> /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+dyld[38596]: <6559B776-4F92-3E10-9745-6C5E1ED22113> /usr/lib/libapp_launch_measurement.dylib
+dyld[38596]: <87EFB452-4CA6-3AC9-82BE-EC8F9E0A31F8> /System/Library/PrivateFrameworks/AppleMobileFileIntegrity.framework/Versions/A/AppleMobileFileIntegrity
+dyld[38596]: <6FF6F0CB-1CFF-3F57-AA85-F7000D25BAD0> /usr/lib/libmis.dylib
+dyld[38596]: <DF0B6941-BDCE-38ED-B3BB-D86EDC41F70B> /System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices
+dyld[38596]: <E99F3C88-6DB2-3B02-9F8F-559A6341F21D> /System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper
+dyld[38596]: <74348C85-9DA7-3C10-8E8B-58BF744E3DD7> /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+dyld[38596]: <22D00548-1214-3CF7-9B35-E18EEE1DFE15> /System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce
+dyld[38596]: <FCDCF440-C5C5-3881-9990-4B9888C695FD> /System/Library/PrivateFrameworks/LanguageModeling.framework/Versions/A/LanguageModeling
+dyld[38596]: <0CD0CFDB-6D3F-33A6-934E-61E6070CDF50> /usr/lib/libxslt.1.dylib
+dyld[38596]: <901E0057-4192-3617-8FFF-4F432DA5D7EA> /usr/lib/libcmph.dylib
+dyld[38596]: <23E64DA8-8E81-349D-B5AD-6F815F63AC9D> /System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji
+dyld[38596]: <258E8256-6CF2-360E-B9E6-9501E71699A4> /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+dyld[38596]: <3F0B8E4D-3523-344A-8F98-825C9D976CE7> /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+dyld[38596]: <E33CCB23-602F-3558-AF20-105BA6BC8819> /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+dyld[38596]: <3DC312C3-073F-39AA-A01C-5D6DD6222E7C> /usr/lib/libTLE.dylib
+dyld[38596]: <9D033DDE-8B1E-3E80-8EA2-2ABBE4BAE3F4> /opt/local/lib/libiconv.2.dylib
+dyld[38596]: <8DF9F2DB-6D51-357B-BEF2-F1A75A374DBE> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/grp.cpython-314-darwin.so
+dyld[38596]: <4B015967-67DB-3322-9D42-EC94B69E4F90> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/fcntl.cpython-314-darwin.so
+dyld[38596]: <27DB0DA4-BC49-3ABA-AF6C-E4D88E9AC13C> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_posixsubprocess.cpython-314-darwin.so
+dyld[38596]: <4638553B-46EB-30A9-8ED0-0331E8AE4A27> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/select.cpython-314-darwin.so
+dyld[38596]: <4C1A927E-C4B6-3151-B797-65CA055D34D8> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/math.cpython-314-darwin.so
+dyld[38596]: <45AB83EE-6C03-314B-AC1D-7CD21A811339> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_hashlib.cpython-314-darwin.so
+dyld[38596]: <922B057E-8793-3328-9229-9935F8B1EADF> /opt/local/libexec/openssl3/lib/libcrypto.3.dylib
+dyld[38596]: <5B86A4B0-4359-3951-BB3F-154148E82EC9> /opt/local/lib/libz.1.4.dylib
+dyld[38596]: <E4A620CC-3B67-3540-8E37-38B162DE9129> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_blake2.cpython-314-darwin.so
+dyld[38596]: <00EF963C-C0A0-3B99-A3B3-71408734706D> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_json.cpython-314-darwin.so
+dyld[38596]: <5E99D959-2A3B-3FAD-B69B-0DC805A16AE8> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/mmap.cpython-314-darwin.so
+dyld[38596]: <24B66591-2BF0-3448-A0FC-B11FF48E1BD7> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/zlib.cpython-314-darwin.so
+dyld[38596]: <DB6D506C-AF29-374B-A1AB-37AF8133C7C5> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_bz2.cpython-314-darwin.so
+dyld[38596]: <DA830CAD-D64C-33FC-B8B2-E4E1CA02BB04> /opt/local/lib/libbz2.1.0.8.dylib
+dyld[38596]: <B624002B-9B41-354A-837E-B4E5F10B5A5F> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_lzma.cpython-314-darwin.so
+dyld[38596]: <4A399E96-8E9E-37DE-A6B6-600FFFBD6639> /opt/local/lib/liblzma.5.dylib
+dyld[38596]: <96D87681-5A71-304A-9603-0D28D433C0F3> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_zstd.cpython-314-darwin.so
+dyld[38596]: <103EF7E8-F1B3-3723-9DDD-CCB6603294F3> /opt/local/lib/libzstd.1.6.0.dylib
+dyld[38596]: <070F7628-3131-3993-AA7C-00A8B771B96F> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_socket.cpython-314-darwin.so
+dyld[38596]: <B01A1DDC-3AB4-3F4D-857A-9172EFCC79F5> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_struct.cpython-314-darwin.so
+dyld[38596]: <29FFC854-D5E1-3DF8-B84D-A982315898C4> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_bisect.cpython-314-darwin.so
+dyld[38596]: <10B9622E-FDF3-344E-8FF9-DEC7E93B91ED> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_random.cpython-314-darwin.so
+dyld[38596]: <CA139265-FF36-3EB8-A472-E6A5CE7D0C0B> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/binascii.cpython-314-darwin.so
+dyld[38596]: <251903F9-4F05-35D0-93FB-9B1A4FF4B454> /Users/apple/.venv/lib/python3.14/site-packages/google/_upb/_message.abi3.so
+dyld[38596]: <A917399E-022F-3D6B-8A0F-4CF5E60521A3> /opt/local/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload/_pickle.cpython-314-darwin.so
+dyld[38597]: <FC5F3597-9103-3BEE-8FD0-42A076F8F0EA> /opt/local/bin/bsdtar
+dyld[38597]: <506F1548-461D-3EC1-B788-40437F928AAB> /opt/local/lib/libarchive.13.dylib
+dyld[38597]: <305437BE-F124-365C-9D7C-E9D236BD10A6> /opt/local/lib/liblzo2.2.dylib
+dyld[38597]: <103EF7E8-F1B3-3723-9DDD-CCB6603294F3> /opt/local/lib/libzstd.1.6.0.dylib
+dyld[38597]: <A404D6FD-00E6-3236-BC6D-DD3963B49532> /opt/local/lib/liblz4.1.11.1.dylib
+dyld[38597]: <0560357E-4A5D-39B9-87C2-456B31B8EB86> /opt/local/lib/libb2.1.dylib
+dyld[38597]: <DA830CAD-D64C-33FC-B8B2-E4E1CA02BB04> /opt/local/lib/libbz2.1.0.8.dylib
+dyld[38597]: <5B86A4B0-4359-3951-BB3F-154148E82EC9> /opt/local/lib/libz.1.4.dylib
+dyld[38597]: <9D033DDE-8B1E-3E80-8EA2-2ABBE4BAE3F4> /opt/local/lib/libiconv.2.dylib
+dyld[38597]: <4A399E96-8E9E-37DE-A6B6-600FFFBD6639> /opt/local/lib/liblzma.5.dylib
+dyld[38597]: <E192C29B-400E-3FA2-A752-456ECD6FDC3B> /opt/local/lib/libxml2.16.dylib
+dyld[38597]: <C024568D-5AF7-3398-9C8A-EAEE8E3B13BC> /usr/lib/libSystem.B.dylib
+dyld[38597]: <F720FF66-1482-31BE-95EB-918CD5894468> /usr/lib/system/libcache.dylib
+dyld[38597]: <6A7A666C-738F-32BC-8870-19EACA205FFC> /usr/lib/system/libcommonCrypto.dylib
+dyld[38597]: <F3B68903-C502-3548-8019-3E12B1A293CD> /usr/lib/system/libcompiler_rt.dylib
+dyld[38597]: <412545FB-46E4-38CD-B872-B625E2ED350E> /usr/lib/system/libcopyfile.dylib
+dyld[38597]: <64E88428-0620-3BA7-A247-6679B6784531> /usr/lib/system/libcorecrypto.dylib
+dyld[38597]: <1B5BC7CE-4058-3461-839D-24E12C03A809> /usr/lib/system/libdispatch.dylib
+dyld[38597]: <AA2E0187-444D-35CA-968C-A86F93403A2C> /usr/lib/system/libdyld.dylib
+dyld[38597]: <FB9AA0E2-8B44-3269-B622-E1B44792BE3D> /usr/lib/system/libkeymgr.dylib
+dyld[38597]: <6C842C0E-E2EA-3ABC-8687-6BD57A200801> /usr/lib/system/libmacho.dylib
+dyld[38597]: <84BDE99B-9B06-324B-A75A-59BD9A8E7925> /usr/lib/system/libquarantine.dylib
+dyld[38597]: <30FA130A-DAEE-3164-AD4C-6AF73CBD6740> /usr/lib/system/libremovefile.dylib
+dyld[38597]: <C0B32E8C-33B0-3925-B9BF-A0EF1B84B9BF> /usr/lib/system/libsystem_asl.dylib
+dyld[38597]: <044F7FF7-7DE4-3F9B-A443-7471BF189D9A> /usr/lib/system/libsystem_blocks.dylib
+dyld[38597]: <163B6214-C567-3D92-99E4-B85415FB81E2> /usr/lib/system/libsystem_c.dylib
+dyld[38597]: <E4CE6879-6E79-3F52-AF91-AB12A241108C> /usr/lib/system/libsystem_collections.dylib
+dyld[38597]: <4717DBC2-0338-33D0-A0E8-2E65A6E16C0A> /usr/lib/system/libsystem_configuration.dylib
+dyld[38597]: <FCA29AA0-041A-3D45-AA16-3D85E5484C8D> /usr/lib/system/libsystem_containermanager.dylib
+dyld[38597]: <645AE501-B755-3663-964F-0578CCEC23D3> /usr/lib/system/libsystem_coreservices.dylib
+dyld[38597]: <B76A8839-90F2-3744-8C22-7C32B88CA178> /usr/lib/system/libsystem_darwin.dylib
+dyld[38597]: <2D6BA40E-D57F-35C6-853A-79AD5F7679F6> /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[38597]: <9C1F8F21-A07E-3C16-AC18-E51ABB6F9E46> /usr/lib/system/libsystem_dnssd.dylib
+dyld[38597]: <B4FA092F-D26B-3A94-B33D-854AFE3CACC3> /usr/lib/system/libsystem_eligibility.dylib
+dyld[38597]: <7CC3950A-B420-37D4-BD69-D3CF7ECFEF93> /usr/lib/system/libsystem_featureflags.dylib
+dyld[38597]: <A3D9938D-5771-33FA-A110-0101AE45E57F> /usr/lib/system/libsystem_info.dylib
+dyld[38597]: <9D5640EB-7A65-3B69-957D-DC229DEA0033> /usr/lib/system/libsystem_m.dylib
+dyld[38597]: <A7F33314-BA25-3B33-A634-156D4554154C> /usr/lib/system/libsystem_malloc.dylib
+dyld[38597]: <B8187CE5-9B00-3EA5-9D6F-9EBCF0B93120> /usr/lib/system/libsystem_networkextension.dylib
+dyld[38597]: <6AC50956-2722-3875-BB4E-BFA39FFFA26E> /usr/lib/system/libsystem_notify.dylib
+dyld[38597]: <A4DCD3AD-966E-3A5B-948E-1F666D93F022> /usr/lib/system/libsystem_sandbox.dylib
+dyld[38597]: <9EC3BBEB-FBEE-3056-B311-D7BDB6ECAF40> /usr/lib/system/libsystem_sanitizers.dylib
+dyld[38597]: <883AEF47-9B3B-3096-ABD6-B751486889AD> /usr/lib/system/libsystem_secinit.dylib
+dyld[38597]: <9419D8B3-682E-37C0-ACE9-6125E601C289> /usr/lib/system/libsystem_kernel.dylib
+dyld[38597]: <3697852B-D9A7-3372-8CE1-CDEB34C31CBF> /usr/lib/system/libsystem_platform.dylib
+dyld[38597]: <B299628A-6884-321F-B99A-46EAAA427093> /usr/lib/system/libsystem_pthread.dylib
+dyld[38597]: <D5C8A18A-D938-38FD-8BA7-B04020C3C286> /usr/lib/system/libsystem_symptoms.dylib
+dyld[38597]: <E35D68C9-391F-3E37-9AAF-B7C2186AB377> /usr/lib/system/libsystem_trace.dylib
+dyld[38597]: <27CE54E5-70F6-3615-969F-EC2BE09262F1> /usr/lib/system/libunwind.dylib
+dyld[38597]: <0C3F6110-4D45-3A6E-8FC1-13900CE06E69> /usr/lib/system/libxpc.dylib
+dyld[38597]: <628BB178-D3D5-3207-A520-A1062D062616> /usr/lib/libc++abi.dylib
+dyld[38597]: <E01894F6-AF13-3950-BCFD-1C7716997B1F> /usr/lib/libobjc.A.dylib
+dyld[38597]: <D5197D37-8F13-3189-880E-5CFD7D87899C> /usr/lib/liboah.dylib
+dyld[38597]: <31F9790C-22E7-3CED-80D4-52867331326F> /usr/lib/libc++.1.dylib
+dyld[38597]: <5428927D-61D1-3072-BA46-CEA2F073183F> /opt/local/lib/libicuuc.78.3.dylib
+dyld[38597]: <65EBDC88-4D72-3819-8D94-5A2AE86E2ACB> /opt/local/lib/libicudata.78.3.dylib
+dyld[38598]: <FC5F3597-9103-3BEE-8FD0-42A076F8F0EA> /opt/local/bin/bsdtar
+dyld[38598]: <506F1548-461D-3EC1-B788-40437F928AAB> /opt/local/lib/libarchive.13.dylib
+dyld[38598]: <305437BE-F124-365C-9D7C-E9D236BD10A6> /opt/local/lib/liblzo2.2.dylib
+dyld[38598]: <103EF7E8-F1B3-3723-9DDD-CCB6603294F3> /opt/local/lib/libzstd.1.6.0.dylib
+dyld[38598]: <A404D6FD-00E6-3236-BC6D-DD3963B49532> /opt/local/lib/liblz4.1.11.1.dylib
+dyld[38598]: <0560357E-4A5D-39B9-87C2-456B31B8EB86> /opt/local/lib/libb2.1.dylib
+dyld[38598]: <DA830CAD-D64C-33FC-B8B2-E4E1CA02BB04> /opt/local/lib/libbz2.1.0.8.dylib
+dyld[38598]: <5B86A4B0-4359-3951-BB3F-154148E82EC9> /opt/local/lib/libz.1.4.dylib
+dyld[38598]: <9D033DDE-8B1E-3E80-8EA2-2ABBE4BAE3F4> /opt/local/lib/libiconv.2.dylib
+dyld[38598]: <4A399E96-8E9E-37DE-A6B6-600FFFBD6639> /opt/local/lib/liblzma.5.dylib
+dyld[38598]: <E192C29B-400E-3FA2-A752-456ECD6FDC3B> /opt/local/lib/libxml2.16.dylib
+dyld[38598]: <C024568D-5AF7-3398-9C8A-EAEE8E3B13BC> /usr/lib/libSystem.B.dylib
+dyld[38598]: <F720FF66-1482-31BE-95EB-918CD5894468> /usr/lib/system/libcache.dylib
+dyld[38598]: <6A7A666C-738F-32BC-8870-19EACA205FFC> /usr/lib/system/libcommonCrypto.dylib
+dyld[38598]: <F3B68903-C502-3548-8019-3E12B1A293CD> /usr/lib/system/libcompiler_rt.dylib
+dyld[38598]: <412545FB-46E4-38CD-B872-B625E2ED350E> /usr/lib/system/libcopyfile.dylib
+dyld[38598]: <64E88428-0620-3BA7-A247-6679B6784531> /usr/lib/system/libcorecrypto.dylib
+dyld[38598]: <1B5BC7CE-4058-3461-839D-24E12C03A809> /usr/lib/system/libdispatch.dylib
+dyld[38598]: <AA2E0187-444D-35CA-968C-A86F93403A2C> /usr/lib/system/libdyld.dylib
+dyld[38598]: <FB9AA0E2-8B44-3269-B622-E1B44792BE3D> /usr/lib/system/libkeymgr.dylib
+dyld[38598]: <6C842C0E-E2EA-3ABC-8687-6BD57A200801> /usr/lib/system/libmacho.dylib
+dyld[38598]: <84BDE99B-9B06-324B-A75A-59BD9A8E7925> /usr/lib/system/libquarantine.dylib
+dyld[38598]: <30FA130A-DAEE-3164-AD4C-6AF73CBD6740> /usr/lib/system/libremovefile.dylib
+dyld[38598]: <C0B32E8C-33B0-3925-B9BF-A0EF1B84B9BF> /usr/lib/system/libsystem_asl.dylib
+dyld[38598]: <044F7FF7-7DE4-3F9B-A443-7471BF189D9A> /usr/lib/system/libsystem_blocks.dylib
+dyld[38598]: <163B6214-C567-3D92-99E4-B85415FB81E2> /usr/lib/system/libsystem_c.dylib
+dyld[38598]: <E4CE6879-6E79-3F52-AF91-AB12A241108C> /usr/lib/system/libsystem_collections.dylib
+dyld[38598]: <4717DBC2-0338-33D0-A0E8-2E65A6E16C0A> /usr/lib/system/libsystem_configuration.dylib
+dyld[38598]: <FCA29AA0-041A-3D45-AA16-3D85E5484C8D> /usr/lib/system/libsystem_containermanager.dylib
+dyld[38598]: <645AE501-B755-3663-964F-0578CCEC23D3> /usr/lib/system/libsystem_coreservices.dylib
+dyld[38598]: <B76A8839-90F2-3744-8C22-7C32B88CA178> /usr/lib/system/libsystem_darwin.dylib
+dyld[38598]: <2D6BA40E-D57F-35C6-853A-79AD5F7679F6> /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[38598]: <9C1F8F21-A07E-3C16-AC18-E51ABB6F9E46> /usr/lib/system/libsystem_dnssd.dylib
+dyld[38598]: <B4FA092F-D26B-3A94-B33D-854AFE3CACC3> /usr/lib/system/libsystem_eligibility.dylib
+dyld[38598]: <7CC3950A-B420-37D4-BD69-D3CF7ECFEF93> /usr/lib/system/libsystem_featureflags.dylib
+dyld[38598]: <A3D9938D-5771-33FA-A110-0101AE45E57F> /usr/lib/system/libsystem_info.dylib
+dyld[38598]: <9D5640EB-7A65-3B69-957D-DC229DEA0033> /usr/lib/system/libsystem_m.dylib
+dyld[38598]: <A7F33314-BA25-3B33-A634-156D4554154C> /usr/lib/system/libsystem_malloc.dylib
+dyld[38598]: <B8187CE5-9B00-3EA5-9D6F-9EBCF0B93120> /usr/lib/system/libsystem_networkextension.dylib
+dyld[38598]: <6AC50956-2722-3875-BB4E-BFA39FFFA26E> /usr/lib/system/libsystem_notify.dylib
+dyld[38598]: <A4DCD3AD-966E-3A5B-948E-1F666D93F022> /usr/lib/system/libsystem_sandbox.dylib
+dyld[38598]: <9EC3BBEB-FBEE-3056-B311-D7BDB6ECAF40> /usr/lib/system/libsystem_sanitizers.dylib
+dyld[38598]: <883AEF47-9B3B-3096-ABD6-B751486889AD> /usr/lib/system/libsystem_secinit.dylib
+dyld[38598]: <9419D8B3-682E-37C0-ACE9-6125E601C289> /usr/lib/system/libsystem_kernel.dylib
+dyld[38598]: <3697852B-D9A7-3372-8CE1-CDEB34C31CBF> /usr/lib/system/libsystem_platform.dylib
+dyld[38598]: <B299628A-6884-321F-B99A-46EAAA427093> /usr/lib/system/libsystem_pthread.dylib
+dyld[38598]: <D5C8A18A-D938-38FD-8BA7-B04020C3C286> /usr/lib/system/libsystem_symptoms.dylib
+dyld[38598]: <E35D68C9-391F-3E37-9AAF-B7C2186AB377> /usr/lib/system/libsystem_trace.dylib
+dyld[38598]: <27CE54E5-70F6-3615-969F-EC2BE09262F1> /usr/lib/system/libunwind.dylib
+dyld[38598]: <0C3F6110-4D45-3A6E-8FC1-13900CE06E69> /usr/lib/system/libxpc.dylib
+dyld[38598]: <628BB178-D3D5-3207-A520-A1062D062616> /usr/lib/libc++abi.dylib
+dyld[38598]: <E01894F6-AF13-3950-BCFD-1C7716997B1F> /usr/lib/libobjc.A.dylib
+dyld[38598]: <D5197D37-8F13-3189-880E-5CFD7D87899C> /usr/lib/liboah.dylib
+dyld[38598]: <31F9790C-22E7-3CED-80D4-52867331326F> /usr/lib/libc++.1.dylib
+dyld[38598]: <5428927D-61D1-3072-BA46-CEA2F073183F> /opt/local/lib/libicuuc.78.3.dylib
+dyld[38598]: <65EBDC88-4D72-3819-8D94-5A2AE86E2ACB> /opt/local/lib/libicudata.78.3.dylib
+QEMU_CMD /private/tmp/g1-qemu-build2/qemu-system-x86_64 -machine q35,accel=hvf -cpu host -m 1024M,slots=1,maxmem=2G -nic none -display egl-headless -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initramfs -cdrom /private/tmp/commandcode-501/-Users-apple-graft/3feed89f-dadd-42a6-858b-8ffe54687713/scratchpad/downloads/alpine-standard-3.22.2-x86_64.iso -append console=ttyS0,115200 modules=loop,squashfs,sd-mod,sr-mod -object memory-backend-file,id=r,size=32M,mem-path=region,share=on -device virtio-pmem-pci,memdev=r -device virtio-serial-pci,id=v -chardev socket,id=f0,path=./frames,server=on,wait=off -device virtserialport,bus=v.0,nr=1,chardev=f0,name=frames -vga none -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M -drive if=virtio,format=raw,readonly=on,file=/private/tmp/commandcode-501/-Users-apple-graft/3feed89f-dadd-42a6-858b-8ffe54687713/scratchpad/g1/work/guest_gfxstream.tar
+dyld[38599]: <4967074B-BB52-3FBB-BFD6-0F5DB8E9F9E2> /private/tmp/g1-qemu-build2/qemu-system-x86_64
+dyld[38599]: <F8E20927-163C-3A4A-9A41-64C34E22F663> /opt/local/lib/libgnutls.30.dylib
+dyld[38599]: <0E51191F-78A6-31E4-A86A-84EEB7034DD7> /opt/local/lib/libpixman-1.0.dylib
+dyld[38599]: <43943E69-EE9B-3B33-BD12-A31EB2068718> /private/tmp/g1-gfx-prefix/lib/libepoxy.0.dylib
+dyld[38599]: <3BD90B5E-FC3B-3570-8AEB-CAFC6C70BE08> /opt/local/lib/libgio-2.0.0.dylib
+dyld[38599]: <144D054C-3DED-3F0E-ADC2-CE39E911A2AF> /opt/local/lib/libgobject-2.0.0.dylib
+dyld[38599]: <E90B9029-6FAC-3E8C-BADE-D457CD4C3FA9> /opt/local/lib/libglib-2.0.0.dylib
+dyld[38599]: <3328EA52-A80B-3A35-ABAC-3D54A3172545> /opt/local/lib/libintl.8.dylib
+dyld[38599]: <5B86A4B0-4359-3951-BB3F-154148E82EC9> /opt/local/lib/libz.1.4.dylib
+dyld[38599]: <8DAC9062-54C9-364B-96BE-536DB91491C9> /opt/local/lib/libslirp.0.dylib
+dyld[38599]: <0785D163-6BB6-3233-A761-8F4194306EC6> /opt/local/lib/libSDL2-2.0.0.dylib
+dyld[38599]: <A16AB77B-D52E-3DE7-BC0D-169A7AACAAA6> /private/tmp/g1-gfx-prefix/lib/libgbm.dylib
+dyld[38599]: <5AA2B9A4-0F31-30DA-8263-8D6027A005AC> /opt/local/lib/libgtk-3.0.dylib
+dyld[38599]: <CBF15030-465A-3CA7-A374-3B9754A07CC7> /opt/local/lib/libgdk-3.0.dylib
+dyld[38599]: <3BC5AB32-16AF-31DC-8376-BF508FFE5DF8> /opt/local/lib/libcairo.2.dylib
+dyld[38599]: <6A4B3962-62B2-31F8-8652-CBEC16B59D66> /opt/local/lib/libgdk_pixbuf-2.0.0.dylib
+dyld[38599]: <1D1CDDD9-DC8D-3E03-927B-75018B3B0073> /opt/local/lib/libX11.6.dylib
+dyld[38599]: <5B8E84CA-F6FF-3674-8C90-7EB9E4ECF6FD> /opt/local/lib/libgmodule-2.0.0.dylib
+dyld[38599]: <6EBC4D25-F18D-3087-AF56-0F0DA3D884FC> /private/tmp/g1-gfx-prefix/lib/libvirglrenderer.1.dylib
+dyld[38599]: <8E89436A-5EFA-3CBF-B298-6FF61D76BF2B> /private/tmp/g1-gfx-prefix/lib/librutabaga_gfx_ffi.dylib
+dyld[38599]: <3EDB62EF-9DB5-30C1-89F3-28AE8393D0C5> /System/Library/Frameworks/Hypervisor.framework/Versions/A/Hypervisor
+dyld[38599]: <0D504634-422E-3574-A7F3-383B07016984> /System/Library/Frameworks/Security.framework/Versions/A/Security
+dyld[38599]: <72F0A461-29F1-3420-9BE2-2B80ACC219F1> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+dyld[38599]: <C024568D-5AF7-3398-9C8A-EAEE8E3B13BC> /usr/lib/libSystem.B.dylib
+dyld[38599]: <59026213-70B1-3DEA-892D-5E4679B41D24> /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+dyld[38599]: <BEBBBB7F-0326-3A5A-9BEA-E459CC2D55F3> /usr/lib/libCoreEntitlements.dylib
+dyld[38599]: <261A003B-E48E-3757-9C4B-E8A68DCF21CD> /System/Library/PrivateFrameworks/MessageSecurity.framework/Versions/A/MessageSecurity
+dyld[38599]: <B6B49660-BDA2-3C74-A4AE-C5F661C243AC> /System/Library/PrivateFrameworks/ProtocolBuffer.framework/Versions/A/ProtocolBuffer
+dyld[38599]: <27F18ADB-021E-3352-A98C-687E1BF23E40> /usr/lib/libMobileGestalt.dylib
+dyld[38599]: <D9B7401B-7DFC-3CC9-B4E0-19D5CBA3259B> /System/Library/PrivateFrameworks/AppleFSCompression.framework/Versions/A/AppleFSCompression
+dyld[38599]: <BD09A2AD-F784-3DDE-A064-22017DF60630> /usr/lib/libDiagnosticMessagesClient.dylib
+dyld[38599]: <608AC7AB-975D-3C09-AC70-A48C92CBE415> /usr/lib/libbsm.0.dylib
+dyld[38599]: <85C23A88-C716-3AD0-894D-3DE756C7E66B> /usr/lib/libcoretls.dylib
+dyld[38599]: <47AF7A54-C7D9-3A1A-86EE-6450C0862399> /usr/lib/libcoretls_cfhelpers.dylib
+dyld[38599]: <97EBC751-EA07-3BCB-A8DB-3D074FB8CFC3> /usr/lib/libpam.2.dylib
+dyld[38599]: <FB822C78-68E4-33E6-8DCA-0200841A1591> /usr/lib/libsqlite3.dylib
+dyld[38599]: <110E7B1D-3B9E-3B3A-96E8-18311CD88D8E> /usr/lib/libxar.1.dylib
+dyld[38599]: <C386C840-7EB3-374B-B694-3D70F7295C70> /usr/lib/libz.1.dylib
+dyld[38599]: <17B8F358-E83B-36A9-9879-3518C1DA306F> /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+dyld[38599]: <DA65954E-800F-3D2F-BCF0-2F31ED7ABA20> /System/Library/PrivateFrameworks/SoftLinking.framework/Versions/A/SoftLinking
+dyld[38599]: <E01894F6-AF13-3950-BCFD-1C7716997B1F> /usr/lib/libobjc.A.dylib
+dyld[38599]: <31F9790C-22E7-3CED-80D4-52867331326F> /usr/lib/libc++.1.dylib
+dyld[38599]: <45359C82-CDD9-3B85-BAE9-6A7BAD585F6C> /System/Library/PrivateFrameworks/CoreAutoLayout.framework/Versions/A/CoreAutoLayout
+dyld[38599]: <F9828AD2-6978-31B1-9673-393B3F01889D> /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration
+dyld[38599]: <77294C29-E8E1-3811-B7C3-513C28886353> /usr/lib/libfakelink.dylib
+dyld[38599]: <0275FB53-30A3-3276-B1CC-B10F5A3B30DC> /usr/lib/libcompression.dylib
+dyld[38599]: <896EE387-6899-3E0C-8D29-270302DD49AA> /System/Library/Frameworks/CFNetwork.framework/Versions/A/CFNetwork
+dyld[38599]: <BB6126F9-B5FF-3E01-8781-76073866A68D> /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration
+dyld[38599]: <B04685F8-C77C-3F0F-BED3-39F14A1E120A> /usr/lib/libarchive.2.dylib
+dyld[38599]: <152BE7D8-CB48-32D8-A45B-80A3BA48C96F> /usr/lib/libicucore.A.dylib
+dyld[38599]: <0FD34FFE-E029-3B4E-90A2-CF26DB7D0DD1> /usr/lib/libxml2.2.dylib
+dyld[38599]: <87E268BE-475A-343E-9ADF-ACA631B3A799> /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+dyld[38599]: <D0AF503F-1813-3675-B862-A38E6F267EED> /usr/lib/liblangid.dylib
+dyld[38599]: <667D9B46-C1F1-392C-8F93-8E3B3E5497E5> /System/Library/Frameworks/Combine.framework/Versions/A/Combine
+dyld[38599]: <1E478431-E2B4-3B99-9AB0-F3BE8BFA8218> /System/Library/PrivateFrameworks/CollectionsInternal.framework/Versions/A/CollectionsInternal
+dyld[38599]: <AAD4EFF7-FB3B-3787-BC0A-0C537E1EBCCB> /System/Library/PrivateFrameworks/ReflectionInternal.framework/Versions/A/ReflectionInternal
+dyld[38599]: <AFC53FA5-BD72-3718-9D5E-FE5CC23D8073> /System/Library/PrivateFrameworks/RuntimeInternal.framework/Versions/A/RuntimeInternal
+dyld[38599]: <A56031BD-88CA-3097-872D-45DC36392550> /usr/lib/swift/libswiftCore.dylib
+dyld[38599]: <5C061A65-F553-3D23-B79A-CDB47AFFF753> /usr/lib/swift/libswiftCoreFoundation.dylib
+dyld[38599]: <50FDD634-946B-3140-9A94-1D7AEA83B2AC> /usr/lib/swift/libswiftDarwin.dylib
+dyld[38599]: <09120C70-1999-3F1F-8C60-E007529F6444> /usr/lib/swift/libswiftDispatch.dylib
+dyld[38599]: <9A3CFE5D-6CD9-3F0C-9EAC-6E7B1EAAAE09> /usr/lib/swift/libswiftIOKit.dylib
+dyld[38599]: <68661701-15B2-369B-8BDD-517AEEB180FF> /usr/lib/swift/libswiftObjectiveC.dylib
+dyld[38599]: <BEA988DB-7016-3E50-B02F-0D83514E1711> /usr/lib/swift/libswiftXPC.dylib
+dyld[38599]: <66126279-2274-3A36-9726-6166DA401EE6> /usr/lib/swift/libswift_Concurrency.dylib
+dyld[38599]: <F7C5DB27-1DFD-3983-A219-8E77BC07435F> /usr/lib/swift/libswift_StringProcessing.dylib
+dyld[38599]: <E88578CA-35A7-3282-80D7-5BA4C43D84DB> /usr/lib/swift/libswiftos.dylib
+dyld[38599]: <628BB178-D3D5-3207-A520-A1062D062616> /usr/lib/libc++abi.dylib
+dyld[38599]: <D5197D37-8F13-3189-880E-5CFD7D87899C> /usr/lib/liboah.dylib
+dyld[38599]: <F720FF66-1482-31BE-95EB-918CD5894468> /usr/lib/system/libcache.dylib
+dyld[38599]: <6A7A666C-738F-32BC-8870-19EACA205FFC> /usr/lib/system/libcommonCrypto.dylib
+dyld[38599]: <F3B68903-C502-3548-8019-3E12B1A293CD> /usr/lib/system/libcompiler_rt.dylib
+dyld[38599]: <412545FB-46E4-38CD-B872-B625E2ED350E> /usr/lib/system/libcopyfile.dylib
+dyld[38599]: <64E88428-0620-3BA7-A247-6679B6784531> /usr/lib/system/libcorecrypto.dylib
+dyld[38599]: <1B5BC7CE-4058-3461-839D-24E12C03A809> /usr/lib/system/libdispatch.dylib
+dyld[38599]: <AA2E0187-444D-35CA-968C-A86F93403A2C> /usr/lib/system/libdyld.dylib
+dyld[38599]: <FB9AA0E2-8B44-3269-B622-E1B44792BE3D> /usr/lib/system/libkeymgr.dylib
+dyld[38599]: <6C842C0E-E2EA-3ABC-8687-6BD57A200801> /usr/lib/system/libmacho.dylib
+dyld[38599]: <84BDE99B-9B06-324B-A75A-59BD9A8E7925> /usr/lib/system/libquarantine.dylib
+dyld[38599]: <30FA130A-DAEE-3164-AD4C-6AF73CBD6740> /usr/lib/system/libremovefile.dylib
+dyld[38599]: <C0B32E8C-33B0-3925-B9BF-A0EF1B84B9BF> /usr/lib/system/libsystem_asl.dylib
+dyld[38599]: <044F7FF7-7DE4-3F9B-A443-7471BF189D9A> /usr/lib/system/libsystem_blocks.dylib
+dyld[38599]: <163B6214-C567-3D92-99E4-B85415FB81E2> /usr/lib/system/libsystem_c.dylib
+dyld[38599]: <E4CE6879-6E79-3F52-AF91-AB12A241108C> /usr/lib/system/libsystem_collections.dylib
+dyld[38599]: <4717DBC2-0338-33D0-A0E8-2E65A6E16C0A> /usr/lib/system/libsystem_configuration.dylib
+dyld[38599]: <FCA29AA0-041A-3D45-AA16-3D85E5484C8D> /usr/lib/system/libsystem_containermanager.dylib
+dyld[38599]: <645AE501-B755-3663-964F-0578CCEC23D3> /usr/lib/system/libsystem_coreservices.dylib
+dyld[38599]: <B76A8839-90F2-3744-8C22-7C32B88CA178> /usr/lib/system/libsystem_darwin.dylib
+dyld[38599]: <2D6BA40E-D57F-35C6-853A-79AD5F7679F6> /usr/lib/system/libsystem_darwindirectory.dylib
+dyld[38599]: <9C1F8F21-A07E-3C16-AC18-E51ABB6F9E46> /usr/lib/system/libsystem_dnssd.dylib
+dyld[38599]: <B4FA092F-D26B-3A94-B33D-854AFE3CACC3> /usr/lib/system/libsystem_eligibility.dylib
+dyld[38599]: <7CC3950A-B420-37D4-BD69-D3CF7ECFEF93> /usr/lib/system/libsystem_featureflags.dylib
+dyld[38599]: <A3D9938D-5771-33FA-A110-0101AE45E57F> /usr/lib/system/libsystem_info.dylib
+dyld[38599]: <9D5640EB-7A65-3B69-957D-DC229DEA0033> /usr/lib/system/libsystem_m.dylib
+dyld[38599]: <A7F33314-BA25-3B33-A634-156D4554154C> /usr/lib/system/libsystem_malloc.dylib
+dyld[38599]: <B8187CE5-9B00-3EA5-9D6F-9EBCF0B93120> /usr/lib/system/libsystem_networkextension.dylib
+dyld[38599]: <6AC50956-2722-3875-BB4E-BFA39FFFA26E> /usr/lib/system/libsystem_notify.dylib
+dyld[38599]: <A4DCD3AD-966E-3A5B-948E-1F666D93F022> /usr/lib/system/libsystem_sandbox.dylib
+dyld[38599]: <9EC3BBEB-FBEE-3056-B311-D7BDB6ECAF40> /usr/lib/system/libsystem_sanitizers.dylib
+dyld[38599]: <883AEF47-9B3B-3096-ABD6-B751486889AD> /usr/lib/system/libsystem_secinit.dylib
+dyld[38599]: <9419D8B3-682E-37C0-ACE9-6125E601C289> /usr/lib/system/libsystem_kernel.dylib
+dyld[38599]: <3697852B-D9A7-3372-8CE1-CDEB34C31CBF> /usr/lib/system/libsystem_platform.dylib
+dyld[38599]: <B299628A-6884-321F-B99A-46EAAA427093> /usr/lib/system/libsystem_pthread.dylib
+dyld[38599]: <D5C8A18A-D938-38FD-8BA7-B04020C3C286> /usr/lib/system/libsystem_symptoms.dylib
+dyld[38599]: <E35D68C9-391F-3E37-9AAF-B7C2186AB377> /usr/lib/system/libsystem_trace.dylib
+dyld[38599]: <27CE54E5-70F6-3615-969F-EC2BE09262F1> /usr/lib/system/libunwind.dylib
+dyld[38599]: <0C3F6110-4D45-3A6E-8FC1-13900CE06E69> /usr/lib/system/libxpc.dylib
+dyld[38599]: <D43012DA-3286-3548-922F-5EE096755E0C> /System/Library/PrivateFrameworks/CoreServicesInternal.framework/Versions/A/CoreServicesInternal
+dyld[38599]: <510A9F88-775B-393D-A82F-E7A73E04ED82> /usr/lib/libenergytrace.dylib
+dyld[38599]: <9B836654-CF2B-323B-9A2E-7438250A6697> /usr/lib/system/libkxld.dylib
+dyld[38599]: <41C3155C-43FF-3344-9B1F-EFA43CB1DF0B> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents
+dyld[38599]: <2E6DE0ED-2458-3866-A260-B59E1CB18DC6> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore
+dyld[38599]: <6A0BA2BE-2EC2-3775-8B83-0149D9F42537> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata
+dyld[38599]: <F79CAFAC-5DDC-3852-9856-8B29663ACD28> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices
+dyld[38599]: <7AC38B57-DA0F-3FAC-8102-DD1F27498026> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit
+dyld[38599]: <8DB258B2-64CB-31C7-9AEF-9972B69E7289> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE
+dyld[38599]: <C473B97A-5EE0-3B89-9F9E-D5E651C1A87E> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices
+dyld[38599]: <5FCC2D4B-945A-3321-A8C4-9848738FEF47> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices
+dyld[38599]: <17E2CAF3-0CB6-3FD3-930B-2AE1EF103689> /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList
+dyld[38599]: <84A9D3BD-D6EC-3953-9909-C38971A271F8> /usr/lib/libapple_nghttp2.dylib
+dyld[38599]: <F76AA69F-8A70-392F-A07D-56A61A25737D> /System/Library/Frameworks/Network.framework/Versions/A/Network
+dyld[38599]: <914C51BD-7E49-3BC9-B4FF-BF3A6549A21A> /System/Library/PrivateFrameworks/AppleSystemInfo.framework/Versions/A/AppleSystemInfo
+dyld[38599]: <EAF8B46F-8BA8-3A66-8F5A-6786F32DE91D> /usr/lib/libpcap.A.dylib
+dyld[38599]: <E40222CA-4100-3E6F-B3B3-757B85E4504A> /usr/lib/libdns_services.dylib
+dyld[38599]: <A9CF9C4A-FED5-3555-91DA-0A2D8E0CF8DD> /usr/lib/libnetwork.dylib
+dyld[38599]: <D465ABA3-BA5B-3681-A3E8-55075A96CE2A> /System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer
+dyld[38599]: <2C8ADA1B-0A29-396F-9FBD-B7D4ECD37003> /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+dyld[38599]: <869D9EC7-1699-3D03-869B-9F8362ECB1D3> /usr/lib/liblzma.5.dylib
+dyld[38599]: <84FA207B-9BF6-3E5E-B9B9-DBD84C697885> /usr/lib/swift/libswift_RegexParser.dylib
+dyld[38599]: <B73C6FBB-DE63-3495-91CB-16D8CAB094C0> /usr/lib/libCheckFix.dylib
+dyld[38599]: <C2E15FC2-B894-3B84-9A68-738D124CACB4> /System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC
+dyld[38599]: <65E07F68-4ACC-3B2A-84E0-62535D0D4152> /System/Library/PrivateFrameworks/CoreNLP.framework/Versions/A/CoreNLP
+dyld[38599]: <0D0EECDE-A6D3-3894-A120-54760A6646B3> /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities
+dyld[38599]: <8C271BE0-7B38-3C0A-BC71-7C9A19FF6A1B> /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate
+dyld[38599]: <06494495-7A64-3652-8CCC-966F3677607F> /usr/lib/libmecab.dylib
+dyld[38599]: <55FF3318-7A3C-344B-AE7F-8298E99ACF7C> /usr/lib/libCRFSuite.dylib
+dyld[38599]: <70EA5B8A-B453-3431-9065-FDEDC7CB5B3F> /usr/lib/libgermantok.dylib
+dyld[38599]: <9FF47422-7A54-3DCE-9F5E-C2F6E07CB366> /usr/lib/libThaiTokenizer.dylib
+dyld[38599]: <6AF231B0-C661-3C7A-BBB9-855CD8878E47> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vImage.framework/Versions/A/vImage
+dyld[38599]: <5A2B9D4D-F9C8-3644-A9BD-45B1254F7980> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/vecLib
+dyld[38599]: <02A3729D-66A0-30F4-B404-46AEE61FE256> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvMisc.dylib
+dyld[38599]: <6A810FFE-B088-3A85-B27C-EF41B9FED018> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libvDSP.dylib
+dyld[38599]: <7DD0DBB2-61B8-35C8-93D8-38889FE7C5CC> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+dyld[38599]: <1FFC150F-2EE5-3A70-9FD7-6C0F1FF87477> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLAPACK.dylib
+dyld[38599]: <D3017B10-8E7C-3E26-81A6-1D150D796CA6> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libLinearAlgebra.dylib
+dyld[38599]: <0543DDFA-D710-3562-B100-15AC04E43B70> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparseBLAS.dylib
+dyld[38599]: <B7398B3F-595A-37C8-9C31-3CC15D119A6B> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libQuadrature.dylib
+dyld[38599]: <D4E17627-9479-392F-9B38-55CD7D8AD14F> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBNNS.dylib
+dyld[38599]: <F4A1D8D4-9A43-316D-A7C8-6C61FBBFA534> /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libSparse.dylib
+dyld[38599]: <8D471D8F-7BFF-345B-B49E-0FD562CBBED5> /System/Library/PrivateFrameworks/MIL.framework/Versions/A/MIL
+dyld[38599]: <F53A4D14-7F60-31F3-AF19-DA2749F2F010> /usr/lib/libiconv.2.dylib
+dyld[38599]: <379AEC13-3064-3AEF-A1B7-D6D04F06068C> /usr/lib/libcharset.1.dylib
+dyld[38599]: <930ECAAE-714F-38AF-A00A-5F892EB6C3B5> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/Frameworks/CFOpenDirectory.framework/Versions/A/CFOpenDirectory
+dyld[38599]: <98AB54A8-1691-33B8-A814-F2D427D0211A> /System/Library/Frameworks/OpenDirectory.framework/Versions/A/OpenDirectory
+dyld[38599]: <F65A1CD1-0D03-37AB-B14A-2261498DC02C> /System/Library/PrivateFrameworks/APFS.framework/Versions/A/APFS
+dyld[38599]: <27A0F965-3013-3813-A3DC-97B56C2FC61E> /System/Library/Frameworks/SecurityFoundation.framework/Versions/A/SecurityFoundation
+dyld[38599]: <28BC2388-EA61-31F6-AD3E-B44188F6795E> /usr/lib/libutil.dylib
+dyld[38599]: <0E0493E8-2D29-31B6-8DF9-68C2ED7C3809> /System/Library/PrivateFrameworks/InstalledContentLibrary.framework/Versions/A/InstalledContentLibrary
+dyld[38599]: <BA5CB74B-0F82-3588-82F6-A79A3A5C14EF> /System/Library/PrivateFrameworks/CoreServicesStore.framework/Versions/A/CoreServicesStore
+dyld[38599]: <6559B776-4F92-3E10-9745-6C5E1ED22113> /usr/lib/libapp_launch_measurement.dylib
+dyld[38599]: <87EFB452-4CA6-3AC9-82BE-EC8F9E0A31F8> /System/Library/PrivateFrameworks/AppleMobileFileIntegrity.framework/Versions/A/AppleMobileFileIntegrity
+dyld[38599]: <6FF6F0CB-1CFF-3F57-AA85-F7000D25BAD0> /usr/lib/libmis.dylib
+dyld[38599]: <DF0B6941-BDCE-38ED-B3BB-D86EDC41F70B> /System/Library/PrivateFrameworks/MobileSystemServices.framework/Versions/A/MobileSystemServices
+dyld[38599]: <E99F3C88-6DB2-3B02-9F8F-559A6341F21D> /System/Library/PrivateFrameworks/ConfigProfileHelper.framework/Versions/A/ConfigProfileHelper
+dyld[38599]: <74348C85-9DA7-3C10-8E8B-58BF744E3DD7> /System/Library/PrivateFrameworks/CoreAnalytics.framework/Versions/A/CoreAnalytics
+dyld[38599]: <22D00548-1214-3CF7-9B35-E18EEE1DFE15> /System/Library/PrivateFrameworks/AppleSauce.framework/Versions/A/AppleSauce
+dyld[38599]: <FCDCF440-C5C5-3881-9990-4B9888C695FD> /System/Library/PrivateFrameworks/LanguageModeling.framework/Versions/A/LanguageModeling
+dyld[38599]: <0CD0CFDB-6D3F-33A6-934E-61E6070CDF50> /usr/lib/libxslt.1.dylib
+dyld[38599]: <901E0057-4192-3617-8FFF-4F432DA5D7EA> /usr/lib/libcmph.dylib
+dyld[38599]: <23E64DA8-8E81-349D-B5AD-6F815F63AC9D> /System/Library/PrivateFrameworks/CoreEmoji.framework/Versions/A/CoreEmoji
+dyld[38599]: <258E8256-6CF2-360E-B9E6-9501E71699A4> /System/Library/PrivateFrameworks/LinguisticData.framework/Versions/A/LinguisticData
+dyld[38599]: <3F0B8E4D-3523-344A-8F98-825C9D976CE7> /System/Library/PrivateFrameworks/Lexicon.framework/Versions/A/Lexicon
+dyld[38599]: <3A8DB184-D983-37AF-9A38-FD6197D8FD76> /usr/lib/libbz2.1.0.dylib
+dyld[38599]: <E33CCB23-602F-3558-AF20-105BA6BC8819> /System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Versions/A/BackgroundTaskManagement
+dyld[38599]: <3DC312C3-073F-39AA-A01C-5D6DD6222E7C> /usr/lib/libTLE.dylib
+dyld[38599]: <F9FAB763-92E3-3885-9C74-411E82B6F3EE> /usr/lib/libheimdal-asn1.dylib
+dyld[38599]: <103EF7E8-F1B3-3723-9DDD-CCB6603294F3> /opt/local/lib/libzstd.1.6.0.dylib
+dyld[38599]: <436A1E3B-D295-30AA-8368-723FBC37E441> /opt/local/lib/libbrotlienc.1.2.1.dylib
+dyld[38599]: <FAF03F0E-9232-3741-9D85-7FAEB5FE0BB8> /opt/local/lib/libbrotlidec.1.2.1.dylib
+dyld[38599]: <F6FF8CA4-15F6-32B0-A8C0-2DA112CAA7C4> /opt/local/lib/libp11-kit.0.dylib
+dyld[38599]: <D0741D92-7CD6-3F4F-B6AB-193EFBE3AE6A> /opt/local/lib/libidn2.0.dylib
+dyld[38599]: <01FC4D51-4BE1-34BC-9E1C-380C7EEF9BEC> /opt/local/lib/libunistring.5.dylib
+dyld[38599]: <BD3D0722-7013-3DBB-824E-22E817DE0BF8> /opt/local/lib/libtasn1.6.dylib
+dyld[38599]: <E2267330-D2C8-3319-BF81-574DFCC64B9B> /opt/local/lib/libhogweed.6.11.dylib
+dyld[38599]: <DA26C5C3-04FB-37D3-B48C-9A31C1A420E1> /opt/local/lib/libnettle.8.11.dylib
+dyld[38599]: <B0C89CB1-3FDB-3A2D-9E80-F25368E07926> /opt/local/lib/libgmp.10.dylib
+dyld[38599]: <ACB22F8C-7F9E-3DD3-8F75-D1E6E949037F> /opt/local/lib/libbrotlicommon.1.2.1.dylib
+dyld[38599]: <9D033DDE-8B1E-3E80-8EA2-2ABBE4BAE3F4> /opt/local/lib/libiconv.2.dylib
+dyld[38599]: <F92E8000-4A32-39B1-B845-C853EE230CC3> /opt/local/lib/libffi.8.dylib
+dyld[38599]: <1CED30A8-0DEA-3E25-9A7B-A5DC3AA10898> /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+dyld[38599]: <113579D1-9EEC-3785-A1E7-6CBBC02F9FD2> /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+dyld[38599]: <EF14598E-9195-3E07-A990-76DBF4991662> /System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync
+dyld[38599]: <764BA6FD-071F-3DC2-8DD8-BB80EED03B9A> /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+dyld[38599]: <275999DA-6C04-354C-8E56-441CE2C55280> /System/Library/Frameworks/OpenGL.framework/Versions/A/OpenGL
+dyld[38599]: <A46E3C16-5913-3370-94B5-63F43E55FD6A> /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
+dyld[38599]: <AEAF91C3-2CD8-3BD3-B262-23FEC2E6FB28> /System/Library/PrivateFrameworks/FontServices.framework/libFontParser.dylib
+dyld[38599]: <6C0C3E8D-4A74-3E1D-8371-CD5B3A18C674> /System/Library/PrivateFrameworks/RunningBoardServices.framework/Versions/A/RunningBoardServices
+dyld[38599]: <DFB56819-D220-38DB-88E1-7298F9962A35> /System/Library/PrivateFrameworks/IOSurfaceAccelerator.framework/Versions/A/IOSurfaceAccelerator
+dyld[38599]: <F6D94210-43AD-3B79-88E1-3AD9174D1AA4> /System/Library/PrivateFrameworks/WatchdogClient.framework/Versions/A/WatchdogClient
+dyld[38599]: <817784A6-869C-3676-AE6C-A552292238B0> /System/Library/Frameworks/CoreDisplay.framework/Versions/A/CoreDisplay
+dyld[38599]: <CE319898-6877-3B9B-A0F8-7FDA8F00C77C> /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+dyld[38599]: <D309713C-505B-3061-B1E0-CA482E91EFAA> /System/Library/PrivateFrameworks/IOAccelerator.framework/Versions/A/IOAccelerator
+dyld[38599]: <B158E60C-9B37-34D2-B8E8-743CDBB393E5> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/MetalPerformanceShaders
+dyld[38599]: <7ECD3531-1C5C-31C9-8654-AE4B2BBEC9F4> /System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/A/MultitouchSupport
+dyld[38599]: <5A1EAFEE-670B-340E-9989-1262E623023D> /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+dyld[38599]: <8302B205-B77B-3775-BDE0-80D17E1AC060> /System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox
+dyld[38599]: <0DF55FDE-28D5-34B2-B354-466840D79C92> /System/Library/PrivateFrameworks/UserManagement.framework/Versions/A/UserManagement
+dyld[38599]: <D8DF0530-347F-33B1-A60E-44A001402152> /System/Library/PrivateFrameworks/BaseBoard.framework/Versions/A/BaseBoard
+dyld[38599]: <5E357201-6917-30EB-8210-B12AF872BA15> /System/Library/PrivateFrameworks/MobileKeyBag.framework/Versions/A/MobileKeyBag
+dyld[38599]: <EF33CB1F-01EB-3FA9-8B81-82E3F3D52171> /System/Library/PrivateFrameworks/AggregateDictionary.framework/Versions/A/AggregateDictionary
+dyld[38599]: <CBE27BF7-D883-3DFA-A6B4-1E2E4E0829AD> /System/Library/PrivateFrameworks/AppleKeyStore.framework/Versions/A/AppleKeyStore
+dyld[38599]: <CE0F1ACD-D53B-3848-9095-15598EC6207A> /System/Library/Frameworks/ImageIO.framework/Versions/A/ImageIO
+dyld[38599]: <E14FED33-5582-3AA6-9DEC-CAFC8102BE69> /System/Library/PrivateFrameworks/AppleJPEG.framework/Versions/A/AppleJPEG
+dyld[38599]: <308F45BC-988C-3C82-A598-E7C383688FC1> /usr/lib/libexpat.1.dylib
+dyld[38599]: <04F347F1-6726-3CF1-A6B2-F704670B1623> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libPng.dylib
+dyld[38599]: <563D843A-68CE-3364-884E-1A9DB2830A83> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libTIFF.dylib
+dyld[38599]: <00163AF4-07E6-3FB9-974B-5EC6AE00C8A4> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libGIF.dylib
+dyld[38599]: <8C10D5FC-7889-3A4B-B549-D4CE2634CDF0> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJP2.dylib
+dyld[38599]: <915015D0-664B-39DD-86FA-5EBCE17045F3> /usr/lib/libate.dylib
+dyld[38599]: <877D3839-6E5A-3F9C-81FC-07B4C2BD430C> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libJPEG.dylib
+dyld[38599]: <76828ECB-2586-3BBF-8852-4064352A9FDA> /System/Library/Frameworks/ImageIO.framework/Versions/A/Resources/libRadiance.dylib
+dyld[38599]: <88EE9916-AF3C-33FE-9BAB-E1F00F4F4103> /System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libllvm-flatbuffers.dylib
+dyld[38599]: <89E6CDED-360C-3AED-BCBE-5193408AA8A7> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreFSCache.dylib
+dyld[38599]: <0E490849-CAB6-36BB-8D66-94820C2696D7> /System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/libGPUCompilerUtils.dylib
+dyld[38599]: <198B5A0D-D186-33AA-B4EB-ADD3A57C7088> /System/Library/PrivateFrameworks/GPUWrangler.framework/Versions/A/GPUWrangler
+dyld[38599]: <F944E214-BDBA-35C3-9BFE-BA04D4246EF5> /System/Library/PrivateFrameworks/IOPresentment.framework/Versions/A/IOPresentment
+dyld[38599]: <7533BC0C-0B41-31FE-9339-1D9CF5D97CE8> /System/Library/PrivateFrameworks/DSExternalDisplay.framework/Versions/A/DSExternalDisplay
+dyld[38599]: <809432BC-1048-34B5-9116-46CFC02C989A> /System/Library/PrivateFrameworks/CMCaptureCore.framework/Versions/A/CMCaptureCore
+dyld[38599]: <140C685B-15F3-3736-87BF-0789A278F57B> /usr/lib/libspindump.dylib
+dyld[38599]: <A200D2AB-4103-3E11-A43F-081D05380B8B> /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+dyld[38599]: <FB6028A8-4EC0-35CB-B4CC-A5D50F82DFC6> /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/ExtensionFoundation
+dyld[38599]: <A605C2ED-68FE-3C73-9064-6E4E07BFF91E> /System/Library/PrivateFrameworks/CoreTime.framework/Versions/A/CoreTime
+dyld[38599]: <FB8726C5-307D-3970-9492-FDD38DFD9BD9> /System/Library/PrivateFrameworks/AppServerSupport.framework/Versions/A/AppServerSupport
+dyld[38599]: <A99C2335-4331-3382-9EBC-2A5EE6158819> /System/Library/PrivateFrameworks/perfdata.framework/Versions/A/perfdata
+dyld[38599]: <FE977D18-8FB1-31C9-9E63-657D3CBCFC66> /System/Library/PrivateFrameworks/AudioToolboxCore.framework/Versions/A/AudioToolboxCore
+dyld[38599]: <43AA3E4C-F5E6-3061-AE89-FE46E27B8B06> /System/Library/PrivateFrameworks/caulk.framework/Versions/A/caulk
+dyld[38599]: <48EAE1B1-AE60-302B-B135-1774D44BC0D4> /usr/lib/libAudioStatistics.dylib
+dyld[38599]: <7C631EE8-9DE4-3EC5-838A-42267F5E62BF> /System/Library/PrivateFrameworks/SystemPolicy.framework/Versions/A/SystemPolicy
+dyld[38599]: <2E1B2149-F18D-3AF1-BCC9-C447AD049423> /usr/lib/libSMC.dylib
+dyld[38599]: <07CCC0D8-9A40-373C-A531-2AE89EFE2400> /System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI
+dyld[38599]: <D84731F7-8E13-30F4-8CFB-A9512BCD5254> /usr/lib/libAudioToolboxUtility.dylib
+dyld[38599]: <A3340481-89EE-3E51-B036-53C4399A4FF1> /System/Library/PrivateFrameworks/OSAServicesClient.framework/Versions/A/OSAServicesClient
+dyld[38599]: <4FAA7F1A-FB47-3367-A019-23ED2FA28564> /usr/lib/libperfcheck.dylib
+dyld[38599]: <859AFD70-4C49-39F9-8F13-3F6E5A1864D1> /System/Library/PrivateFrameworks/BoardServices.framework/Versions/A/BoardServices
+dyld[38599]: <03A5D6DC-CDD8-3EE6-BF31-4A4D727FFFE8> /System/Library/PrivateFrameworks/PlugInKit.framework/Versions/A/PlugInKit
+dyld[38599]: <F5527B9F-9698-375D-97F2-B991F80977FB> /System/Library/PrivateFrameworks/AssertionServices.framework/Versions/A/AssertionServices
+dyld[38599]: <46F71125-B697-3DD8-96B2-1D43470AABC6> /usr/lib/swift/libswiftMetal.dylib
+dyld[38599]: <D20499E2-A951-3D7B-AD81-DD8C06A853B6> /usr/lib/swift/libswiftQuartzCore.dylib
+dyld[38599]: <1ED093C9-8C30-30F2-B507-3E6F74832466> /usr/lib/swift/libswiftsimd.dylib
+dyld[38599]: <C5C2199A-CA99-3BCA-9AC0-4D236A5653F9> /System/Library/Frameworks/CoreImage.framework/Versions/A/CoreImage
+dyld[38599]: <0F366007-FA1D-360E-8142-3C2DE7D0F289> /System/Library/PrivateFrameworks/Symbolication.framework/Versions/A/Symbolication
+dyld[38599]: <17D4375C-85E2-32D1-B018-4552F050EF13> /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+dyld[38599]: <9B53C9B6-0AE5-3CB1-86A0-66EE5AA6C009> /System/Library/PrivateFrameworks/PhotosensitivityProcessing.framework/Versions/A/PhotosensitivityProcessing
+dyld[38599]: <935978E9-9BF5-3C1D-B977-6BE2655D87BC> /System/Library/Frameworks/OpenCL.framework/Versions/A/OpenCL
+dyld[38599]: <D3A16DC3-BFE0-3C84-A67A-92E10F430B1A> /System/Library/PrivateFrameworks/GraphVisualizer.framework/Versions/A/GraphVisualizer
+dyld[38599]: <C3566AE8-E488-3BA3-A7EC-EC167186F8CF> /System/Library/PrivateFrameworks/FontServices.framework/Versions/A/FontServices
+dyld[38599]: <EDB6897C-53B3-307D-AD3A-945EC1CBC569> /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+dyld[38599]: <692F757C-4F69-3C00-B3D4-D3DD6237A60B> /System/Library/PrivateFrameworks/OTSVG.framework/Versions/A/OTSVG
+dyld[38599]: <60EE4624-50A6-3408-B1AF-F9491BE9AC93> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Resources/libFontRegistry.dylib
+dyld[38599]: <F0657BC6-C7FE-3A77-8124-A8DD838EEB53> /System/Library/PrivateFrameworks/FontServices.framework/libhvf.dylib
+dyld[38599]: <931C08BD-325B-3CCC-9FFB-CCBD89B28005> /System/Library/PrivateFrameworks/FontServices.framework/libXTFontStaticRegistryData.dylib
+dyld[38599]: <DF80C684-E101-3E47-B64E-BFB93AD705DB> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGFXShared.dylib
+dyld[38599]: <2D1851A6-43F8-3EE3-90A3-221FF44D5064> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLU.dylib
+dyld[38599]: <8AF66C6B-D40B-38CF-BE62-2A6656D0D6DA> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGL.dylib
+dyld[38599]: <22F2074F-B3F5-39CB-A625-B2025AE2854B> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLImage.dylib
+dyld[38599]: <E6071C04-18CE-3769-BF4D-3CDE2D1CD759> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCVMSPluginSupport.dylib
+dyld[38599]: <D5197D37-8F13-3189-880E-5CFD7D87899C> /usr/lib/libRosetta.dylib
+dyld[38599]: <AE0B7A5F-D3F3-3C6E-8856-2DA9059613AD> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libCoreVMClient.dylib
+dyld[38599]: <A9FE2C61-F831-3211-A372-80E14245F0F6> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSCore.framework/Versions/A/MPSCore
+dyld[38599]: <BC48FB41-4258-338F-913D-62AFAB71B691> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Versions/A/MPSImage
+dyld[38599]: <AD9CDD4F-E4D4-3F86-9A21-4BD56DFE9C07> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNeuralNetwork.framework/Versions/A/MPSNeuralNetwork
+dyld[38599]: <FF71CBF5-F5FA-3419-A64D-802FC5DFEE7A> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSMatrix.framework/Versions/A/MPSMatrix
+dyld[38599]: <92C99E92-6750-308E-9D88-310436CB92BF> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSRayIntersector.framework/Versions/A/MPSRayIntersector
+dyld[38599]: <0A14C247-C67C-3CDC-8872-0EDBE8D9D2D8> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSNDArray.framework/Versions/A/MPSNDArray
+dyld[38599]: <603ECD32-B6BC-3C60-849A-54EBB638E288> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSFunctions.framework/Versions/A/MPSFunctions
+dyld[38599]: <589842A6-4937-3F8C-AB10-0BBFB191CB55> /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSBenchmarkLoop.framework/Versions/A/MPSBenchmarkLoop
+dyld[38599]: <57001811-CA7E-3102-850B-9C57E26E3245> /System/Library/PrivateFrameworks/MetalTools.framework/Versions/A/MetalTools
+dyld[38599]: <3662E44A-6965-3010-B081-AE66965E79D2> /System/Library/PrivateFrameworks/IOAccelMemoryInfo.framework/Versions/A/IOAccelMemoryInfo
+dyld[38599]: <B0B02413-C0D1-3083-9D24-E92FF82ACD7E> /System/Library/PrivateFrameworks/kperf.framework/Versions/A/kperf
+dyld[38599]: <9116C21E-EE88-3CE0-AB0D-2E1C39027EFE> /System/Library/PrivateFrameworks/GPURawCounter.framework/Versions/A/GPURawCounter
+dyld[38599]: <2343526A-FE55-3004-B0E3-8FC123EB404E> /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication
+dyld[38599]: <7B6C7F9F-B19C-3955-A603-E44B53572F9C> /System/Library/PrivateFrameworks/MallocStackLogging.framework/Versions/A/MallocStackLogging
+dyld[38599]: <32A4195E-A26B-3401-903C-12EA0D8CB488> /System/Library/PrivateFrameworks/CrashReporterSupport.framework/Versions/A/CrashReporterSupport
+dyld[38599]: <2CA0D91A-5479-3F30-BB94-8BEC73BFF591> /System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols
+dyld[38599]: <D692BF5F-06C5-3ADE-BC62-3AC1FF1D1A6A> /System/Library/PrivateFrameworks/OSAnalytics.framework/Versions/A/OSAnalytics
+dyld[38599]: <46822D27-94E2-36C8-BC2E-40D59E687DF3> /System/Library/PrivateFrameworks/VideoToolboxParavirtualizationSupport.framework/Versions/A/VideoToolboxParavirtualizationSupport
+dyld[38599]: <BE7AC23F-0169-391B-9BAC-AB7F95F1BCDA> /System/Library/PrivateFrameworks/AppleVA.framework/Versions/A/AppleVA
+dyld[38599]: <5F890BCF-884A-3E16-B906-EA135D6700ED> /opt/local/lib/libpcre2-8.0.dylib
+dyld[38599]: <54CC2F15-6849-3C8D-B8D6-7160956064A1> /usr/lib/libresolv.9.dylib
+dyld[38599]: <E3AAF647-92EE-3297-B9D9-53A7A881B1A1> /System/Library/Frameworks/vmnet.framework/Versions/A/vmnet
+dyld[38599]: <96C9080C-00B4-3FB9-8601-7FCEA1437C97> /System/Library/PrivateFrameworks/Netrb.framework/Versions/A/Netrb
+dyld[38599]: <598F753D-BA0F-385A-ABC2-051937DD3991> /System/Library/Frameworks/ParavirtualizedGraphics.framework/Versions/A/ParavirtualizedGraphics
+dyld[38599]: <D046C70E-DFC1-3891-822E-5C63FC5E7085> /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit
+dyld[38599]: <9FDF96AF-A045-3A5F-9403-5614F810DB5F> /System/Library/PrivateFrameworks/UIFoundation.framework/Versions/A/UIFoundation
+dyld[38599]: <E62592D4-1966-31E7-B75C-7917EA208954> /System/Library/PrivateFrameworks/CollectionViewCore.framework/Versions/A/CollectionViewCore
+dyld[38599]: <13CF9313-574E-3A9A-A07A-AC41C1954036> /System/Library/PrivateFrameworks/RemoteViewServices.framework/Versions/A/RemoteViewServices
+dyld[38599]: <65D1FDA6-0F2C-37AC-A98C-D0F732B8C049> /System/Library/PrivateFrameworks/XCTTargetBootstrap.framework/Versions/A/XCTTargetBootstrap
+dyld[38599]: <4F0B8818-3CFC-3367-BABE-107C51A46ECE> /System/Library/PrivateFrameworks/InternationalSupport.framework/Versions/A/InternationalSupport
+dyld[38599]: <B2F1BCC6-9690-386C-8099-6C8D538EE9D3> /System/Library/PrivateFrameworks/UserActivity.framework/Versions/A/UserActivity
+dyld[38599]: <A3BFEF51-C5A3-3F5F-A337-B194B61A1D69> /System/Library/PrivateFrameworks/WindowManagement.framework/Versions/A/WindowManagement
+dyld[38599]: <5D6161FB-F3A5-38C7-BA79-7F707E2C8854> /System/Library/Frameworks/CoreData.framework/Versions/A/CoreData
+dyld[38599]: <BCB84629-FC9B-3C2C-BA66-2A6165BD282B> /System/Library/PrivateFrameworks/CoreSVG.framework/Versions/A/CoreSVG
+dyld[38599]: <20980F68-8F8E-3A7E-A707-905D1A734FE6> /System/Library/PrivateFrameworks/IconServices.framework/Versions/A/IconServices
+dyld[38599]: <277073FF-26A0-33F6-B482-F50EE44D0BA2> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices
+dyld[38599]: <5893E26B-0D6D-371C-9CFB-71D7C0C8DDFB> /System/Library/PrivateFrameworks/DFRFoundation.framework/Versions/A/DFRFoundation
+dyld[38599]: <E77F3F25-88E5-3AB7-87F5-97B8AFB86319> /System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox
+dyld[38599]: <9396A434-85E0-3347-9FB2-A0A253D7AB9E> /System/Library/PrivateFrameworks/DataDetectorsCore.framework/Versions/A/DataDetectorsCore
+dyld[38599]: <30FA1165-34D8-3DE2-8BBF-F258C9EB45AD> /System/Library/PrivateFrameworks/TextInput.framework/Versions/A/TextInput
+dyld[38599]: <BDCE8FF2-939F-3C40-B5EF-0D7387EA7801> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox
+dyld[38599]: <81BFBA75-1ED6-37C1-A15A-3DED231CB9AA> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/SpeechRecognition.framework/Versions/A/SpeechRecognition
+dyld[38599]: <E893D460-FDF5-350A-B806-B87B209B3760> /System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI
+dyld[38599]: <FB1563DE-4083-352A-8799-B3B44AACEB1F> /System/Library/PrivateFrameworks/RenderBox.framework/Versions/A/RenderBox
+dyld[38599]: <AE819776-1F30-3EBE-A12A-739C3CBC12EC> /System/Library/PrivateFrameworks/PerformanceAnalysis.framework/Versions/A/PerformanceAnalysis
+dyld[38599]: <59C9B6E9-8F70-3ADF-9CE2-FC733C89A104> /System/Library/Frameworks/Accessibility.framework/Versions/A/Accessibility
+dyld[38599]: <5EB79F04-DD48-3F9C-86E3-4C3A745CAC93> /System/Library/Frameworks/CoreTransferable.framework/Versions/A/CoreTransferable
+dyld[38599]: <32C79FB5-6917-3250-B375-CC7C0849A3FE> /System/Library/Frameworks/DeveloperToolsSupport.framework/Versions/A/DeveloperToolsSupport
+dyld[38599]: <D2BFC58E-C192-3EE6-8922-78634888E760> /System/Library/Frameworks/Symbols.framework/Versions/A/Symbols
+dyld[38599]: <46A1D7F7-F8B5-3687-9224-3516C104DF74> /usr/lib/swift/libswiftCoreGraphics.dylib
+dyld[38599]: <9307ED7B-B93A-3215-81FD-01A09EDBA250> /usr/lib/swift/libswiftCoreImage.dylib
+dyld[38599]: <FCC51B36-9A5E-3804-B4F1-34D00891CB5A> /usr/lib/swift/libswiftOSLog.dylib
+dyld[38599]: <96F3BFA4-F229-3B27-9579-8323B2462E59> /usr/lib/swift/libswiftUniformTypeIdentifiers.dylib
+dyld[38599]: <9313FF52-B92E-3066-92DF-3D105E4557B1> /System/Library/PrivateFrameworks/TextureIO.framework/Versions/A/TextureIO
+dyld[38599]: <1526395E-9ADA-3A2E-90B5-D57CFAE2FF28> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/ATS
+dyld[38599]: <8C7B95D1-B663-35E2-98D3-EE7D92725740> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/HIServices
+dyld[38599]: <615B3828-201E-3679-A70A-14A4FEF30D11> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore
+dyld[38599]: <0B0EB058-6594-3F3D-ACAE-6AF5A0898A47> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/QD.framework/Versions/A/QD
+dyld[38599]: <A7D8E3AD-AAAA-34B9-93AF-F1A14AEB08CB> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ColorSyncLegacy.framework/Versions/A/ColorSyncLegacy
+dyld[38599]: <1C57E71B-56EF-35C6-994C-11C2AB5F7F9A> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/SpeechSynthesis
+dyld[38599]: <03FC1652-4131-3E44-B358-1B321BAE2721> /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATSUI.framework/Versions/A/ATSUI
+dyld[38599]: <2D847F83-A63C-3053-A359-7FB37445F78E> /usr/lib/libcups.2.dylib
+dyld[38599]: <429C50B5-0E35-3A08-9771-AF57ED662847> /System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos
+dyld[38599]: <C21ED8D7-A2E0-39C7-A37F-AE1FBC4681B6> /System/Library/Frameworks/GSS.framework/Versions/A/GSS
+dyld[38599]: <EC1F10A8-12E5-3ECC-854A-F93FAADDE566> /System/Library/PrivateFrameworks/Heimdal.framework/Versions/A/Heimdal
+dyld[38599]: <B9E06CEE-A11C-3A65-AC9E-335612D91EC9> /System/Library/Frameworks/Kerberos.framework/Versions/A/Libraries/libHeimdalProxy.dylib
+dyld[38599]: <CC60E9B0-10A6-36FF-8493-C88B08F6C930> /System/Library/PrivateFrameworks/CommonAuth.framework/Versions/A/CommonAuth
+dyld[38599]: <89193BCB-BFBD-3993-853D-0554AC98FC11> /System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio
+dyld[38599]: <F15DDBE8-2896-36AA-B5B6-FFA33075FFD2> /System/Library/PrivateFrameworks/AXCoreUtilities.framework/Versions/A/AXCoreUtilities
+dyld[38599]: <5402D288-E5CE-3185-A580-3BA312FA9110> /System/Library/PrivateFrameworks/IsolatedCoreAudioClient.framework/Versions/A/IsolatedCoreAudioClient
+dyld[38599]: <AA41CDC0-2DB2-3AFF-A9A9-09ED047761E2> /System/Library/PrivateFrameworks/AudioSession.framework/Versions/A/AudioSession
+dyld[38599]: <354E5E7B-89D6-3DA3-8435-B300D59DE8D9> /System/Library/Frameworks/IOBluetooth.framework/Versions/A/IOBluetooth
+dyld[38599]: <9E400958-53A2-31A8-A5EC-3F8F83996EB9> /System/Library/PrivateFrameworks/MediaExperience.framework/Versions/A/MediaExperience
+dyld[38599]: <DFF06C8C-751D-3288-8FE9-6C6E4622B5DC> /System/Library/PrivateFrameworks/AudioSession.framework/libSessionUtility.dylib
+dyld[38599]: <C18A09BF-D15B-30DA-86AD-3C2FBF2802A4> /System/Library/PrivateFrameworks/AudioResourceArbitration.framework/Versions/A/AudioResourceArbitration
+dyld[38599]: <2C630A86-ED64-3CAF-9F81-64A60FF3E42E> /System/Library/PrivateFrameworks/PowerLog.framework/Versions/A/PowerLog
+dyld[38599]: <137244C4-AFF4-3CF6-9F6E-DF03C30A832E> /System/Library/Frameworks/CoreBluetooth.framework/Versions/A/CoreBluetooth
+dyld[38599]: <5E478F5F-A040-3FEE-A0EC-7012E31E1D67> /System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit
+dyld[38599]: <FB0CAA2B-A00A-316A-94C7-454D003ECAA1> /System/Library/PrivateFrameworks/CoreUtils.framework/Versions/A/CoreUtils
+dyld[38599]: <5F248CF5-A2DB-3C93-A0AF-9D58DC936F6B> /System/Library/PrivateFrameworks/CoreUtilsExtras.framework/Versions/A/CoreUtilsExtras
+dyld[38599]: <0A93A0F4-C125-32FE-9188-56F7C24DDC41> /System/Library/PrivateFrameworks/IO80211.framework/Versions/A/IO80211
+dyld[38599]: <C88BE67D-4359-371F-920F-E40FB27F2964> /System/Library/PrivateFrameworks/FrontBoardServices.framework/Versions/A/FrontBoardServices
+dyld[38599]: <6120BD96-B189-38B0-98E3-55676E1CCE71> /System/Library/PrivateFrameworks/BackBoardServices.framework/Versions/A/BackBoardServices
+dyld[38599]: <8B25C43C-8460-3A1A-9DE7-8734C04AB1ED> /System/Library/PrivateFrameworks/IconFoundation.framework/Versions/A/IconFoundation
+dyld[38599]: <60D92FE1-A81C-3CB7-9EBA-FC2D1D941163> /System/Library/PrivateFrameworks/SpeechRecognitionCore.framework/Versions/A/SpeechRecognitionCore
+dyld[38599]: <5BA4A598-CBFF-3B61-BCE0-06D7F2535418> /usr/lib/libAccessibility.dylib
+dyld[38599]: <B31003E5-808D-3C2B-B88C-4AA00FE1F4C5> /System/Library/Frameworks/MediaAccessibility.framework/Versions/A/MediaAccessibility
+dyld[38599]: <A93A530B-6831-33A2-ADC9-C2BE965BC85F> /System/Library/Frameworks/OSLog.framework/Versions/A/OSLog
+dyld[38599]: <3CA808BC-2BD9-38FA-9069-57F9D5B62497> /System/Library/PrivateFrameworks/LoggingSupport.framework/Versions/A/LoggingSupport
+dyld[38599]: <60A9C170-3529-3ABE-BB1C-449678C99BBC> /System/Library/Frameworks/CoreHaptics.framework/Versions/A/CoreHaptics
+dyld[38599]: <2CD61EDC-2784-3D86-9973-CEA17852AF71> /System/Library/Frameworks/GameController.framework/Versions/A/GameController
+dyld[38599]: <ED8F79A8-9628-3CA5-BC92-C152C8E8C1D7> /System/Library/PrivateFrameworks/GameControllerFoundation.framework/Versions/A/GameControllerFoundation
+dyld[38599]: <B3D7E2C2-53A5-307F-8CD0-AC0504BFEAA1> /System/Library/PrivateFrameworks/GameControllerSettings.framework/Versions/A/GameControllerSettings
+dyld[38599]: <79152F84-A2D4-35B9-8E1F-4403A9C228F3> /System/Library/Frameworks/ExternalAccessory.framework/ExternalAccessory
+dyld[38599]: <84703666-D03D-3C16-9840-02BCCC7FB8E5> /System/Library/Frameworks/UserNotifications.framework/Versions/A/UserNotifications
+dyld[38599]: <D92DA4E7-03A1-3D2A-9898-57FF3D182729> /System/Library/PrivateFrameworks/IAP.framework/Versions/A/IAP
+dyld[38599]: <B64FCFCA-F505-316E-A951-67CB69B44EF0> /System/Library/Frameworks/ForceFeedback.framework/Versions/A/ForceFeedback
+dyld[38599]: <669545B4-CD7F-373C-8DFE-C19AC3FF2A77> /System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa
+dyld[38599]: <8E21860D-09AE-3984-B42C-9E4E2D1E57AE> /System/Library/Frameworks/Carbon.framework/Versions/A/Carbon
+dyld[38599]: <A275A192-40D1-321C-ADB3-97BDFB3DC72C> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/CommonPanels.framework/Versions/A/CommonPanels
+dyld[38599]: <E0752D3D-1311-3D0C-A451-7E14086733D1> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/Help.framework/Versions/A/Help
+dyld[38599]: <E480FC20-3007-309F-9488-3CB4455B2461> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/ImageCapture.framework/Versions/A/ImageCapture
+dyld[38599]: <BFA2EF85-A6A4-38F8-8C24-14AE9AD1B041> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/OpenScripting.framework/Versions/A/OpenScripting
+dyld[38599]: <623E3543-F476-30F0-AA0A-D7C27FB93C2B> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/Ink.framework/Versions/A/Ink
+dyld[38599]: <A6F3888C-13C7-354D-96A7-7DA0E684C329> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/SecurityHI.framework/Versions/A/SecurityHI
+dyld[38599]: <C5F32256-CAB6-3EE9-9386-8E200775271C> /opt/local/lib/libpangocairo-1.0.0.dylib
+dyld[38599]: <B5FEFA19-0CEB-30BC-B6B8-B0742DF705F8> /opt/local/lib/libpango-1.0.0.dylib
+dyld[38599]: <A82A1DA1-A0A8-3A29-BFA0-9A63687DCB56> /opt/local/lib/libharfbuzz.0.dylib
+dyld[38599]: <951F3AF0-DF77-3F7D-B3DE-8B2FDE2FE98C> /opt/local/lib/libpangoft2-1.0.0.dylib
+dyld[38599]: <7A19BB57-174B-3E9D-858C-98A08CACFABA> /opt/local/lib/libfontconfig.1.dylib
+dyld[38599]: <B4F69D94-A469-3EFD-95BE-DFBE024D04DC> /opt/local/lib/libfribidi.0.dylib
+dyld[38599]: <0B37397A-8E4F-348F-AB48-98F10B601BFA> /opt/local/lib/libcairo-gobject.2.dylib
+dyld[38599]: <C4B70425-DABE-3B82-9252-B79347ED792D> /opt/local/lib/libatk-1.0.0.dylib
+dyld[38599]: <36BD8936-7176-3FB0-9810-8F416795A5D3> /opt/local/lib/libepoxy.0.dylib
+dyld[38599]: <4997398D-0A9E-39F7-98D6-9B74FBF8C51D> /opt/local/lib/libXi.6.dylib
+dyld[38599]: <DC1FF4C2-7829-3F22-901C-8AE9E5B52F56> /opt/local/lib/libatk-bridge-2.0.0.dylib
+dyld[38599]: <333F2FD3-FE0E-3A61-B222-20F0AE04DE1E> /opt/local/lib/libXfixes.3.dylib
+dyld[38599]: <2D98BDA6-B9D1-37C6-A24D-04A173A07243> /opt/local/lib/libXext.6.dylib
+dyld[38599]: <58EBE8D6-D2C2-3D83-9638-860B4E646745> /opt/local/lib/libXcursor.1.dylib
+dyld[38599]: <7CA4F465-D4BA-358B-82B2-DABAE3E8AE88> /opt/local/lib/libXdamage.1.dylib
+dyld[38599]: <C7ECC116-9802-3B0A-90C8-EA9E92F310B9> /opt/local/lib/libXcomposite.1.dylib
+dyld[38599]: <E3061DED-B373-346B-93D8-127D61B76886> /opt/local/lib/libXrandr.2.dylib
+dyld[38599]: <FDDE70A9-F6B8-3BE1-A1D9-A908BFAAE1E3> /opt/local/lib/libXinerama.1.dylib
+dyld[38599]: <B8077EB8-C4F5-3F6D-8B7E-F2BB33EB3ACC> /opt/local/lib/libpng16.16.dylib
+dyld[38599]: <0771284F-C451-3782-ADDC-ED713D87C1F5> /opt/local/lib/libjpeg.8.3.2.dylib
+dyld[38599]: <E34F8327-3EF1-311C-BBFC-3529290D3242> /opt/local/lib/libfreetype.6.dylib
+dyld[38599]: <7CD4A534-7225-3FFB-8C9E-10A50D41E6FD> /opt/local/lib/libxcb.1.1.0.dylib
+dyld[38599]: <6AB238F6-BCD5-32E7-967B-5D60A5CC1E7E> /opt/local/lib/libxcb-render.0.0.0.dylib
+dyld[38599]: <43060C87-2EDE-3DCF-A311-F6BBD57F5DCF> /opt/local/lib/libX11-xcb.1.dylib
+dyld[38599]: <1A8C5E2C-5344-3876-94CB-5EE939714425> /opt/local/lib/libexpat.1.14.0.dylib
+dyld[38599]: <DA830CAD-D64C-33FC-B8B2-E4E1CA02BB04> /opt/local/lib/libbz2.1.0.8.dylib
+dyld[38599]: <08989018-B597-3E8B-B5E9-55A44CAB7251> /opt/local/lib/libXau.6.dylib
+dyld[38599]: <25C3FDDB-DAD0-373C-8A92-D14C13A6E2B8> /opt/local/lib/libXdmcp.6.dylib
+dyld[38599]: <55511A2D-7903-3488-9A3F-F89E071A25ED> /opt/local/lib/libgraphite2.3.3.1.dylib
+dyld[38599]: <44A30A95-013B-3B98-81BE-CDAF65504E57> /opt/local/lib/libXrender.1.dylib
+dyld[38599]: <B910FAC6-097C-3BBD-BE96-F8D7A2742982> /opt/local/lib/libdbus-1.3.dylib
+dyld[38599]: <CA12985D-E813-3664-BE8A-2E5DC433B8DB> /opt/local/lib/libatspi.0.dylib
+dyld[38599]: <A2FE684E-FB14-39DA-BAF6-E4EC3CD57AC4> /private/tmp/g1-gfx-prefix/Frameworks/vulkan.1.framework/Versions/A/vulkan.1
+dyld[38599]: <6066E44D-FABD-335D-84FE-E90AE49860EA> /private/tmp/g1-gfxstream-prefix/lib/libgfxstream_backend.0.dylib
+dyld[38599]: <1BB073B0-0A9A-30D3-891D-187E7961664F> /private/tmp/g1-gfx-prefix/Frameworks/EGL.framework/Versions/A/EGL
+dyld[38599]: <AF5B373B-2EA9-3137-A098-363EDDD9ED7F> /private/tmp/g1-gfx-prefix/Frameworks/GLESv2.framework/Versions/A/GLESv2
+dyld[38599]: <421C0AC9-8916-39E6-B468-4909637E772D> /System/Library/Extensions/AppleIntelKBLGraphicsMTLDriver.bundle/Contents/MacOS/AppleIntelKBLGraphicsMTLDriver
+dyld[38599]: <C3C18CCB-3351-36C8-9FB1-8F4A8C1D930B> /System/Library/Extensions/AMDRadeonX6000MTLDriver.bundle/Contents/MacOS/AMDRadeonX6000MTLDriver
+dyld[38599]: <382E31D8-0B91-38F4-B2C0-EBD2105A80DF> /System/Library/Frameworks/OpenGL.framework/Versions/A/Resources/GLEngine.bundle/GLEngine
+dyld[38599]: <22DAEAA7-8DEE-3732-A783-85CACC2DECB3> /System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/libGLProgrammability.dylib
+dyld[38599]: <894B74BD-1B0A-313A-A822-297DE506CCFA> /System/Library/Extensions/AppleIntelKBLGraphicsGLDriver.bundle/Contents/MacOS/AppleIntelKBLGraphicsGLDriver
+dyld[38599]: <0BA4E3AE-1F9A-323D-BC22-40D45D0033D8> /System/Library/PrivateFrameworks/GPUSupport.framework/Versions/A/Libraries/libGPUSupportMercury.dylib
+dyld[38599]: <0A01338D-7A63-31A7-8EDB-5765BC80CA34> /System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/AMDRadeonX6000GLDriver
+dyld[38599]: <9BEBD814-B79A-34AA-8D73-AA29B88E023B> /System/Library/Extensions/AMDRadeonX6000GLDriver.bundle/Contents/MacOS/ATIRadeonX6000SCLib.dylib
+dyld[38599]: <8C748DF1-B94F-32C5-A563-65560BE929E3> /System/Library/Extensions/AMDShared.bundle/Contents/PlugIns/libSC.dylib
+dyld[38599]: <B26019BE-CAEE-35E6-8A9A-CA4682F52D0B> /System/Library/Frameworks/OpenGL.framework/Versions/A/Resources/GLRendererFloat.bundle/GLRendererFloat
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(832)] Gfxstream Renderer Version: Meson Build
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [shared_library.cpp(43)] SharedLibrary::open for [/private/tmp/g1-qemu-build2/lib64/vulkan/libvulkan.dylib]
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vulkan_dispatch.cpp(219)] Added library: /private/tmp/g1-qemu-build2/lib64/vulkan/libvulkan.dylib
+dyld[38599]: <544609F0-C74D-30AD-9867-9F31A9B1CB4C> /private/tmp/g1-gfx-prefix/Frameworks/MoltenVK.framework/Versions/A/MoltenVK
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(743)] Enabling Vulkan portability.
+[mvk-info] MoltenVK version 1.4.2, supporting Vulkan version 1.4.334.
+	The following 155 Vulkan extensions are supported:
+	VK_KHR_16bit_storage v1
+	VK_KHR_8bit_storage v1
+	VK_KHR_bind_memory2 v1
+	VK_KHR_buffer_device_address v1
+	VK_KHR_calibrated_timestamps v1
+	VK_KHR_copy_commands2 v1
+	VK_KHR_create_renderpass2 v1
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_deferred_host_operations v4
+	VK_KHR_depth_stencil_resolve v1
+	VK_KHR_descriptor_update_template v1
+	VK_KHR_device_group v4
+	VK_KHR_device_group_creation v1
+	VK_KHR_driver_properties v1
+	VK_KHR_dynamic_rendering v1
+	VK_KHR_dynamic_rendering_local_read v1
+	VK_KHR_external_fence v1
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_external_semaphore_fd v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_format_feature_flags2 v2
+	VK_KHR_fragment_shader_barycentric v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_get_surface_capabilities2 v1
+	VK_KHR_global_priority v1
+	VK_KHR_image_format_list v1
+	VK_KHR_imageless_framebuffer v1
+	VK_KHR_incremental_present v2
+	VK_KHR_index_type_uint8 v1
+	VK_KHR_line_rasterization v1
+	VK_KHR_load_store_op_none v1
+	VK_KHR_maintenance1 v2
+	VK_KHR_maintenance2 v1
+	VK_KHR_maintenance3 v1
+	VK_KHR_maintenance4 v2
+	VK_KHR_maintenance5 v1
+	VK_KHR_maintenance6 v1
+	VK_KHR_maintenance7 v1
+	VK_KHR_maintenance8 v1
+	VK_KHR_maintenance9 v1
+	VK_KHR_map_memory2 v1
+	VK_KHR_multiview v1
+	VK_KHR_portability_subset v1
+	VK_KHR_present_id v1
+	VK_KHR_present_id2 v1
+	VK_KHR_present_wait v1
+	VK_KHR_present_wait2 v1
+	VK_KHR_push_descriptor v2
+	VK_KHR_relaxed_block_layout v1
+	VK_KHR_robustness2 v1
+	VK_KHR_sampler_mirror_clamp_to_edge v3
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_separate_depth_stencil_layouts v1
+	VK_KHR_shader_draw_parameters v1
+	VK_KHR_shader_expect_assume v1
+	VK_KHR_shader_float_controls v4
+	VK_KHR_shader_float_controls2 v1
+	VK_KHR_shader_float16_int8 v1
+	VK_KHR_shader_fma v1
+	VK_KHR_shader_integer_dot_product v1
+	VK_KHR_shader_maximal_reconvergence v1
+	VK_KHR_shader_non_semantic_info v1
+	VK_KHR_shader_quad_control v1
+	VK_KHR_shader_relaxed_extended_instruction v1
+	VK_KHR_shader_subgroup_extended_types v1
+	VK_KHR_shader_subgroup_rotate v2
+	VK_KHR_shader_subgroup_uniform_control_flow v1
+	VK_KHR_shader_terminate_invocation v1
+	VK_KHR_spirv_1_4 v1
+	VK_KHR_storage_buffer_storage_class v1
+	VK_KHR_surface v25
+	VK_KHR_surface_maintenance1 v1
+	VK_KHR_surface_protected_capabilities v1
+	VK_KHR_swapchain v70
+	VK_KHR_swapchain_maintenance1 v1
+	VK_KHR_swapchain_mutable_format v1
+	VK_KHR_synchronization2 v1
+	VK_KHR_timeline_semaphore v2
+	VK_KHR_uniform_buffer_standard_layout v1
+	VK_KHR_variable_pointers v1
+	VK_KHR_vertex_attribute_divisor v1
+	VK_KHR_vulkan_memory_model v3
+	VK_KHR_zero_initialize_workgroup_memory v1
+	VK_EXT_4444_formats v1
+	VK_EXT_buffer_device_address v2
+	VK_EXT_calibrated_timestamps v2
+	VK_EXT_debug_marker v4
+	VK_EXT_debug_report v10
+	VK_EXT_debug_utils v2
+	VK_EXT_depth_clip_control v1
+	VK_EXT_descriptor_indexing v2
+	VK_EXT_extended_dynamic_state v1
+	VK_EXT_extended_dynamic_state2 v1
+	VK_EXT_extended_dynamic_state3 v2
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_fragment_shader_interlock v1
+	VK_EXT_global_priority v2
+	VK_EXT_global_priority_query v1
+	VK_EXT_hdr_metadata v3
+	VK_EXT_headless_surface v1
+	VK_EXT_host_image_copy v1
+	VK_EXT_host_query_reset v1
+	VK_EXT_image_2d_view_of_3d v1
+	VK_EXT_image_robustness v1
+	VK_EXT_index_type_uint8 v1
+	VK_EXT_inline_uniform_block v1
+	VK_EXT_layer_settings v2
+	VK_EXT_legacy_dithering v2
+	VK_EXT_line_rasterization v1
+	VK_EXT_load_store_op_none v1
+	VK_EXT_memory_budget v1
+	VK_EXT_metal_objects v2
+	VK_EXT_metal_surface v1
+	VK_EXT_non_seamless_cube_map v1
+	VK_EXT_pipeline_creation_cache_control v3
+	VK_EXT_pipeline_creation_feedback v1
+	VK_EXT_pipeline_robustness v1
+	VK_EXT_post_depth_coverage v1
+	VK_EXT_primitive_topology_list_restart v1
+	VK_EXT_private_data v1
+	VK_EXT_provoking_vertex v1
+	VK_EXT_robustness2 v1
+	VK_EXT_sample_locations v1
+	VK_EXT_scalar_block_layout v1
+	VK_EXT_separate_stencil_usage v1
+	VK_EXT_shader_atomic_float v1
+	VK_EXT_shader_demote_to_helper_invocation v1
+	VK_EXT_shader_stencil_export v1
+	VK_EXT_shader_subgroup_ballot v1
+	VK_EXT_shader_subgroup_vote v1
+	VK_EXT_shader_viewport_index_layer v1
+	VK_EXT_subgroup_size_control v2
+	VK_EXT_surface_maintenance1 v1
+	VK_EXT_swapchain_colorspace v5
+	VK_EXT_swapchain_maintenance1 v1
+	VK_EXT_texel_buffer_alignment v1
+	VK_EXT_texture_compression_astc_hdr v1
+	VK_EXT_tooling_info v1
+	VK_EXT_vertex_attribute_divisor v3
+	VK_EXT_transform_feedback v1
+	VK_AMD_gpu_shader_half_float v2
+	VK_AMD_negative_viewport_height v1
+	VK_AMD_shader_image_load_store_lod v1
+	VK_AMD_shader_trinary_minmax v1
+	VK_GOOGLE_display_timing v1
+	VK_IMG_format_pvrtc v1
+	VK_INTEL_shader_integer_functions2 v1
+	VK_MVK_macos_surface v3
+	VK_MVK_moltenvk v37
+	VK_NV_fragment_shader_barycentric v1
+[mvk-info] GPU device:
+	model: AMD Radeon Pro 5500M
+	type: Discrete
+	vendorID: 0x1002
+	deviceID: 0x7340
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 4080 MB
+	GPU memory used: 0 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 2
+[mvk-info] GPU device:
+	model: Intel(R) UHD Graphics 630
+	type: Integrated
+	vendorID: 0x8086
+	deviceID: 0x3e9b
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 1536 MB
+	GPU memory used: 8 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 1
+[mvk-info] Created VkInstance for Vulkan version 1.1.334, as requested by app, with the following 5 Vulkan extensions enabled:
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_surface v25
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1200)] Selecting Vulkan device: AMD Radeon Pro 5500M, Version: 1.1.334
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1204)] Using Vulkan externalMemoryMode: Metal for VkEmulation
+[mvk-info] Vulkan semaphores using MTLEvent.
+[mvk-info] Descriptor sets binding resources using Metal3 argument buffers.
+[mvk-info] Created VkDevice to run on GPU AMD Radeon Pro 5500M with the following 6 Vulkan extensions enabled:
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_external_memory v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_swapchain v70
+	VK_EXT_external_memory_metal v1
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1556)] Initializing VkEmulation features:
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1558)]     glInteropSupported: false
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1559)]     useDeferredCommands: true
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1561)]     createResourceWithRequirements: true
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1563)]     useVulkanComposition: true
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1565)]     useVulkanNativeSwapchain: false
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1566)]     enable guestRenderDoc: false
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1568)]     enable Ycbcr emulation: false
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1569)]     guestVulkanOnly: true
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1571)]     useDedicatedAllocations: false
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1575)]     guestVulkanMaxApiVersion: 1.4.337
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1577)]     enableProtectedMemoryEmulation: false
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [vk_common_operations.cpp(1581)]     VulkanDisableShaderFloatControls2: disabled (Default reason)
+[mvk-error] SPIR-V to MSL conversion error: Argument buffer resource base type could not be determined. When padding argument buffer elements, all descriptor set resources must be supplied with a base type by the app.
+[mvk-error] VK_ERROR_INITIALIZATION_FAILED: Vertex shader function could not be compiled into pipeline. See previous logged error.
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: [compositor_vk.cpp(361)] #x failed with VK_ERROR_INITIALIZATION_FAILED
+[mvk-error] VK_ERROR_INITIALIZATION_FAILED: Vertex shader function could not be compiled into pipeline. See previous logged error.
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: [compositor_vk.cpp(361)] #x failed with VK_ERROR_INITIALIZATION_FAILED
+[mvk-error] SPIR-V to MSL conversion error: Argument buffer resource base type could not be determined. When padding argument buffer elements, all descriptor set resources must be supplied with a base type by the app.
+[mvk-error] VK_ERROR_INITIALIZATION_FAILED: Vertex shader function could not be compiled into pipeline. See previous logged error.
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: [compositor_vk.cpp(361)] #x failed with VK_ERROR_INITIALIZATION_FAILED
+[mvk-error] VK_ERROR_INITIALIZATION_FAILED: Vertex shader function could not be compiled into pipeline. See previous logged error.
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: [compositor_vk.cpp(361)] #x failed with VK_ERROR_INITIALIZATION_FAILED
+[mvk-error] VK_ERROR_INITIALIZATION_FAILED: Vertex shader function could not be compiled into pipeline. See previous logged error.
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: [compositor_vk.cpp(361)] #x failed with VK_ERROR_INITIALIZATION_FAILED
+[mvk-error] VK_ERROR_INITIALIZATION_FAILED: Vertex shader function could not be compiled into pipeline. See previous logged error.
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: [compositor_vk.cpp(361)] #x failed with VK_ERROR_INITIALIZATION_FAILED
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [compositor_vk.cpp(172)] Created CompositorVk
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [frame_buffer.cpp(1534)] Graphics Adapter Vendor N/A
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [frame_buffer.cpp(1535)] Graphics Adapter N/A
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [frame_buffer.cpp(1536)] Graphics API Version N/A
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [frame_buffer.cpp(1537)] Graphics API Extensions N/A
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [frame_buffer.cpp(1538)] Graphics Device Extensions N/A
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(891)] Gfxstream features:
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     AsyncComposeSupport: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     BypassVulkanDeviceFeatureOverrides: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     EglOnEgl: enabled (rendererFlags & STREAM_RENDERER_FLAGS_USE_EGL_BIT || gfxstream::base::getEnvironmentVariable("ANDROID_EGL_ON_EGL") == "1")
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     ExternalBlob: disabled (rendererFlags & STREAM_RENDERER_FLAGS_USE_EXTERNAL_BLOB)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GlAsyncSwap: disabled (false)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GlDirectMem: disabled (false)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GlDma: disabled (false)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GlDma2: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GlPipeChecksum: disabled (false)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GlProgramBinaryLinkStatus: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GlesDynamicVersion: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GrallocSync: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GuestVulkanMaxApiVersion: (Unset) (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     GuestVulkanOnly: enabled ((rendererFlags & STREAM_RENDERER_FLAGS_USE_VK_BIT) && !(rendererFlags & STREAM_RENDERER_FLAGS_USE_GLES_BIT))
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     HasSharedSlotsHostMemoryAllocator: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     HostComposition: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     HwcMultiConfigs: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     Minigbm: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     MinimalLogging: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     NativeTextureDecompression: disabled (false)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     NoDelayCloseColorBuffer: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     RefCountPipe: disabled (false)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     Surfaceless: disabled (rendererFlags & STREAM_RENDERER_FLAGS_USE_SURFACELESS_BIT)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     SystemBlob: disabled (rendererFlags & STREAM_RENDERER_FLAGS_USE_SYSTEM_BLOB)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VirtioGpuFenceContexts: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VirtioGpuNativeSync: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VirtioGpuNext: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     Vulkan: enabled (rendererFlags & STREAM_RENDERER_FLAGS_USE_VK_BIT)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanAllocateDeviceMemoryOnly: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanAllocateHostMemory: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanAllocateHostVisibleAsUdmabuf: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanAllocateUncachedHostVisibleAsCached: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanAstcEmulation: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanAsyncColorBufferImport: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanBatchedDescriptorSetUpdate: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanCommandBufferCheckpoints: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanDebugUtils: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanDisableCoherentMemoryAndEmulate: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanDisableShaderFloatControls2: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanEnsureCachedCoherentMemoryAvailable: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanEtc2Emulation: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanExternalMemoryMode: (Unset) (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanExternalSync: disabled (rendererFlags & STREAM_RENDERER_FLAGS_VULKAN_EXTERNAL_SYNC)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanIgnoredHandles: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanMaxSafeHeapSize: (Unset) (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanNativeSwapchain: disabled (rendererFlags & STREAM_RENDERER_FLAGS_VULKAN_NATIVE_SWAPCHAIN_BIT)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanNullOptionalStrings: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanProtectedMemoryEmulation: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanQueueSubmitWithCommands: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanRobustness: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanShaderFloat16Int8: enabled (true)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanSnapshots: disabled (gfxstream::base::getEnvironmentVariable("ANDROID_GFXSTREAM_CAPTURE_VK_SNAPSHOT") == "1")
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanUseDedicatedAhbMemoryType: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanValidation: (Unset) (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanValidationExcludeFilter: (Unset) (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanValidationIncludeFilter: (Unset) (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     VulkanVirtualQueue: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     Yuv420888ToNv21: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(896)]     YuvCache: disabled (Default reason)
+qemu-system-x86_64: -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M: info: [virtio_gpu_gfxstream_renderer.cpp(906)] Gfxstream initialized successfully!
+qemu-system-x86_64: [vk_common_operations.cpp(3694)] Could not export ColorBuffer memory, no external handle info available
+STEP MOD_OK
+DIAG: ===DRI===
+DIAG: total 0
+DIAG: crw-rw----    1 root     video     226,   0 Dec 21 12:18 [1;35mcard0[m
+DIAG: crw-rw----    1 root     video     226, 128 Dec 21 12:18 [1;35mrenderD128[m
+DIAG: ===FEATURES===
+DIAG: ===DMESG===
+DIAG: [    0.369183] ACPI: bus type drm_connector registered
+DIAG: [    1.336519] [drm] pci: virtio-gpu-pci detected at 0000:00:03.0
+DIAG: [    1.337784] [drm] Host memory window: 0xe0000000 +0x10000000
+DIAG: [    1.338417] [drm] features: +virgl +edid +resource_blob +host_visible
+DIAG: [    1.338419] [drm] features: +context_init
+DIAG: [    1.340762] [drm] number of scanouts: 1
+DIAG: [    1.341226] [drm] number of cap sets: 1
+DIAG: [    1.341791] [drm] cap set 0: id 3, max-version 0, max-size 120
+DIAG: [    1.342649] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:03.0 on minor 0
+DIAG: [    1.436683] virtio-pci 0000:00:03.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+DIAG: DIAG_DONE
+STEP EXTRACT_OK
+OUT: ===VULKANINFO_SUMMARY===
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(686)] Format support:
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_B5G6R5_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_B8G8R8A8_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_B8G8R8X8_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_NV12: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_P010: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_P210: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R10G10B10A2_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R16_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R16G16B16A16_FLOAT: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R8_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R8G8_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R8G8B8_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R8G8B8A8_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_R8G8B8X8_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_YV12: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_Z16_UNORM: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_Z24_UNORM_S8_UINT: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_Z24X8_UNORM: unsupported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_Z32_FLOAT_S8X24_UINT: supported
+qemu-system-x86_64: info: [virtio_gpu_frontend.cpp(703)]  VIRGL_FORMAT_Z32_FLOAT: supported
+[mvk-info] MoltenVK version 1.4.2, supporting Vulkan version 1.4.334.
+	The following 155 Vulkan extensions are supported:
+	VK_KHR_16bit_storage v1
+	VK_KHR_8bit_storage v1
+	VK_KHR_bind_memory2 v1
+	VK_KHR_buffer_device_address v1
+	VK_KHR_calibrated_timestamps v1
+	VK_KHR_copy_commands2 v1
+	VK_KHR_create_renderpass2 v1
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_deferred_host_operations v4
+	VK_KHR_depth_stencil_resolve v1
+	VK_KHR_descriptor_update_template v1
+	VK_KHR_device_group v4
+	VK_KHR_device_group_creation v1
+	VK_KHR_driver_properties v1
+	VK_KHR_dynamic_rendering v1
+	VK_KHR_dynamic_rendering_local_read v1
+	VK_KHR_external_fence v1
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_external_semaphore_fd v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_format_feature_flags2 v2
+	VK_KHR_fragment_shader_barycentric v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_get_surface_capabilities2 v1
+	VK_KHR_global_priority v1
+	VK_KHR_image_format_list v1
+	VK_KHR_imageless_framebuffer v1
+	VK_KHR_incremental_present v2
+	VK_KHR_index_type_uint8 v1
+	VK_KHR_line_rasterization v1
+	VK_KHR_load_store_op_none v1
+	VK_KHR_maintenance1 v2
+	VK_KHR_maintenance2 v1
+	VK_KHR_maintenance3 v1
+	VK_KHR_maintenance4 v2
+	VK_KHR_maintenance5 v1
+	VK_KHR_maintenance6 v1
+	VK_KHR_maintenance7 v1
+	VK_KHR_maintenance8 v1
+	VK_KHR_maintenance9 v1
+	VK_KHR_map_memory2 v1
+	VK_KHR_multiview v1
+	VK_KHR_portability_subset v1
+	VK_KHR_present_id v1
+	VK_KHR_present_id2 v1
+	VK_KHR_present_wait v1
+	VK_KHR_present_wait2 v1
+	VK_KHR_push_descriptor v2
+	VK_KHR_relaxed_block_layout v1
+	VK_KHR_robustness2 v1
+	VK_KHR_sampler_mirror_clamp_to_edge v3
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_separate_depth_stencil_layouts v1
+	VK_KHR_shader_draw_parameters v1
+	VK_KHR_shader_expect_assume v1
+	VK_KHR_shader_float_controls v4
+	VK_KHR_shader_float_controls2 v1
+	VK_KHR_shader_float16_int8 v1
+	VK_KHR_shader_fma v1
+	VK_KHR_shader_integer_dot_product v1
+	VK_KHR_shader_maximal_reconvergence v1
+	VK_KHR_shader_non_semantic_info v1
+	VK_KHR_shader_quad_control v1
+	VK_KHR_shader_relaxed_extended_instruction v1
+	VK_KHR_shader_subgroup_extended_types v1
+	VK_KHR_shader_subgroup_rotate v2
+	VK_KHR_shader_subgroup_uniform_control_flow v1
+	VK_KHR_shader_terminate_invocation v1
+	VK_KHR_spirv_1_4 v1
+	VK_KHR_storage_buffer_storage_class v1
+	VK_KHR_surface v25
+	VK_KHR_surface_maintenance1 v1
+	VK_KHR_surface_protected_capabilities v1
+	VK_KHR_swapchain v70
+	VK_KHR_swapchain_maintenance1 v1
+	VK_KHR_swapchain_mutable_format v1
+	VK_KHR_synchronization2 v1
+	VK_KHR_timeline_semaphore v2
+	VK_KHR_uniform_buffer_standard_layout v1
+	VK_KHR_variable_pointers v1
+	VK_KHR_vertex_attribute_divisor v1
+	VK_KHR_vulkan_memory_model v3
+	VK_KHR_zero_initialize_workgroup_memory v1
+	VK_EXT_4444_formats v1
+	VK_EXT_buffer_device_address v2
+	VK_EXT_calibrated_timestamps v2
+	VK_EXT_debug_marker v4
+	VK_EXT_debug_report v10
+	VK_EXT_debug_utils v2
+	VK_EXT_depth_clip_control v1
+	VK_EXT_descriptor_indexing v2
+	VK_EXT_extended_dynamic_state v1
+	VK_EXT_extended_dynamic_state2 v1
+	VK_EXT_extended_dynamic_state3 v2
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_fragment_shader_interlock v1
+	VK_EXT_global_priority v2
+	VK_EXT_global_priority_query v1
+	VK_EXT_hdr_metadata v3
+	VK_EXT_headless_surface v1
+	VK_EXT_host_image_copy v1
+	VK_EXT_host_query_reset v1
+	VK_EXT_image_2d_view_of_3d v1
+	VK_EXT_image_robustness v1
+	VK_EXT_index_type_uint8 v1
+	VK_EXT_inline_uniform_block v1
+	VK_EXT_layer_settings v2
+	VK_EXT_legacy_dithering v2
+	VK_EXT_line_rasterization v1
+	VK_EXT_load_store_op_none v1
+	VK_EXT_memory_budget v1
+	VK_EXT_metal_objects v2
+	VK_EXT_metal_surface v1
+	VK_EXT_non_seamless_cube_map v1
+	VK_EXT_pipeline_creation_cache_control v3
+	VK_EXT_pipeline_creation_feedback v1
+	VK_EXT_pipeline_robustness v1
+	VK_EXT_post_depth_coverage v1
+	VK_EXT_primitive_topology_list_restart v1
+	VK_EXT_private_data v1
+	VK_EXT_provoking_vertex v1
+	VK_EXT_robustness2 v1
+	VK_EXT_sample_locations v1
+	VK_EXT_scalar_block_layout v1
+	VK_EXT_separate_stencil_usage v1
+	VK_EXT_shader_atomic_float v1
+	VK_EXT_shader_demote_to_helper_invocation v1
+	VK_EXT_shader_stencil_export v1
+	VK_EXT_shader_subgroup_ballot v1
+	VK_EXT_shader_subgroup_vote v1
+	VK_EXT_shader_viewport_index_layer v1
+	VK_EXT_subgroup_size_control v2
+	VK_EXT_surface_maintenance1 v1
+	VK_EXT_swapchain_colorspace v5
+	VK_EXT_swapchain_maintenance1 v1
+	VK_EXT_texel_buffer_alignment v1
+	VK_EXT_texture_compression_astc_hdr v1
+	VK_EXT_tooling_info v1
+	VK_EXT_vertex_attribute_divisor v3
+	VK_EXT_transform_feedback v1
+	VK_AMD_gpu_shader_half_float v2
+	VK_AMD_negative_viewport_height v1
+	VK_AMD_shader_image_load_store_lod v1
+	VK_AMD_shader_trinary_minmax v1
+	VK_GOOGLE_display_timing v1
+	VK_IMG_format_pvrtc v1
+	VK_INTEL_shader_integer_functions2 v1
+	VK_MVK_macos_surface v3
+	VK_MVK_moltenvk v37
+	VK_NV_fragment_shader_barycentric v1
+[mvk-info] GPU device:
+	model: AMD Radeon Pro 5500M
+	type: Discrete
+	vendorID: 0x1002
+	deviceID: 0x7340
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 4080 MB
+	GPU memory used: 137 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 2
+[mvk-info] GPU device:
+	model: Intel(R) UHD Graphics 630
+	type: Integrated
+	vendorID: 0x8086
+	deviceID: 0x3e9b
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 1536 MB
+	GPU memory used: 8 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 1
+[mvk-info] Created VkInstance for Vulkan version 1.4.334, as requested by app, with the following 5 Vulkan extensions enabled:
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_surface v25
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(1729)] Created VkInstance:0x7fc8f100bc00 for application:'vulkaninfo' engine:''.
+[mvk-info] Vulkan semaphores using MTLEvent.
+[mvk-info] Descriptor sets binding resources using Metal3 argument buffers.
+[mvk-info] Created VkDevice to run on GPU AMD Radeon Pro 5500M with the following 11 Vulkan extensions enabled:
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_external_memory v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_image_format_list v1
+	VK_KHR_portability_subset v1
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_swapchain v70
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_private_data v1
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(3278)] Created VkDevice:0x7fc94811c018 for application:'vulkaninfo' instance:0x7fc8f100bc00. ASTC emulation:on CPU decoding:off. Protected memory:off
+[mvk-info] Destroyed VkDevice on GPU AMD Radeon Pro 5500M with 11 Vulkan extensions enabled.
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(4049)] Destroyed VkDevice:0x7fc94811c018
+[mvk-info] Destroyed VkPhysicalDevice for GPU AMD Radeon Pro 5500M with 137 MB of GPU memory still allocated.
+[mvk-info] Destroyed VkPhysicalDevice for GPU Intel(R) UHD Graphics 630 with 8 MB of GPU memory still allocated.
+[mvk-info] Destroying VkInstance for Vulkan version 1.4.334 with 5 Vulkan extensions enabled.
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(14890)] Destroyed VkInstance:0x7fc8f100bc00 for application:'vulkaninfo' engine:''.
+OUT: Vulkan Instance Version: 1.4.372
+OUT: GPU0:
+OUT: 	apiVersion         = 1.4.334
+OUT: 	deviceName         = Virtio-GPU GFXStream (AMD Radeon Pro 5500M)
+OUT: 	driverName         = gfxstream (MoltenVK)
+OUT: 	driverInfo         = Mesa 26.3.2
+OUT: VULKANINFO_RC=0
+OUT: ===GFXSTREAM_GUEST_PROBE===
+OUT: GFXSTREAM_GUEST instver r=0 ver=1.4.372
+[mvk-info] MoltenVK version 1.4.2, supporting Vulkan version 1.4.334.
+	The following 155 Vulkan extensions are supported:
+	VK_KHR_16bit_storage v1
+	VK_KHR_8bit_storage v1
+	VK_KHR_bind_memory2 v1
+	VK_KHR_buffer_device_address v1
+	VK_KHR_calibrated_timestamps v1
+	VK_KHR_copy_commands2 v1
+	VK_KHR_create_renderpass2 v1
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_deferred_host_operations v4
+	VK_KHR_depth_stencil_resolve v1
+	VK_KHR_descriptor_update_template v1
+	VK_KHR_device_group v4
+	VK_KHR_device_group_creation v1
+	VK_KHR_driver_properties v1
+	VK_KHR_dynamic_rendering v1
+	VK_KHR_dynamic_rendering_local_read v1
+	VK_KHR_external_fence v1
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_external_semaphore_fd v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_format_feature_flags2 v2
+	VK_KHR_fragment_shader_barycentric v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_get_surface_capabilities2 v1
+	VK_KHR_global_priority v1
+	VK_KHR_image_format_list v1
+	VK_KHR_imageless_framebuffer v1
+	VK_KHR_incremental_present v2
+	VK_KHR_index_type_uint8 v1
+	VK_KHR_line_rasterization v1
+	VK_KHR_load_store_op_none v1
+	VK_KHR_maintenance1 v2
+	VK_KHR_maintenance2 v1
+	VK_KHR_maintenance3 v1
+	VK_KHR_maintenance4 v2
+	VK_KHR_maintenance5 v1
+	VK_KHR_maintenance6 v1
+	VK_KHR_maintenance7 v1
+	VK_KHR_maintenance8 v1
+	VK_KHR_maintenance9 v1
+	VK_KHR_map_memory2 v1
+	VK_KHR_multiview v1
+	VK_KHR_portability_subset v1
+	VK_KHR_present_id v1
+	VK_KHR_present_id2 v1
+	VK_KHR_present_wait v1
+	VK_KHR_present_wait2 v1
+	VK_KHR_push_descriptor v2
+	VK_KHR_relaxed_block_layout v1
+	VK_KHR_robustness2 v1
+	VK_KHR_sampler_mirror_clamp_to_edge v3
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_separate_depth_stencil_layouts v1
+	VK_KHR_shader_draw_parameters v1
+	VK_KHR_shader_expect_assume v1
+	VK_KHR_shader_float_controls v4
+	VK_KHR_shader_float_controls2 v1
+	VK_KHR_shader_float16_int8 v1
+	VK_KHR_shader_fma v1
+	VK_KHR_shader_integer_dot_product v1
+	VK_KHR_shader_maximal_reconvergence v1
+	VK_KHR_shader_non_semantic_info v1
+	VK_KHR_shader_quad_control v1
+	VK_KHR_shader_relaxed_extended_instruction v1
+	VK_KHR_shader_subgroup_extended_types v1
+	VK_KHR_shader_subgroup_rotate v2
+	VK_KHR_shader_subgroup_uniform_control_flow v1
+	VK_KHR_shader_terminate_invocation v1
+	VK_KHR_spirv_1_4 v1
+	VK_KHR_storage_buffer_storage_class v1
+	VK_KHR_surface v25
+	VK_KHR_surface_maintenance1 v1
+	VK_KHR_surface_protected_capabilities v1
+	VK_KHR_swapchain v70
+	VK_KHR_swapchain_maintenance1 v1
+	VK_KHR_swapchain_mutable_format v1
+	VK_KHR_synchronization2 v1
+	VK_KHR_timeline_semaphore v2
+	VK_KHR_uniform_buffer_standard_layout v1
+	VK_KHR_variable_pointers v1
+	VK_KHR_vertex_attribute_divisor v1
+	VK_KHR_vulkan_memory_model v3
+	VK_KHR_zero_initialize_workgroup_memory v1
+	VK_EXT_4444_formats v1
+	VK_EXT_buffer_device_address v2
+	VK_EXT_calibrated_timestamps v2
+	VK_EXT_debug_marker v4
+	VK_EXT_debug_report v10
+	VK_EXT_debug_utils v2
+	VK_EXT_depth_clip_control v1
+	VK_EXT_descriptor_indexing v2
+	VK_EXT_extended_dynamic_state v1
+	VK_EXT_extended_dynamic_state2 v1
+	VK_EXT_extended_dynamic_state3 v2
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_fragment_shader_interlock v1
+	VK_EXT_global_priority v2
+	VK_EXT_global_priority_query v1
+	VK_EXT_hdr_metadata v3
+	VK_EXT_headless_surface v1
+	VK_EXT_host_image_copy v1
+	VK_EXT_host_query_reset v1
+	VK_EXT_image_2d_view_of_3d v1
+	VK_EXT_image_robustness v1
+	VK_EXT_index_type_uint8 v1
+	VK_EXT_inline_uniform_block v1
+	VK_EXT_layer_settings v2
+	VK_EXT_legacy_dithering v2
+	VK_EXT_line_rasterization v1
+	VK_EXT_load_store_op_none v1
+	VK_EXT_memory_budget v1
+	VK_EXT_metal_objects v2
+	VK_EXT_metal_surface v1
+	VK_EXT_non_seamless_cube_map v1
+	VK_EXT_pipeline_creation_cache_control v3
+	VK_EXT_pipeline_creation_feedback v1
+	VK_EXT_pipeline_robustness v1
+	VK_EXT_post_depth_coverage v1
+	VK_EXT_primitive_topology_list_restart v1
+	VK_EXT_private_data v1
+	VK_EXT_provoking_vertex v1
+	VK_EXT_robustness2 v1
+	VK_EXT_sample_locations v1
+	VK_EXT_scalar_block_layout v1
+	VK_EXT_separate_stencil_usage v1
+	VK_EXT_shader_atomic_float v1
+	VK_EXT_shader_demote_to_helper_invocation v1
+	VK_EXT_shader_stencil_export v1
+	VK_EXT_shader_subgroup_ballot v1
+	VK_EXT_shader_subgroup_vote v1
+	VK_EXT_shader_viewport_index_layer v1
+	VK_EXT_subgroup_size_control v2
+	VK_EXT_surface_maintenance1 v1
+	VK_EXT_swapchain_colorspace v5
+	VK_EXT_swapchain_maintenance1 v1
+	VK_EXT_texel_buffer_alignment v1
+	VK_EXT_texture_compression_astc_hdr v1
+	VK_EXT_tooling_info v1
+	VK_EXT_vertex_attribute_divisor v3
+	VK_EXT_transform_feedback v1
+	VK_AMD_gpu_shader_half_float v2
+	VK_AMD_negative_viewport_height v1
+	VK_AMD_shader_image_load_store_lod v1
+	VK_AMD_shader_trinary_minmax v1
+	VK_GOOGLE_display_timing v1
+	VK_IMG_format_pvrtc v1
+	VK_INTEL_shader_integer_functions2 v1
+	VK_MVK_macos_surface v3
+	VK_MVK_moltenvk v37
+	VK_NV_fragment_shader_barycentric v1
+[mvk-info] GPU device:
+	model: AMD Radeon Pro 5500M
+	type: Discrete
+	vendorID: 0x1002
+	deviceID: 0x7340
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 4080 MB
+	GPU memory used: 137 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 2
+[mvk-info] GPU device:
+	model: Intel(R) UHD Graphics 630
+	type: Integrated
+	vendorID: 0x8086
+	deviceID: 0x3e9b
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 1536 MB
+	GPU memory used: 8 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 1
+[mvk-info] Created VkInstance for Vulkan version 1.4.334, as requested by app, with the following 4 Vulkan extensions enabled:
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_surface v25
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(1729)] Created VkInstance:0x7fc9490a4a00 for application:'graft-gfxstream-guest-probe' engine:''.
+OUT: GFXSTREAM_GUEST createInstance r=0 inst=0x7efe126e9020
+OUT: GFXSTREAM_GUEST enumDevices r=0 n=1
+OUT: GFXSTREAM_GUEST device name=Virtio-GPU GFXStream (AMD Radeon Pro 5500M) api=1.4.334 vendor=0x1002 device=0x7340 type=3
+[mvk-info] Vulkan semaphores using MTLEvent.
+[mvk-info] Descriptor sets binding resources using Metal3 argument buffers.
+[mvk-info] Created VkDevice to run on GPU AMD Radeon Pro 5500M with the following 11 Vulkan extensions enabled:
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_external_memory v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_image_format_list v1
+	VK_KHR_portability_subset v1
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_swapchain v70
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_private_data v1
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(3278)] Created VkDevice:0x7fc9490b6018 for application:'graft-gfxstream-guest-probe' instance:0x7fc9490a4a00. ASTC emulation:on CPU decoding:off. Protected memory:off
+OUT: GFXSTREAM_GUEST createDevice r=0 dev=0x7efe1234e040 qf=0
+OUT: GFXSTREAM_GUEST createImage r=0
+OUT: GFXSTREAM_GUEST allocateImageMemory r=0 type=0 size=16384
+OUT: GFXSTREAM_GUEST bindImageMemory r=0
+OUT: GFXSTREAM_GUEST createBuffer r=0
+OUT: GFXSTREAM_GUEST allocateBufferMemory r=0 type=1 size=16384
+OUT: GFXSTREAM_GUEST queueSubmit r=0
+OUT: GFXSTREAM_GUEST waitFence r=0
+OUT: GFXSTREAM_GUEST pixel0=64,128,192,255 pixel1=64,128,192,255
+OUT: GFXSTREAM_GUEST pixels_ok=1,1 nonzero=0
+[mvk-info] Destroyed VkDevice on GPU AMD Radeon Pro 5500M with 11 Vulkan extensions enabled.
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(4049)] Destroyed VkDevice:0x7fc9490b6018
+[mvk-info] Destroyed VkPhysicalDevice for GPU AMD Radeon Pro 5500M with 137 MB of GPU memory still allocated.
+[mvk-info] Destroyed VkPhysicalDevice for GPU Intel(R) UHD Graphics 630 with 8 MB of GPU memory still allocated.
+[mvk-info] Destroying VkInstance for Vulkan version 1.4.334 with 4 Vulkan extensions enabled.
+qemu-system-x86_64: info: [vk_decoder_global_state.cpp(14890)] Destroyed VkInstance:0x7fc9490a4a00 for application:'graft-gfxstream-guest-probe' engine:''.
+OUT: GFXSTREAM_GUEST_PROBE_OK
+OUT: GFXSTREAM_PROBE_RC=0
+OUT: GFXSTREAM_GUEST_DONE

@@ -1,0 +1,1808 @@
+** (vhost-user-gpu:38623): DEBUG: 20:18:19.562: Using mem fallback
+GL strings: version='OpenGL ES 3.0.0 (ANGLE 2.1.22612 git hash: 40dfb3a8bd65)' renderer='ANGLE (ATI Technologies Inc., AMD Radeon Pro 5500M OpenGL Engine, OpenGL 4.1 ATI-5.5.20)' glsl='OpenGL ES GLSL ES 3.00 (ANGLE 2.1.22612 git hash: 40dfb3a8bd65)'
+gl_version 30 - es profile enabled
+Running without ARB/KHR robustness in place may crash
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.346: queue started 0:1
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.346: queue started 1:1
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.346: 264 VIRTIO_GPU_CMD_GET_CAPSET_INFO
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.348: 264 VIRTIO_GPU_CMD_GET_CAPSET_INFO
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.349: 266 (null)
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.349: get edid cb
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.349: 256 VIRTIO_GPU_CMD_GET_DISPLAY_INFO
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.349: disp info cb
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.353: 257 VIRTIO_GPU_CMD_RESOURCE_CREATE_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.353: 262 VIRTIO_GPU_CMD_RESOURCE_ATTACH_BACKING
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.353: 512 VIRTIO_GPU_CMD_CTX_CREATE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.353: 514 VIRTIO_GPU_CMD_CTX_ATTACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.353: 515 VIRTIO_GPU_CMD_CTX_DETACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.353: 259 VIRTIO_GPU_CMD_SET_SCANOUT
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.353: disable scanout
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.354: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.360: 259 VIRTIO_GPU_CMD_SET_SCANOUT
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.360: virgl_cmd_set_scanout: no dmabuf fd for texture, using 2D scanout
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.360: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.360: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.363: 259 VIRTIO_GPU_CMD_SET_SCANOUT
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.363: virgl_cmd_set_scanout: no dmabuf fd for texture, using 2D scanout
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.363: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.364: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.369: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.369: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.371: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.371: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.374: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.374: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.376: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.376: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.378: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.378: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.380: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.555: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.558: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.763: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.766: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.970: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:24.973: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.179: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.182: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.386: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.390: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.595: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.598: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.802: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:25.805: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.011: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.013: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.219: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.221: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.428: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.431: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.634: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.637: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.842: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:26.845: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.050: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.053: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.259: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.261: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.467: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.470: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.676: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.679: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.980: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:27.982: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.187: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.189: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.394: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.396: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.603: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.605: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.812: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:28.813: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.019: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.021: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.226: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.228: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.435: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.437: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.643: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.645: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.852: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:29.854: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.059: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.061: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.267: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.269: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.474: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.476: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.683: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.685: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.891: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:30.894: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.098: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.100: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.308: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.310: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.515: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.517: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.723: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.725: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.931: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:31.933: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.139: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.141: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.346: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.348: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.556: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.558: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.763: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:32.765: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.029: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.034: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.231: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.234: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.435: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.438: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.647: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.649: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.852: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:33.855: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.059: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.064: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.266: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.269: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.475: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.477: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.490: 265 VIRTIO_GPU_CMD_GET_CAPSET
+
+GLSL feature level 130
+[VREND CAPS] feat_ubo=YES, GL_MAX_VERTEX_UNIFORM_BLOCKS=16, reporting max_uniform_blocks=17
+[VREND CAPS] feat_texture_multisample enabled, setting caps->v1.bset.texture_multisample=1
+[VREND] GL_MAX_SAMPLES from glGetIntegerv: 4
+[VREND FORMATS] Testing MSAA with glRenderbufferStorageMultisample fallback (GL version: OpenGL ES 3.0.0 (ANGLE 2.1.22612 git hash: 40dfb3a8bd65), renderer: ANGLE (ATI Technologies Inc., AMD Radeon Pro 5500M OpenGL Engine, OpenGL 4.1 ATI-5.5.20))
+[VREND FORMATS] Starting MSAA capability test with max_samples=4
+[VREND FORMATS] Skipping 16 samples (exceeds max 4)
+[VREND FORMATS] Skipping 8 samples (exceeds max 4)
+[VREND FORMATS] Testing 4 samples...
+[VREND FORMATS] ✓ 4 samples COMPLETE
+[VREND FORMATS]   (OpenGL ES: sample locations not available)
+[VREND FORMATS] Testing 2 samples...
+[VREND FORMATS] ✓ 2 samples COMPLETE
+[VREND FORMATS]   (OpenGL ES: sample locations not available)
+[VREND FORMATS] MSAA test complete: returning max_samples_confirmed=4
+[VREND CAPS] After query_multisample_caps: max_samples=4
+[VREND CAPS] ANGLE backend: Overriding max_samples 4 -> 1 for fake_sw_msaa
+[VREND CAPS] GL_MAX_UNIFORM_BLOCK_SIZE=65536 (Mesa needs >=16384 for UBO)
+[VREND CAPS] FINAL VALUES: glsl_level=130, max_samples=1
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.513: 512 VIRTIO_GPU_CMD_CTX_CREATE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.513: 516 VIRTIO_GPU_CMD_RESOURCE_CREATE_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.513: Creating fence id:1 type:516
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.514: 262 VIRTIO_GPU_CMD_RESOURCE_ATTACH_BACKING
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.514: 514 VIRTIO_GPU_CMD_CTX_ATTACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.520: FENCE 1
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.591: 516 VIRTIO_GPU_CMD_RESOURCE_CREATE_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.605: Creating fence id:2 type:516
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.605: 262 VIRTIO_GPU_CMD_RESOURCE_ATTACH_BACKING
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.605: 514 VIRTIO_GPU_CMD_CTX_ATTACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.605: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.621: Creating fence id:3 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: 516 VIRTIO_GPU_CMD_RESOURCE_CREATE_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: Creating fence id:4 type:516
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: 262 VIRTIO_GPU_CMD_RESOURCE_ATTACH_BACKING
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: 514 VIRTIO_GPU_CMD_CTX_ATTACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: 515 VIRTIO_GPU_CMD_CTX_DETACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: Creating fence id:5 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: FENCE 2
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: FENCE 3
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.622: FENCE 4
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.626: 258 VIRTIO_GPU_CMD_RESOURCE_UNREF
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.628: FENCE 5
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.635: 516 VIRTIO_GPU_CMD_RESOURCE_CREATE_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.635: Creating fence id:6 type:516
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.635: 262 VIRTIO_GPU_CMD_RESOURCE_ATTACH_BACKING
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.635: 514 VIRTIO_GPU_CMD_CTX_ATTACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.636: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.636: Creating fence id:7 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.640: FENCE 6
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.640: FENCE 7
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.652: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.652: Creating fence id:8 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.659: FENCE 8
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.668: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.669: Creating fence id:9 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.672: FENCE 9
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.683: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.685: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.685: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.686: Creating fence id:10 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.690: FENCE 10
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.702: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.702: Creating fence id:11 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.710: FENCE 11
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.719: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.720: Creating fence id:12 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.724: FENCE 12
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.736: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.737: Creating fence id:13 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.743: FENCE 13
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.752: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.752: Creating fence id:14 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.755: FENCE 14
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.768: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.768: Creating fence id:15 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.775: FENCE 15
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.785: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.785: Creating fence id:16 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.787: FENCE 16
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.802: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.802: Creating fence id:17 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.805: FENCE 17
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.818: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.818: Creating fence id:18 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.829: FENCE 18
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.835: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.835: Creating fence id:19 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.841: FENCE 19
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.853: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.853: Creating fence id:20 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.858: FENCE 20
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.868: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.869: Creating fence id:21 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.870: FENCE 21
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.885: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.885: Creating fence id:22 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.891: FENCE 22
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.891: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.894: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.904: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.904: Creating fence id:23 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.910: FENCE 23
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.918: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.918: Creating fence id:24 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.924: FENCE 24
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.935: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.935: Creating fence id:25 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.941: FENCE 25
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.952: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.953: Creating fence id:26 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.958: FENCE 26
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.969: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.969: Creating fence id:27 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.976: FENCE 27
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.986: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.986: Creating fence id:28 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:34.995: FENCE 28
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.002: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.003: Creating fence id:29 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.007: FENCE 29
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.018: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.019: Creating fence id:30 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.025: FENCE 30
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.036: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.036: Creating fence id:31 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.041: FENCE 31
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.052: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.053: Creating fence id:32 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.058: FENCE 32
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.070: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.070: Creating fence id:33 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.078: FENCE 33
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.085: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.085: Creating fence id:34 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.091: FENCE 34
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.099: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.102: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.103: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.103: Creating fence id:35 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.108: FENCE 35
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.118: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.119: Creating fence id:36 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.120: FENCE 36
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.136: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.136: Creating fence id:37 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.143: FENCE 37
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.152: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.152: Creating fence id:38 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.162: FENCE 38
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.167: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.168: Creating fence id:39 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.175: FENCE 39
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.186: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.214: Creating fence id:40 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.220: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.237: Creating fence id:41 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.238: FENCE 40
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.245: FENCE 41
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.251: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.251: Creating fence id:42 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.259: FENCE 42
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.269: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.269: Creating fence id:43 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.271: FENCE 43
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.285: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.285: Creating fence id:44 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.287: FENCE 44
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.302: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.302: Creating fence id:45 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.305: FENCE 45
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.307: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.310: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.320: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.321: Creating fence id:46 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.329: FENCE 46
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.337: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.337: Creating fence id:47 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.343: FENCE 47
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.352: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.352: Creating fence id:48 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.355: FENCE 48
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.368: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.368: Creating fence id:49 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.372: FENCE 49
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.385: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.385: Creating fence id:50 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.390: FENCE 50
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.402: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.402: Creating fence id:51 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.414: FENCE 51
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.420: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.420: Creating fence id:52 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.433: FENCE 52
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.435: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.436: Creating fence id:53 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.439: FENCE 53
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.453: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.454: Creating fence id:54 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.456: FENCE 54
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.469: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.470: Creating fence id:55 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.475: FENCE 55
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.486: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.487: Creating fence id:56 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.494: FENCE 56
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.502: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.502: Creating fence id:57 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.508: FENCE 57
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.515: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.518: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.519: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.519: Creating fence id:58 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.525: FENCE 58
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.536: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.536: Creating fence id:59 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.541: FENCE 59
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.553: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.553: Creating fence id:60 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.554: FENCE 60
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.570: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.570: Creating fence id:61 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.580: FENCE 61
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.586: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.587: Creating fence id:62 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.592: FENCE 62
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.602: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.603: Creating fence id:63 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.606: FENCE 63
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.619: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.619: Creating fence id:64 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.624: FENCE 64
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.636: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.637: Creating fence id:65 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.638: FENCE 65
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.652: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.652: Creating fence id:66 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.664: FENCE 66
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.668: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.669: Creating fence id:67 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.670: FENCE 67
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.685: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.685: Creating fence id:68 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.690: FENCE 68
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.701: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.702: Creating fence id:69 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.707: FENCE 69
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.720: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.720: Creating fence id:70 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.723: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.727: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.727: FENCE 70
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.736: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.737: Creating fence id:71 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.746: FENCE 71
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.753: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.753: Creating fence id:72 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.758: FENCE 72
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.769: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.769: Creating fence id:73 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.774: FENCE 73
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.784: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.785: Creating fence id:74 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.792: FENCE 74
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.802: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.803: Creating fence id:75 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.805: FENCE 75
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.820: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.821: Creating fence id:76 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.830: FENCE 76
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.836: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.836: Creating fence id:77 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.842: FENCE 77
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.852: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.852: Creating fence id:78 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.854: FENCE 78
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.868: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.869: Creating fence id:79 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.871: FENCE 79
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.886: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.887: Creating fence id:80 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.890: FENCE 80
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.902: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.902: Creating fence id:81 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.910: FENCE 81
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.919: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.919: Creating fence id:82 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.924: FENCE 82
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.932: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.935: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.936: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.936: Creating fence id:83 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.940: FENCE 83
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.952: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.952: Creating fence id:84 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.958: FENCE 84
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.968: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.969: Creating fence id:85 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.979: FENCE 85
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.985: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.985: Creating fence id:86 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:35.991: FENCE 86
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.002: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.002: Creating fence id:87 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.012: FENCE 87
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.019: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.019: Creating fence id:88 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.026: FENCE 88
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.036: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.036: Creating fence id:89 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.037: FENCE 89
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.052: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.052: Creating fence id:90 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.055: FENCE 90
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.070: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.070: Creating fence id:91 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.075: FENCE 91
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.085: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.085: Creating fence id:92 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.087: FENCE 92
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.102: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.102: Creating fence id:93 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.104: FENCE 93
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.119: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.119: Creating fence id:94 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.121: FENCE 94
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.136: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.136: Creating fence id:95 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.138: FENCE 95
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.139: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.141: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.152: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.152: Creating fence id:96 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.164: FENCE 96
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.168: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.169: Creating fence id:97 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.170: FENCE 97
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.185: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.185: Creating fence id:98 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.191: FENCE 98
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.202: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.202: Creating fence id:99 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.208: FENCE 99
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.219: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.219: Creating fence id:100 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.221: FENCE 100
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.235: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.235: Creating fence id:101 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.241: FENCE 101
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.253: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.254: Creating fence id:102 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.265: FENCE 102
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.268: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.269: Creating fence id:103 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.272: FENCE 103
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.285: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.285: Creating fence id:104 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.291: FENCE 104
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.302: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.303: Creating fence id:105 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.310: FENCE 105
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.320: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.320: Creating fence id:106 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.330: FENCE 106
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.336: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.336: Creating fence id:107 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.342: FENCE 107
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.346: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.349: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.353: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.353: Creating fence id:108 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.354: FENCE 108
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.369: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.370: Creating fence id:109 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.372: FENCE 109
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.386: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.386: Creating fence id:110 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.393: FENCE 110
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.402: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.402: Creating fence id:111 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.411: FENCE 111
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.419: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.419: Creating fence id:112 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.424: FENCE 112
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.435: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.436: Creating fence id:113 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.441: FENCE 113
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.451: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.452: Creating fence id:114 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.453: FENCE 114
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.468: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.468: Creating fence id:115 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.472: FENCE 115
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.486: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.486: Creating fence id:116 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.499: FENCE 116
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.502: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.502: Creating fence id:117 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.505: FENCE 117
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.518: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.519: Creating fence id:118 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.523: FENCE 118
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.535: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.536: Creating fence id:119 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.543: FENCE 119
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.553: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.553: Creating fence id:120 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.554: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.557: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.557: FENCE 120
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.569: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.569: Creating fence id:121 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.576: FENCE 121
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.586: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.586: Creating fence id:122 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.591: FENCE 122
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.603: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.603: Creating fence id:123 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.610: FENCE 123
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.618: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.619: Creating fence id:124 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.622: FENCE 124
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.636: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.637: Creating fence id:125 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.642: FENCE 125
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.653: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.653: Creating fence id:126 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.660: FENCE 126
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.669: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.669: Creating fence id:127 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.674: FENCE 127
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.686: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.686: Creating fence id:128 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.691: FENCE 128
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.701: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.702: Creating fence id:129 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.705: FENCE 129
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.720: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.720: Creating fence id:130 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.725: FENCE 130
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.736: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.737: Creating fence id:131 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.742: FENCE 131
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.753: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.753: Creating fence id:132 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.754: FENCE 132
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.763: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.766: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.769: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.770: Creating fence id:133 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.771: FENCE 133
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.786: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.786: Creating fence id:134 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.792: FENCE 134
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.803: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.803: Creating fence id:135 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.810: FENCE 135
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.818: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.818: Creating fence id:136 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.831: FENCE 136
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.836: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.836: Creating fence id:137 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.842: FENCE 137
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.852: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.852: Creating fence id:138 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.858: FENCE 138
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.869: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.869: Creating fence id:139 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.875: FENCE 139
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.885: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.885: Creating fence id:140 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.888: FENCE 140
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.903: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.903: Creating fence id:141 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.913: FENCE 141
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.919: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.919: Creating fence id:142 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.926: FENCE 142
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.935: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.935: Creating fence id:143 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.939: FENCE 143
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.951: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.951: Creating fence id:144 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.958: FENCE 144
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.969: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.970: Creating fence id:145 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.971: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.974: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.974: FENCE 145
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.986: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.986: Creating fence id:146 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:36.992: FENCE 146
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.003: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.003: Creating fence id:147 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.011: FENCE 147
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.020: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.020: Creating fence id:148 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.026: FENCE 148
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.036: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.036: Creating fence id:149 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.037: FENCE 149
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.052: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.052: Creating fence id:150 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.057: FENCE 150
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.070: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.070: Creating fence id:151 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.076: FENCE 151
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.086: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.086: Creating fence id:152 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.093: FENCE 152
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.101: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.102: Creating fence id:153 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.105: FENCE 153
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.120: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.120: Creating fence id:154 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.124: FENCE 154
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.135: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.136: Creating fence id:155 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.143: FENCE 155
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.152: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.152: Creating fence id:156 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.161: FENCE 156
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.170: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.170: Creating fence id:157 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.180: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.182: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.182: FENCE 157
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.186: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.187: Creating fence id:158 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.188: FENCE 158
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.202: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.202: Creating fence id:159 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.208: FENCE 159
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.218: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.218: Creating fence id:160 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.226: FENCE 160
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.237: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.238: Creating fence id:161 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.244: FENCE 161
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.252: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.253: Creating fence id:162 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.258: FENCE 162
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.269: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.269: Creating fence id:163 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.275: FENCE 163
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.286: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.286: Creating fence id:164 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.292: FENCE 164
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.302: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.303: Creating fence id:165 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.305: FENCE 165
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.320: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.320: Creating fence id:166 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.330: FENCE 166
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.336: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.336: Creating fence id:167 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.343: FENCE 167
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.352: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.352: Creating fence id:168 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.356: FENCE 168
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.368: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.369: Creating fence id:169 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.375: FENCE 169
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.385: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.385: Creating fence id:170 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.387: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.389: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.393: FENCE 170
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.402: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.403: Creating fence id:171 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.415: FENCE 171
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.420: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.420: Creating fence id:172 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.434: FENCE 172
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.437: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.438: Creating fence id:173 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.441: FENCE 173
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.451: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.452: Creating fence id:174 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.453: FENCE 174
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.468: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.469: Creating fence id:175 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.479: FENCE 175
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.486: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.486: Creating fence id:176 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.497: FENCE 176
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.502: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.503: Creating fence id:177 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.509: FENCE 177
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.519: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.519: Creating fence id:178 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.521: FENCE 178
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.535: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.535: Creating fence id:179 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.541: FENCE 179
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.551: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.552: Creating fence id:180 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.560: FENCE 180
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.569: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.569: Creating fence id:181 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.580: FENCE 181
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.585: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.585: Creating fence id:182 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.592: FENCE 182
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.595: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.597: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.602: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.602: Creating fence id:183 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.603: FENCE 183
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.618: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.619: Creating fence id:184 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.620: FENCE 184
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.636: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.636: Creating fence id:185 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.639: FENCE 185
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.653: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.653: Creating fence id:186 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.664: FENCE 186
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.668: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.669: Creating fence id:187 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.674: FENCE 187
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.686: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.686: Creating fence id:188 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.691: FENCE 188
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.701: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.701: Creating fence id:189 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.703: FENCE 189
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.719: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.719: Creating fence id:190 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.724: FENCE 190
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.735: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.736: Creating fence id:191 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.750: FENCE 191
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.753: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.754: Creating fence id:192 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.769: FENCE 192
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.770: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.771: Creating fence id:193 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.777: FENCE 193
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.785: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.785: Creating fence id:194 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.788: FENCE 194
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.802: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.802: Creating fence id:195 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.803: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.806: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.807: FENCE 195
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.819: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.820: Creating fence id:196 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.831: FENCE 196
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.835: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.836: Creating fence id:197 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.850: FENCE 197
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.852: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.852: Creating fence id:198 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.856: FENCE 198
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.868: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.868: Creating fence id:199 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.874: FENCE 199
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.885: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.885: Creating fence id:200 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.892: FENCE 200
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.902: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.903: Creating fence id:201 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.910: FENCE 201
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.919: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.919: Creating fence id:202 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.931: FENCE 202
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.935: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.936: Creating fence id:203 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.937: FENCE 203
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.952: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.952: Creating fence id:204 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.956: FENCE 204
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.968: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.968: Creating fence id:205 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.976: FENCE 205
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.985: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.985: Creating fence id:206 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:37.996: FENCE 206
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.004: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.004: Creating fence id:207 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.011: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.014: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.016: FENCE 207
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.018: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.018: Creating fence id:208 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.023: FENCE 208
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.035: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.036: Creating fence id:209 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.041: FENCE 209
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.053: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.053: Creating fence id:210 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.055: FENCE 210
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.070: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.070: Creating fence id:211 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.080: FENCE 211
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.085: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.085: Creating fence id:212 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.091: FENCE 212
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.102: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.102: Creating fence id:213 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.108: FENCE 213
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.118: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.119: Creating fence id:214 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.125: FENCE 214
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.136: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.136: Creating fence id:215 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.140: FENCE 215
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.152: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.152: Creating fence id:216 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.163: FENCE 216
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.168: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.168: Creating fence id:217 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.169: FENCE 217
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.187: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.187: Creating fence id:218 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.194: FENCE 218
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.202: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.202: Creating fence id:219 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.207: FENCE 219
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.218: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.218: Creating fence id:220 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.218: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.221: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.225: FENCE 220
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.236: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.236: Creating fence id:221 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.246: FENCE 221
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.251: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.252: Creating fence id:222 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.257: FENCE 222
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.269: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.269: Creating fence id:223 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.277: FENCE 223
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.286: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.286: Creating fence id:224 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.291: FENCE 224
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.304: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.304: Creating fence id:225 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.309: FENCE 225
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.328: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.329: Creating fence id:226 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.332: FENCE 226
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.339: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.339: Creating fence id:227 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.348: FENCE 227
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.351: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.352: Creating fence id:228 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.355: FENCE 228
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.369: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.370: Creating fence id:229 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.374: FENCE 229
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.386: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.386: Creating fence id:230 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.393: FENCE 230
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.402: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.402: Creating fence id:231 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.412: FENCE 231
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.419: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.419: Creating fence id:232 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.425: FENCE 232
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.427: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.430: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.436: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.436: Creating fence id:233 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.438: FENCE 233
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.452: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.453: Creating fence id:234 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.456: FENCE 234
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.469: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.469: Creating fence id:235 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.476: FENCE 235
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.485: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.485: Creating fence id:236 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.496: FENCE 236
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.502: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.502: Creating fence id:237 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.514: FENCE 237
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.519: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.519: Creating fence id:238 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.526: FENCE 238
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.536: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.536: Creating fence id:239 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.538: FENCE 239
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.552: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.552: Creating fence id:240 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.557: FENCE 240
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.569: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.569: Creating fence id:241 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.576: FENCE 241
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.585: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.586: Creating fence id:242 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.589: FENCE 242
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.602: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.602: Creating fence id:243 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.607: FENCE 243
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.618: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.619: Creating fence id:244 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.624: FENCE 244
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.635: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.638: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.639: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.639: Creating fence id:245 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.644: FENCE 245
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.652: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.652: Creating fence id:246 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.663: FENCE 246
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.669: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.669: Creating fence id:247 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.675: FENCE 247
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.685: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.686: Creating fence id:248 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.689: FENCE 248
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.702: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.702: Creating fence id:249 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.708: FENCE 249
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.719: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.719: Creating fence id:250 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.727: FENCE 250
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.736: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.736: Creating fence id:251 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.742: FENCE 251
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.752: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.752: Creating fence id:252 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.754: FENCE 252
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.769: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.769: Creating fence id:253 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.775: FENCE 253
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.785: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.785: Creating fence id:254 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.786: FENCE 254
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.802: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.802: Creating fence id:255 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.808: FENCE 255
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.818: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.818: Creating fence id:256 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.826: FENCE 256
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.836: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.837: Creating fence id:257 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.842: FENCE 257
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.842: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.846: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.852: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.852: Creating fence id:258 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.853: FENCE 258
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.868: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.868: Creating fence id:259 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.873: FENCE 259
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.885: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.885: Creating fence id:260 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.893: FENCE 260
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.902: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.903: Creating fence id:261 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.913: FENCE 261
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.920: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.920: Creating fence id:262 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.934: FENCE 262
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.937: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.937: Creating fence id:263 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.940: FENCE 263
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.952: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.953: Creating fence id:264 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.958: FENCE 264
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.970: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.970: Creating fence id:265 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.976: FENCE 265
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.986: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.987: Creating fence id:266 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:38.993: FENCE 266
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.002: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.002: Creating fence id:267 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.005: FENCE 267
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.018: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.019: Creating fence id:268 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.024: FENCE 268
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.036: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.036: Creating fence id:269 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.043: FENCE 269
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.051: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.054: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.054: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.054: Creating fence id:270 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.057: FENCE 270
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.070: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.071: Creating fence id:271 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.076: FENCE 271
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.085: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.085: Creating fence id:272 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.087: FENCE 272
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.102: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.102: Creating fence id:273 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.105: FENCE 273
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.118: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.118: Creating fence id:274 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.126: FENCE 274
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.137: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.137: Creating fence id:275 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.143: FENCE 275
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.153: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.153: Creating fence id:276 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.160: FENCE 276
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.168: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.168: Creating fence id:277 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.174: FENCE 277
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.186: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.186: Creating fence id:278 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.191: FENCE 278
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.202: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.202: Creating fence id:279 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.204: FENCE 279
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.219: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.219: Creating fence id:280 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.228: FENCE 280
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.235: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.236: Creating fence id:281 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.246: FENCE 281
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.252: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.252: Creating fence id:282 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.258: FENCE 282
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.258: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.261: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.269: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.269: Creating fence id:283 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.276: FENCE 283
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.286: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.286: Creating fence id:284 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.288: FENCE 284
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.302: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.302: Creating fence id:285 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.309: FENCE 285
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.320: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.320: Creating fence id:286 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.327: FENCE 286
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.335: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.336: Creating fence id:287 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.338: FENCE 287
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.352: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.352: Creating fence id:288 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.355: FENCE 288
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.368: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.368: Creating fence id:289 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.376: FENCE 289
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.385: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.385: Creating fence id:290 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.390: FENCE 290
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.401: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.401: Creating fence id:291 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.409: FENCE 291
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.419: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.419: Creating fence id:292 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.433: FENCE 292
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.436: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.436: Creating fence id:293 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.441: FENCE 293
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.453: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.453: Creating fence id:294 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.457: FENCE 294
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.467: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.471: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.471: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.471: Creating fence id:295 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.476: FENCE 295
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.486: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.486: Creating fence id:296 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.496: FENCE 296
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.503: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.503: Creating fence id:297 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.509: FENCE 297
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.518: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.519: Creating fence id:298 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.523: FENCE 298
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.535: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.535: Creating fence id:299 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.536: FENCE 299
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.553: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.553: Creating fence id:300 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.558: FENCE 300
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.569: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.570: Creating fence id:301 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.582: FENCE 301
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.585: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.585: Creating fence id:302 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.589: FENCE 302
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.603: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.603: Creating fence id:303 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.607: FENCE 303
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.618: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.618: Creating fence id:304 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.624: FENCE 304
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.636: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.636: Creating fence id:305 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.643: FENCE 305
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.652: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.652: Creating fence id:306 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.661: FENCE 306
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.668: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.669: Creating fence id:307 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.674: FENCE 307
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.675: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.678: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.686: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.686: Creating fence id:308 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.692: FENCE 308
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.703: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.703: Creating fence id:309 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.705: FENCE 309
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.719: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.720: Creating fence id:310 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.724: FENCE 310
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.735: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.736: Creating fence id:311 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.741: FENCE 311
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.752: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.752: Creating fence id:312 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.766: FENCE 312
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.769: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.769: Creating fence id:313 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.772: FENCE 313
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.786: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.786: Creating fence id:314 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.793: FENCE 314
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.801: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.802: Creating fence id:315 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.806: FENCE 315
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.820: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.820: Creating fence id:316 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.826: FENCE 316
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.836: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.836: Creating fence id:317 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.842: FENCE 317
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.851: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.852: Creating fence id:318 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.855: FENCE 318
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.870: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.870: Creating fence id:319 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.874: FENCE 319
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.883: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.887: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.887: 519 VIRTIO_GPU_CMD_SUBMIT_3D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.888: Creating fence id:320 type:519
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.893: FENCE 320
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.899: 515 VIRTIO_GPU_CMD_CTX_DETACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.899: 515 VIRTIO_GPU_CMD_CTX_DETACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.899: 515 VIRTIO_GPU_CMD_CTX_DETACH_RESOURCE
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.899: 513 VIRTIO_GPU_CMD_CTX_DESTROY
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.901: 258 VIRTIO_GPU_CMD_RESOURCE_UNREF
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.901: 258 VIRTIO_GPU_CMD_RESOURCE_UNREF
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:39.901: 258 VIRTIO_GPU_CMD_RESOURCE_UNREF
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.090: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.093: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.299: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.303: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.507: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.509: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.714: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.716: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.922: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:40.924: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.131: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.133: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.340: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.342: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.546: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.548: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.754: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.756: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.963: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:41.965: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.171: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.172: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.378: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.380: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.586: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.588: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.661: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.663: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.794: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:42.796: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.003: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.006: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.212: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.215: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.419: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.422: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.627: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.630: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.836: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:43.838: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.043: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.047: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.251: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.254: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.460: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.462: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.668: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.670: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.874: 261 VIRTIO_GPU_CMD_TRANSFER_TO_HOST_2D
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.877: 260 VIRTIO_GPU_CMD_RESOURCE_FLUSH
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.947: queue started 0:0
+
+** (vhost-user-gpu:38623): DEBUG: 20:18:44.947: queue started 1:0
+

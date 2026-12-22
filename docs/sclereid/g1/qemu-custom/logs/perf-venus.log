@@ -1,0 +1,42 @@
+QEMU_CMD /private/tmp/g1-qemu-build2/qemu-system-x86_64 -machine q35,accel=hvf -cpu host -m 1024M,slots=1,maxmem=2G -nic none -display egl-headless -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initramfs -cdrom /private/tmp/commandcode-501/-Users-apple-graft/3feed89f-dadd-42a6-858b-8ffe54687713/scratchpad/downloads/alpine-standard-3.22.2-x86_64.iso -append console=ttyS0,115200 modules=loop,squashfs,sd-mod,sr-mod -object memory-backend-file,id=r,size=32M,mem-path=region,share=on -device virtio-pmem-pci,memdev=r -device virtio-serial-pci,id=v -chardev socket,id=f0,path=./frames,server=on,wait=off -device virtserialport,bus=v.0,nr=1,chardev=f0,name=frames -vga none -device virtio-gpu-gl-pci,venus=on,blob=on,hostmem=256M,max_hostmem=512M -drive if=virtio,format=raw,readonly=on,file=/private/tmp/commandcode-501/-Users-apple-graft/3feed89f-dadd-42a6-858b-8ffe54687713/scratchpad/g1/work/guest_venus.tar
+DIAG: ===DRI===
+DIAG: total 0
+DIAG: crw-rw----    1 root     video     226,   0 Dec 21 13:46 [1;35mcard0[m
+DIAG: crw-rw----    1 root     video     226, 128 Dec 21 13:46 [1;35mrenderD128[m
+DIAG: ===FEATURES===
+DIAG: ===DMESG===
+DIAG: [    0.450265] ACPI: bus type drm_connector registered
+DIAG: [    1.398063] [drm] pci: virtio-gpu-pci detected at 0000:00:03.0
+DIAG: [    1.400850] [drm] Host memory window: 0xe0000000 +0x10000000
+DIAG: [    1.402072] [drm] features: +virgl +edid +resource_blob +host_visible
+DIAG: [    1.402077] [drm] features: +context_init
+DIAG: [    1.407316] [drm] number of scanouts: 1
+DIAG: [    1.407849] [drm] number of cap sets: 3
+DIAG: [    1.419495] [drm] cap set 0: id 1, max-version 1, max-size 308
+DIAG: [    1.420769] [drm] cap set 1: id 2, max-version 2, max-size 1408
+DIAG: [    1.422021] [drm] cap set 2: id 4, max-version 0, max-size 160
+DIAG: [    1.423356] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:03.0 on minor 0
+DIAG: [    1.469811] virtio-pci 0000:00:03.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+DIAG: DIAG_DONE
+OUT: VENUS instver r=0 ver=1.4.372
+OUT: libGL: Can't open configuration file /etc/drirc: No such file or directory.
+OUT: libGL: Can't open configuration file /root/.drirc: No such file or directory.
+OUT: VENUS createInstance r=0 inst=0x7f7bcdc8d020
+OUT: VENUS enumDevices r=0 n=2
+OUT: VENUS dev 0 name=Virtio-GPU Venus (AMD Radeon Pro 5500M) api=1.1.334 type=2 vendor=0x1002 device=0x7340
+OUT: VENUS dev 1 name=Virtio-GPU Venus (Intel(R) UHD Graphics 630) api=1.1.334 type=1 vendor=0x8086 device=0x3e9b
+OUT: VENUS createDevice r=0 dev=0x7f7bcd749240 qf=0
+OUT: VENUS createBuffer r=0
+OUT: VENUS allocateMemory r=0 type=1 size=4096
+OUT: VENUS bindBufferMemory r=0
+OUT: VENUS mapMemory r=0 ptr=0x7f7bcd747000
+OUT: VENUS memcheck 5a5a5a5a
+OUT: VENUS createCommandPool r=0
+OUT: VENUS queueSubmit r=0
+OUT: VENUS queueWaitIdle r=0
+OUT: VENUS_BENCH iters=5000 seconds=1.452358 ms_per_iter=0.290 iter_per_s=3442.7
+OUT: VENUS_PROBE_OK
+OUT: BENCH_RC=0
+OUT: VENUS_BENCH_DONE
+VULKAN_PERF mode=venus iters=5000 wall_s=2.401 line=VENUS_BENCH iters=5000 seconds=1.452358 ms_per_iter=0.290 iter_per_s=3442.7
+HOST_CPU qemu_cpu_s=2.190 qemu_cpu_pct=91.2 total_cpu_s=2.190 total_cpu_pct=91.2

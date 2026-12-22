@@ -1,0 +1,80 @@
+M2 final evidence (2026-12-20, Intel macOS 14.8.9, QEMU/HVF)
+
+== GTK4 real AppKit host (1x/2x slide/nested activation and Escape) ==
+final-slide1: G4_ONE_POPUP 65539 (26, 81, 108, 70) serial: G4_ACTIVATED SCLEREID_M2_OK 
+final-nested1: G4_TWO_POPUPS 65539 65541 (86, 18, 86, 58) serial: G4_ACTIVATED SCLEREID_M2_OK 
+final-slide2: G4_ONE_POPUP 65539 (26, 81, 108, 70) serial: G4_ACTIVATED SCLEREID_M2_OK 
+final-nested2: G4_REOPEN 65542 (34, 81, 92, 70) G4_TWO_POPUPS 65542 65543 (86, 18, 86, 58) serial: G4_ACTIVATED SCLEREID_M2_OK 
+final-esc-slide1: G4_ONE_POPUP 65539 (26, 81, 108, 70) G4_ESCAPE_DONE SCLEREID_M2_OK 
+final-esc-nested1: G4_TWO_POPUPS 65539 65541 (86, 18, 86, 58) G4_ESCAPE_DONE SCLEREID_M2_OK 
+final-esc-slide2: G4_ONE_POPUP 65539 (26, 81, 108, 70) G4_ESCAPE_DONE SCLEREID_M2_OK 
+final-esc-nested2: G4_TWO_POPUPS 65539 65541 (86, 18, 86, 58) G4_ESCAPE_DONE SCLEREID_M2_OK 
+
+== Electron desktop Quit ==
+CG_POST ax=true post=true locked=false
+host DESKTOP_TARGET 25802 9825 964.5 387.5 964.5 387.5
+CG_POST ax=true post=true locked=false
+host INPUT 0 M 60 91
+host INPUT 0 M 60 91
+host INPUT 0 M 60 91
+host INPUT 0 B 1 1
+host INPUT 0 B 0 0
+DESKTOP_QUIT_BUTTON_DOWN_UP_OK
+serial: FIXTURE_QUIT
+serial: BROWSER_CLOSE
+serial: BROWSER_CLOSED
+QUIT_HELD_FRAME_OK sid=65541 seq=104 bytes=399040
+ELECTRON_M2_OK
+
+== Electron desktop resize + Quit (M2_DESKTOP=1) ==
+CG_POST ax=true post=true locked=false
+host INPUT 0 R 852 676
+host INPUT 0 R 852 676
+host INPUT 0 R 300 246
+DESKTOP_DRAG_FROM (300, 246) TO (852, 676)
+CG_POST ax=true post=true locked=false
+host INPUT 0 R 852 676
+DESKTOP_DRAG_FROM (852, 676) TO (300, 246)
+CG_POST ax=true post=true locked=false
+host INPUT 0 R 300 246
+guest PIXELS 65541 114 0 896 720 1 22 19 852 676 24
+guest PIXELS 65541 117 0 344 290 1 22 19 300 246 35
+CG_POST ax=true post=true locked=false
+DESKTOP_QUIT_BUTTON_DOWN_UP_OK
+QUIT_HELD_FRAME_OK sid=65541 seq=117 bytes=399040
+ELECTRON_M2_OK
+
+== Qt selection/DnD interruption additions ==
+QT_TWO_CLIENT_TEXT_DROP_OK bytes=14 action=COPY
+QT_READ empty 0
+QT_PRIVATE_PASTEBOARD_BIDIRECTIONAL_OK
+QT_READ cross 9
+QT_TWO_CLIENT_SELECTION_REPLACE_OK
+QT_DND_SOURCE_CLOSE_OK
+QT_READ empty 0
+QT_DND_TARGET_CLOSE_OK
+QT_TWO_CLIENT_SELECTION_OK
+QT_NATIVE_INPUT_OK
+
+== GTK3 cluster with sclereid-m2.py --gtk-menu-input ==
+serial: GTK_MENU ACTION
+serial: GTK_MENU_CLIENT_RC=0
+serial: GTK_MENU_CLIENT_EXIT_OK
+serial: GTK_MENU_GUEST_CLEAN
+GTK_MENU_INPUT_OK: synthetic
+SCLEREID_M2_OK
+
+== Transfer policy --check (independent subagent run) ==
+TRANSFER_BOARD_POLICY_OK
+TRANSFER_DRAG_ACCEPT_OK types=public.utf8-plain-text,dyn.ah62d4rv4gu8y6y4 entered=copy performed=true sent=1 bytes=18 b64=TWFjIGRyYWcg5Lqk5o2iIM67
+TRANSFER_DRAG_FILE_URL_REJECT_OK entered=none performed=false sent=unchanged
+TRANSFER_CLEAN_OK
+
+== Unit tests ==
+Ran 12 tests in 0.613s
+
+OK
+
+	 Executed 89 tests, with 0 failures (0 unexpected) in 4.171 (4.181) seconds
+Test Suite 'All tests' passed at 2026-12-20 18:37:38.417.
+	 Executed 89 tests, with 0 failures (0 unexpected) in 4.171 (4.183) seconds

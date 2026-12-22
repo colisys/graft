@@ -1,0 +1,11 @@
+QEMU source-built framework load proof (2026-12-22)
+Command: qemu-system-x86_64 -machine q35,accel=hvf -m 1024M,slots=1,maxmem=2G -display egl-headless -vga none -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M -nodefaults -monitor none -serial none -S
+Framework paths from DYLD_PRINT_LIBRARIES:
+/private/tmp/g1-gfx-prefix/Frameworks/EGL.framework/Versions/A/EGL
+/private/tmp/g1-gfx-prefix/Frameworks/GLESv2.framework/Versions/A/GLESv2
+/private/tmp/g1-gfx-prefix/Frameworks/MoltenVK.framework/Versions/A/MoltenVK
+/private/tmp/g1-gfx-prefix/Frameworks/vulkan.1.framework/Versions/A/vulkan.1
+Renderer init:
+info: [virtio_gpu_gfxstream_renderer.cpp(832)] Gfxstream Renderer Version: Meson Build
+info: [compositor_vk.cpp(172)] Created CompositorVk
+info: [virtio_gpu_gfxstream_renderer.cpp(891)] Gfxstream features:

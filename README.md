@@ -13,6 +13,8 @@ Graft 是一个用 **纯 Swift（SwiftUI + AppKit）** 编写的 macOS 菜单栏
 - **应用安装**：预设 / 包管理器 / 官方 `.deb` / 官方 Firefox tar.xz / 源码或自定义命令
 - **许可证**：`GPL-3.0-or-later`（见 `LICENSE`）
 
+**开发中的显示后端：** Sclereid 在 Intel Mac 上验证 QEMU/HVF 来宾的 Wayland 窗口到 macOS AppKit 的路径；G1 已完成 GPU 栈与来宾 Vulkan compute 验证（见[路线图](docs/sclereid/roadmap.md)、[M2 验收记录](docs/sclereid/m2/m2-smoke.md)和 [G1 计算证据](docs/sclereid/g1/g1-compute-evidence.txt)）。它尚未接入 Graft 生成的 `.app`；下文仍说明当前的 Colima / Docker / XQuartz 产品路径。
+
 ---
 
 ## 1. 法律与架构红线
@@ -545,7 +547,7 @@ make uninstall PURGE=1       # 同时删除 ~/Library/Application Support/Graft 
 
 ```bash
 swift build          # 编译全部 target
-swift test           # 77 个单元测试
+swift test           # 89 个单元测试
 swift run Graft      # 调试运行
 ```
 

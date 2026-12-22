@@ -1,5 +1,9 @@
 # M2：跨 VM SHM 窗口验收
 
+**M2 自动化验收已收口（2026-12-20）。** 见[集成复测与最终证据](m2-closeout.md#final-m2-automation-closeout-2026-12-20)、[Qt/Electron 尺寸约束](m2-resize.md)、[真人 TextEdit 文本面板验收](m2-text-transfer.md)和 [GTK 4 探针](#gtk-titlebar-negotiation-m2-keyboardinput-profile-only)。物理输入、真人连续拖边/快速重开和跨边界原生 DnD 仍单独列出；下文包含历史检查点，不代表产品功能。
+
+**当前协议：** 所有 M2 帧端口使用 [v2 Protobuf](session/README.md)。下文 `FRAME`、`PIXELS`、`ACK`、`I sid` 等是可读的事件记法，不是可写入端口的字节。下列历史性能、真人输入和临时实验结果不等于迁移后的复测。
+
 Linux Wayland SHM → ext4 DAX / `virtio-pmem` → macOS AppKit。本机：Intel i9-9980HK、macOS 14.8.9、QEMU 11.1.3/HVF、Zig 0.16.0。
 
 | 模式 | 本机结果 |
@@ -17,13 +21,15 @@ Linux Wayland SHM → ext4 DAX / `virtio-pmem` → macOS AppKit。本机：Intel
 验证入口为 [`sclereid-m2.py`](sclereid-m2.py)，来宾桥、AppKit 窗口程序和 Weston 依赖准备脚本均位于同一目录。在已登录桌面会话的 Intel Mac 上准备 QEMU/HVF、Python 3.11+、Zig、Swift 命令行工具、`curl`、`bsdtar` 和 [Alpine standard 3.22.2 x86_64 ISO](../m1/m1-memory.md#default-probe-profile)。从仓库根目录运行：
 
 ```sh
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install protobuf==5.29.6
 iso=/path/to/alpine-standard-3.22.2-x86_64.iso
 python3 docs/sclereid/m2/sclereid-m2.py "$iso"
 python3 docs/sclereid/m2/sclereid-m2.py "$iso" --weston
 python3 docs/sclereid/m2/sclereid-m2.py "$iso" --animate
 ```
 
-脚本在宿主下载并校验固定版本的 APK；`--apks DIR` 改用缓存，仍做摘要校验。来宾无网卡，主 smoke 的桥和动态库经只读 virtio-blk 载入（独立 scale benchmark 仍使用 `fw_cfg`）。桥用 `statx` 确认 inode DAX；宿主只读映射临时 pmem 文件，帧通知与回执走 virtio-serial。
+脚本在宿主下载并校验固定版本的 APK；`--apks DIR` 改用缓存，仍做摘要校验。来宾无网卡，主 smoke 的桥和动态库经只读 virtio-blk 载入（独立 scale benchmark 同样使用只读块设备）。桥用 `statx` 确认 inode DAX；宿主只读映射临时 pmem 文件，帧通知与回执走 virtio-serial。
 
 默认模式是无 `xdg-shell` 的单帧夹具：宿主逐字节校验图案，在 WindowServer 屏上窗口列表确认窗口，并检查视图快照的源像素颜色。
 
@@ -110,7 +116,7 @@ python3 docs/sclereid/m2/sclereid-m2.py "$iso" --shared --apks "$cache"
 
 ### 共享 seat 输入
 
-同一条 `--shared` 命令还检查输入回程。每个 AppKit 窗口通过独立输入通道上报逻辑坐标、左键和部分物理键；宿主按通道绑定 surface ID，经 virtio-serial 转发。来宾共享一个 v1 `wl_seat`：移动切换指针焦点，点击取得键盘焦点，失去 key window 或销毁角色时清理焦点和按下状态。键盘通过 fd 发送 `XKB_V1` 文本 keymap；夹具只定义 A 和左 Shift。两个来宾客户端分别用 libxkbcommon 解析收到的映射，用 `wl_keyboard.modifiers` 更新状态，验证无 Shift 时为 `a`，左 Shift 按下后收到的 A 键解析为 `A`。
+同一条 `--shared` 命令还检查输入回程。每个 AppKit 窗口通过独立输入通道上报逻辑坐标、左键和部分物理键；宿主按通道绑定 surface ID，经 virtio-serial 转发。来宾共享 `wl_seat` v2（KEYBOARD 路径 v5；数据设备管理器在 KEYBOARD 路径 v3、其余 v1）：移动切换指针焦点，点击取得键盘焦点，失去 key window 或销毁角色时清理焦点和按下状态。键盘通过 fd 发送 `XKB_V1` 文本 keymap；夹具只定义 A 和左 Shift。两个来宾客户端分别用 libxkbcommon 解析收到的映射，用 `wl_keyboard.modifiers` 更新状态，验证无 Shift 时为 `a`，左 Shift 按下后收到的 A 键解析为 `A`。
 
 本机 HVF 实测 `SEAT_OK: V0 -> S0 -> V1 -> survivor S0`：AppKit 用 `NSWindow.sendEvent` 分派合成鼠标、flagsChanged、按键事件。客户端逐窗核对逻辑坐标 `(11,8)`、按钮 272、键码 42/30 及释放顺序。最后一次输入在当前焦点所属客户端被 SIGKILL 后完成。这不是硬件键盘、完整布局、锁定键、输入法或重复输入测试。
 
@@ -155,7 +161,7 @@ python3 docs/sclereid/m2/sclereid-m2.py "$iso" --shared --disconnect
 
 本机 Intel HVF 实测：在三窗输入、双窗客户端 SIGKILL、幸存窗第二帧后，脚本调用幸存 AppKit 窗口的 `performClose`。窗口 delegate 拦截本地关闭，经该窗口的输入通道传回 surface ID；共享 compositor 发送 `xdg_toplevel.close`。夹具在收到 close 且第二帧 callback 完成后才销毁角色和 surface；宿主读取 `CLOSED`，通过 `CLEANUP_OK` 确认原生窗口退出。输出 `CLOSE_OK`（surface 131075）、`SHARED_OK`、`RECONNECT_OK`、`SCLEREID_M2_OK`；同次也通过 `ABRUPT_OK`、`STALE_OK` 和 `SEAT_OK`。实际 backing 为 1×。
 
-关闭由脚本触发；Qt 尚无离线夹具，GTK 验收范围见下文。
+关闭由脚本触发；Qt Widgets 离线夹具见 `sclereid-m2-qt.py` 与 [m2-resize.md](m2-resize.md)，Qt popup/Qt Quick 仍待验；GTK 验收范围见下文。
 
 ### 共享窗口：resize、unmap、remap
 
@@ -308,7 +314,7 @@ Qt 在首次 commit 前调用 `wl_surface.set_buffer_transform(0)`。原桥缺�
 
 ### Electron 真人输入
 
-Electron 探针包含计数按钮、文本 `<input>`、原生 `<select>` 和数值步进器。页面显示最近事件，来宾串口记录 DOM 事件和控件值。探针使用 SHM、Chromium 沙箱和 M2 的 AppKit 输入路径，关闭 GPU 与 GTK IME。启动命令为 `python3 /tmp/scl-electron-probe/input-run.py`，窗口标题为 `Sclereid M2`。
+Electron 探针包含计数按钮、文本 `<input>`、原生 `<select>` 和数值步进器。页面显示最近事件，来宾串口记录 DOM 事件和控件值。探针使用 SHM、Chromium 沙箱和 M2 的 AppKit 输入路径，关闭 GPU 与 GTK IME。这是仓库外临时驱动的历史记录，不是 v2 启动命令。当前仓库内可运行的 Electron 自动化验收见[协议复现](session/README.md)，不代替该真人用例。
 
 | 真人操作 | 结果 |
 |---|---|
@@ -319,7 +325,7 @@ Electron 探针包含计数按钮、文本 `<input>`、原生 `<select>` 和数�
 
 来宾桥接受 Chromium 在分配 popup 角色前提交的空缓冲。未抓取的子窗接收指针事件时，键盘焦点留在父窗。子窗的 Wayland 坐标为 `(22,209)`，加上父窗口几何偏移 `(16,10)` 后，以 `(38,219)` 提交给 AppKit。
 
-选项验收后，拖动选中的文本曾触发 `wl_data_device_manager.create_data_source` 的空处理器，导致来宾桥断开。现在桥保留 GTK 所需的 data device，创建惰性数据源，取消剪贴板和拖放操作，并完成已排队的拖动图标缓冲释放与帧回调。Electron 数据源创建和退出、拖动图标协议重放、GTK 菜单回归均已验证；真人拖动尚未复测，实际数据传输仍未实现。
+选项验收后，拖动选中的文本曾触发 `wl_data_device_manager.create_data_source` 的空处理器，导致来宾桥断开。当时的修复是保留 GTK 所需的 data device，创建惰性数据源，取消剪贴板和拖放操作，并完成已排队的拖动图标缓冲释放与帧回调。该检查点验证了 Electron 数据源创建和退出、拖动图标协议重放、GTK 菜单回归，不含实际传输。后续 KEYBOARD 路径的 [Qt 文本选择与拖放实测](m2-closeout.md#follow-up-real-data-transfers-and-desktop-event-acceptance)不等同于 Electron 真人拖动复验。
 
 ### Qt / Electron：原生 resize 与关闭
 
@@ -331,7 +337,29 @@ Intel Mac / HVF，以 `NSWindow.setContentSize` 和 `performClose(nil)` 驱动�
 | Electron 42.11.18 / `--weston` | renderer 从 240×160 变为 320×280，zoom 和 DPR 均为 1；实际 SHM 为 352×322，包含 `(16,10)` 内容偏移。宿主按整缓冲改窗，未保持请求的 320×280 | `xdg_toplevel.close` → `BrowserWindow.close` 事件 → `beforeunload` → `closed`；Electron 正常退出，窗口与会话回收 |
 | 同一 Electron / `--menu-input-host` | 根窗未启用 `.resizable`，强制改 AppKit 尺寸不发 configure；旧尺寸重绘触发 `invalid TREE_FRAME geometry` | 根窗未启用 `.closable`；`performClose` 未发关闭请求，仅 watchdog 退出 |
 
-下一步让输入宿主共用原生 resize/close 回程；按提交的 XDG 内容几何而非 SHM 外框设置窗口，并避免在途旧帧回写用户请求的尺寸。验证后再做真人连续拖边与关闭。证据：`/tmp/scl-qt-window-controls/` 和 `/tmp/scl-electron-window-controls/{menu,menu-close,weston}/`。
+上表是修复前的记录。修复后，输入宿主按已提交的 XDG window geometry 裁掉 SHM 边距；原生 resize 等待匹配尺寸的帧，不让在途旧帧改回窗口。客户端主动改尺寸时不回发宿主 resize。复现入口：`python3 docs/sclereid/m2/sclereid-m2-electron.py "$iso" --apks "$cache" --runtime "$runtime"`（已有 Electron ext4 缓存时可离线运行）。
+
+Intel/HVF、Electron 42.11.18、来宾 scale 1，三次改尺寸均在同一输入窗口验证。宿主读取实际 AppKit 内容视图尺寸和两处颜色；来宾独立记录 DOM 视口。裁剪原点均为 `(22,19)`，本次 Linux 客户端装饰占 36 点高度。
+
+| 发起操作 | SHM 缓冲（像素） | AppKit 可见内容（点） | DOM 视口（CSS 像素） |
+|---|---|---|---|
+| AppKit `setContentSize(320,280)` | 364×324 | 320×280 | 320×244 |
+| Electron `setSize(360,240)` | 404×284 | 360×240 | 360×204 |
+| Electron `setContentSize(300,210)` | 344×290 | 300×246 | 300×210 |
+
+此前版本的 `--menu-input-host` 根窗没有 AppKit 标题栏、红钮或右下角 resize indicator；保留 `.resizable`、键盘焦点和经来宾确认的移动路径。Window 菜单提供 Minimize 和 Zoom（受屏幕可用区域和帧槽尺寸限制，再次执行恢复），没有覆盖来宾画面的控件。上方 36 点是 Electron 自绘装饰，不是 AppKit 标题栏；探针页面右下角 12×12 像素是纯色标记，未发现该区域内另画的握柄。不会裁掉任意应用的内容或装饰。
+
+退出验收通过 AppKit 合成左击 → Wayland 指针 → 页面 Quit 按钮触发 Electron `app.quit()`。宿主不发送 close 请求；等来宾 shell 报 `ELECTRON_RC=0` 后检查原生根窗仍在屏，再停止桥。`BRIDGE_CLEAN` 后才关闭宿主 stdin，由 EOF 回收根窗并检查 `CLEANUP_OK`。非零退出码不是正常关闭。此验收不是物理拖边、键盘操作或屏幕截图检验。
+
+人工拖动右下角曾触发 Wayland 断链：620×450 的窗口几何对应 664×494 的 SHM 缓冲，超过原先 640×480 的帧槽上限。输入宿主现在从帧槽上限扣除装饰边距来限制 AppKit 内容尺寸；来宾发 configure 时也扣除已呈现的装饰边距。Electron 探针在旧帧尚未 ACK 时交错发出连续 resize，验证最终 896×720 的缓冲（852×676 可见内容）正确呈现，再缩回并完成 Electron API 改尺寸与关闭。自动回归不代替人工拖边复验。
+
+**快速 resize 与重绘。** `borderless-final.log` 中，Zoom 请求 852×676 后两帧仍为 344×290（内容 300×246）；桥将 `(22,19,852,676)` 当作旧缓冲内的裁剪框，报错后 Electron 退出 133。`borderless2.log` 的旧缓冲为 744×544，同样未超过 896×720 容量。XDG configure ACK 不等于新缓冲已经 attach；没有 attach 的 commit 保留旧像素。根窗分别记录请求几何和与当前缓冲相交的有效几何，DAX ACK 只释放对应提交的槽和回调。根帧 `PIXELS` / `TREE_FRAME` 的内容矩形之后附本次提交对应的 resize 代数（起始 0，每个已转发的 `R` 加一）；popup 不变。
+
+离线探针先确定性地提交旧缓冲、Zoom 几何、旧尺寸重绘和最终缓冲。扣住第二帧 ACK，逐字节核对旧槽未变、有效内容 322×271，随后仅发布最新 896×720 帧且两个重绘回调都完成。最终三次连续离线运行均输出 `ZOOM_REDRAW_REGRESSION_OK` 和 `ELECTRON_M2_OK`，分别收到 136、124、135 个 Electron 根帧。真实 Electron 页面逐帧交替两种颜色；八次原生尺寸变化产生五次 `INPUT R`，最终内容 852×676。恢复后故意投递相同尺寸但代数较旧的异色帧，AppKit 仍为 300×246，两处采样 `e0ddda / 308050`；DOM 为 300×210，Quit 后检查 `ELECTRON_RC=0`、`BRIDGE_CLEAN` 和 `CLEANUP_OK`。
+
+当前 `sclereid-m2-electron.py` 的动画回归在第一次 540×336 时保存真实 DAX 帧。随后每次在一个 AppKit 主队列任务中改变两次尺寸；`sclereid-m2-window.swift` 的 `APPKIT_BATCH` 记录同步 `windowDidResize` 回调的实际内容尺寸，而非命令参数。`WIRE_TX` 在帧端口 `sendall` 成功后输出；`COALESCED_WIRE_OK` 核对本批次只有最后一个 `I <sid> R <w> <h>`，并关联尚未 ACK 的真实 `guest PIXELS` 序号和代数。全程再比对完整 resize 控制序列，以捕获晚到的多余控制。
+
+第三批回到 540×336（代数 4）。待来宾动画点与已保存的代数 1 帧异色后，在下一批 resize 之前通过正常 `TREE_FRAME` 路径重放旧帧。`BURST_ABA_OK` 要求两帧尺寸及裁剪相同，`TREE_PULSE_OK` 在重放前后读取实际 AppKit 视图位图，动画点必须保持新帧 RGB，`latest=4 pending=none` 排除仅靠待处理尺寸拒收。随后 `BURST_LIMIT`、`TREE_INSPECT_OK`、`VIEW=300x210x1` 和 `ELECTRON_M2_OK` 检查真实后续绘制、恢复及退出。离线运行日志：`$COMMANDCODE_SCRATCHPAD/electron/batch-aba-{1,2}.log`。
 
 ### Electron 单窗动画帧率
 
@@ -355,7 +383,7 @@ CPU 按单逻辑核为 100%；RSS 为采样峰值，Electron 为多进程 RSS �
 
 ### 共享路径后续验收
 
-- Qt 输入与 popup，Electron 输入宿主的 resize/close、两套工具包真人连续拖边和关闭；Qt Quick 和 Electron GPU 渲染。
+- Qt popup/Qt Quick 与 Electron GPU 渲染；两套工具包真人连续拖边和关闭（Qt Widgets 输入/选区/拖放、Electron 程序化/桌面 resize/Quit 已通过，见 m2-closeout.md）。
 - Broader toolkit popup compatibility, nested grabs, outside clicks beyond managed windows, nested popups, movement and constraint adjustment; subsurface stacking, synchronization and teardown; real region, clipboard and drag-and-drop semantics.
 - Physical continuous edge drag, XDG resizing state and final-state delivery, and arbitrary event interleavings (including unmap or close with a frame in flight). The burst above tests scripted AppKit resize coalescing, not a drag gesture or refresh cadence.
 - Display scanout, output enter/leave and display migration, dynamic/fractional scaling, transforms and viewporter. Native 2× backing was verified separately on the i9 host.
@@ -366,7 +394,7 @@ CPU 按单逻辑核为 100%；RSS 为采样峰值，Electron 为多进程 RSS �
 
 `python3 docs/sclereid/m2/sclereid-m2.py "$iso" --popup --apks "$cache"` 使用独立 Wayland 客户端，不是 GTK 菜单。64×48 的父 surface 和 24×16 的 `xdg_popup` 分别提交 1× SHM；宿主按父 surface ID 把无边框子 `NSWindow` 排在父窗之上，以父内容区左上角为原点定位。坐标 `(-12,15)` 使一半子窗位于父外框之外。移动父窗前后，WindowServer 的子窗坐标和层叠均正确，子视图位图中越界的 192 个逻辑像素逐点匹配。关闭弹窗后父窗仍在，输出 `POPUP_SMOKE_OK`、`SCLEREID_M2_OK`。
 
-这条路径验证单层、无 grab、不透明的独立 popup；不是桌面截图。绘制在父缓冲内的菜单仍随父帧呈现，不按外观猜测并拆窗。本用例仍使用 `wl_shm`；来宾桥的 [DMA-BUF 导入](../research.md#来宾桥线性-prime-dma-buf-到-appkit) 单独验收，尚未覆盖 EGL popup。
+这条路径验证单层、无 grab、不透明的独立 popup；不是桌面截图。绘制在父缓冲内的菜单仍随父帧呈现，不按外观猜测并拆窗。本用例仍使用 `wl_shm`；来宾桥的 [DMA-BUF 导入](../research.md#来宾桥线性-prime-dma-buf-到-appkit) 单独验收，EGL DMA-BUF popup 的覆盖见 [G1 EGL 证据](../g1/g1-egl-evidence.txt) 中的 ARGB `xdg_popup`。
 
 ### GTK 3：右键菜单选择与取消
 
@@ -406,7 +434,7 @@ python3 docs/sclereid/m2/sclereid-m2.py "$iso" --gtk-menu-tree --apks "$cache"
 - 再次打开，点击一级菜单项展开二级菜单，然后点击主窗：来宾从叶到根发送 `popup_done`，消费释放事件；主窗未收到按钮回调。
 - 两轮均先关闭叶窗，此时主窗和一级菜单仍在屏上；再关闭一级菜单，此时只剩主窗。最后关闭主窗，宿主清理、来宾 socket 回收和 VM 退出均通过。
 
-输出 `GTK_MENU_TREE_SMOKE_OK`、`SCLEREID_M2_OK`。普通菜单和屏边菜单回归通过。这里使用 AppKit 合成事件；尚未验证物理命中、嵌套菜单贴边翻转或菜单展开时断链。
+输出 `GTK_MENU_TREE_SMOKE_OK`、`SCLEREID_M2_OK`。普通菜单和屏边菜单回归通过。嵌套贴边翻转见 [m2-closeout.md](m2-closeout.md) 的 GTK nested screen edge；展开时断链见下文七层用例。这里使用 AppKit 合成事件；物理命中、更多屏边/跨屏仍待验。
 
 ### GTK 3：子菜单悬停专项
 
@@ -476,3 +504,108 @@ M2_GTK_MOVE=1 python3 docs/sclereid/m2/sclereid-m2.py "$iso" --gtk-menu-input --
 ```
 
 从 GTK 窗口内容区底部按住左键拖动（不要拖 macOS 标题栏），松键后再移动鼠标，确认窗口保持原位；最后用右键菜单激活叶项退出。
+
+### GTK native resize regression
+
+```sh
+M2_GTK_RESIZE_TEST=1 M2_GTK_DECORATED=1 python3 docs/sclereid/m2/sclereid-m2.py \
+  "$iso" --apks "$cache" --gtk-menu-input --output-scale 2
+```
+
+Repeat at scale 1 and with `M2_GTK_DECORATED=0` for the undecorated fixture.
+Both use the titled `--menu-input-host` (see [resize evidence](m2-resize.md)). The bridge reports its physical slot
+capacity; GTK window geometry and native resize requests are in logical points.
+The probe sends consecutive native size changes without waiting for GTK to paint,
+checks the decoration-adjusted maximum, then sends 24 more while a real popup is
+mapped. The final generation must paint with no resize pending, the popup must
+dismiss, and GTK must exit successfully **after** the explicit close request.
+For offline builds the cache must include all packages in `sclereid-m2-gtk.lock`,
+including the MIME database used to decode GTK's built-in decoration icons.
+
+For the two-process Qt selection, private native pasteboard and text drag checks, see the [M2 closeout follow-up](m2-closeout.md#follow-up-real-data-transfers-and-desktop-event-acceptance). The [historical unlocked Electron rerun](m2-closeout.md#unlocked-console-rerun-historical-superseded-by-final-closeout) did not pass desktop drag or Quit; the [final closeout](m2-closeout.md#final-m2-automation-closeout-2026-12-20) passes both with a foreground HID poster. The separate [text panel](m2-text-transfer.md) passed manual drag with TextEdit.
+
+### GTK titlebar negotiation (M2 keyboard/input profile only)
+
+`--gtk-menu-input` starts a dedicated guest display with a native titled AppKit root.
+Only this launch path opts the bridge into KDE `org_kde_kwin_server_decoration_manager`
+v1 (`M2_GTK_SSD=1` on the bridge process). `default_mode=Server` asks GTK not to
+create its automatic titlebar. Per-surface requests for Client or None are accepted;
+no guest pixels are discarded by this policy. The AppKit style and input geometry
+are unchanged. This is a **display profile**, not toolkit detection. Do not enable
+it on a mixed-client display; Electron, Qt and the generic launcher do not select it.
+
+In GTK [3.24.50](https://github.com/GNOME/gtk/blob/3.24.50/gtk/gtkwindow.c) and
+[4.18.6](https://github.com/GNOME/gtk/blob/4.18.6/gtk/gtkwindow.c), the Wayland
+branch of `gtk_window_should_use_csd` consults `gdk_wayland_display_prefers_ssd`;
+that backend checks the KDE manager's default mode. `GTK_CSD=0` alone does not
+select SSD there. The profile does not advertise xdg-decoration. Apps providing
+their own widgets need not remove them.
+
+Live Intel/HVF, pinned GTK 3.24.50, same decorated 128×96 fixture:
+
+| Profile | Initial SHM at scale 1 | xdg window geometry (points) | Trace |
+|---|---|---|---|
+| Original (`M2_GTK_SSD=0`) | 242×185 | (26,23) 190×133 | no KDE manager |
+| GTK SSD | 128×96 | (0,0) 128×96 | default 2, request 2 (Server) |
+| GTK SSD + explicit `GtkHeaderBar` | 180×195 | (26,23) 128×143 | request 1 (Client) |
+
+The SSD scale-2 frame was 256×192 for the same 128×96 logical content. Reproduce
+with the resize command above and `--wayland-trace`; keep `M2_GTK_DECORATED=1`
+for the control, or add `M2_GTK_HEADERBAR=1` for the custom-titlebar case.
+The fixture checks first-frame geometry, native root style, resize with a mapped
+popup, dismissal and clean close. Electron's separate regression still reported
+`CHROME=36`, `TREE_ROOT_STYLE_OK`, `QUIT_HELD_FRAME_OK` and `ELECTRON_M2_OK`.
+
+Real GTK 4.18.6 (Alpine, native Wayland, Cairo renderer) was also exercised on
+Intel/HVF with a temporary `GtkWindow`/`GtkDrawingArea` fixture. Its child requested
+128×96 points. Each scale-1 run passed `TREE_ROOT_STYLE_OK`, resized to the
+reported limit, closed on `xdg_toplevel.close`, and reached `GTK_MENU_CLIENT_RC=0`
+and `SCLEREID_M2_OK`. The temporary probe tested a toplevel only, not GTK 4 menus.
+
+| GTK 4 profile | Initial SHM | Initial xdg geometry (points) | Native content at resize limit |
+|---|---|---|---|
+| SSD disabled | 380×164 | (14,12) 352×135 | 868×691 |
+| SSD enabled (client requested Server) | 128×96 | (0,0) 128×96 | 896×720 |
+| SSD enabled with explicit `GtkHeaderBar` | 408×172 | (14,12) 380×143 | 868×691 |
+
+Initially GTK 4 used a scale-1 first frame despite the scale-2 `wl_output`
+advertisement. The shared compositor now sends `wl_surface.preferred_buffer_scale`
+to v6 clients. GTK 4.18.6 then submitted a 256×192 first frame for 128×96 logical
+points. At the resize limit, the AppKit content measured 448×360 points with a
+896×720 guest buffer.
+
+A temporary GTK 4 popover fixture passed four runs (scale 1 and 2, click to
+activate and Escape to dismiss at each scale). The probe checked the popup
+anchor, actual AppKit popup creation and removal, and buffer dimensions:
+96×70 logical points produced 96×70 / 192×140 pixels. Each click run observed
+the action; neither Escape run did. All four reached `GTK_MENU_CLIENT_RC=0`,
+`CLEANUP_OK`, and `SCLEREID_M2_OK`. Input was synthesized through AppKit;
+nested GTK 4 menus and physical input were not covered. After the change,
+the GTK 3 scale-2 menu and real Electron probes passed, as did the 12 protocol
+and 89 Swift tests. Logs: `$COMMANDCODE_SCRATCHPAD/g4/final-{1,2}-{activate,escape}.log`,
+`gtk3-regression.log`, and `electron-regression.log` in the same directory.
+
+A two-level GTK 4.18.6 `GMenu` probe then verified that the default sliding
+submenu reuses one AppKit popup, while `GTK_POPOVER_MENU_NESTED` maps a second
+popup with the first as its immediate parent. Leaf activation and clean exit
+passed at 1× and 2× in both modes; Escape dismissed the nested menu without
+activation at 2×. GTK can retire the first nested popup role before its first
+buffer and recreate it on the same `wl_surface`. The bridge now clears the old
+configure state and uses a fresh wire ID for that pre-frame recreation.
+
+The 1× nested instability is resolved. The 679791-point / 1,076,193-point label
+height came from the bridge completing `wl_callback.done` immediately inside the
+host ACK handler, letting GDK's frame clock advance animation steps at
+microsecond intervals; `GtkStack` measurement then blew up. The bridge now
+schedules callbacks on a wall-clock 60 Hz cadence (not a hardware vsync) while
+doing the ACK work there, allocates a fresh wire ID/state on popup remap, and
+retains retired-frame slots for late ACKs. On the real AppKit host, 1×/2×
+slide/nested leaf activation and Escape all reached `SCLEREID_M2_OK`
+(`final-slide1`, `final-slide2`, `final-nested1`, `final-nested2`,
+`final-esc-slide1`, `final-esc-slide2`, `final-esc-nested1`,
+`final-esc-nested2`). Nested 2× needed the probe's `G4_REOPEN` click once when
+GTK's v1 fallback remapped the root popup; the capacity check was not relaxed.
+Fixture source is retained as [`sclereid-m2-gtk4.c`](sclereid-m2-gtk4.c), but
+the external patched driver that emits the `G4_ONE_POPUP`/`G4_TWO_POPUPS`/
+`G4_ESCAPE_DONE` markers and the GTK4 APK lock are not yet checked in; see
+[`m2-final-evidence.txt`](m2-final-evidence.txt) for the final markers.

@@ -2,6 +2,9 @@
 import hashlib
 import json
 import os
+
+def _qemu():
+    return os.environ.get('SCLEREID_QEMU') or os.environ.get('GRAFT_QEMU') or 'qemu-system-x86_64'
 from pathlib import Path
 import re
 import secrets
@@ -30,14 +33,14 @@ def run(work):
         with (work / name).open('wb') as out:
             subprocess.run(['bsdtar', '-xOf', image, 'boot/' + name], stdout=out, check=True)
 
-    version = subprocess.check_output(['qemu-system-x86_64', '--version'], text=True)
+    version = subprocess.check_output([_qemu(), '--version'], text=True)
     print(version.splitlines()[0], flush=True)
     with socket.socket(socket.AF_UNIX) as listener:
         listener.bind('serial.sock')
         listener.listen(1)
         listener.settimeout(10)
         with subprocess.Popen([
-            'qemu-system-x86_64', '-machine', 'q35,accel=hvf', '-cpu', 'host',
+            _qemu(), '-machine', 'q35,accel=hvf', '-cpu', 'host',
             '-m', '512', '-nic', 'none', '-display', 'none', '-monitor', 'none',
             '-qmp', 'stdio', '-serial', 'unix:serial.sock', '-no-reboot',
             '-kernel', 'vmlinuz-virt', '-initrd', 'initramfs-virt',

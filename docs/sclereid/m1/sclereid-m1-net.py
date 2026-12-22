@@ -3,6 +3,9 @@
 
 import hashlib
 import os
+
+def _qemu():
+    return os.environ.get('SCLEREID_QEMU') or os.environ.get('GRAFT_QEMU') or 'qemu-system-x86_64'
 import re
 import select
 import socket
@@ -136,7 +139,7 @@ def main(work):
         port = sock.getsockname()[1]
     with sp.Popen(
         [
-            "qemu-system-x86_64",
+            _qemu(),
             "-machine",
             "q35,accel=hvf",
             "-cpu",

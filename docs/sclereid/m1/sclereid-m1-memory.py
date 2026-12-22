@@ -12,6 +12,9 @@ import secrets
 import hashlib
 import mmap
 import os
+
+def _qemu():
+    return os.environ.get('SCLEREID_QEMU') or os.environ.get('GRAFT_QEMU') or 'qemu-system-x86_64'
 from pathlib import Path
 import selectors
 import statistics
@@ -40,7 +43,7 @@ def run(work, iso, args):
     with (work / 'region').open('xb+') as f:
         f.truncate(32 << 20)
         with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as region:
-            cmd = ['qemu-system-x86_64', '-machine', 'q35,accel=hvf', '-cpu', 'host',
+            cmd = [_qemu(), '-machine', 'q35,accel=hvf', '-cpu', 'host',
                    '-m', '512M,slots=1,maxmem=1G', '-nic', 'none', '-display', 'none',
                    '-monitor', 'none', '-serial', 'stdio', '-no-reboot', '-kernel', 'vmlinuz',
                    '-initrd', 'initramfs', '-cdrom', str(iso), '-append',

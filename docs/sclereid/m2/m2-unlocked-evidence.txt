@@ -1,0 +1,115 @@
+# Historical evidence from the postToPid desktop attempt (2026-12-06/07).
+# Superseded by m2-final-evidence.txt: macOS 14.8.9 delivered postToPid motion only;
+# the final poster uses foreground HID-tap events and passes desktop resize/Quit.
+# Current protocol suite has 12 tests (this log recorded 11 at the time).
+
+=== m2-unlocked-1.log (selected lines; original line numbers) ===
+1: CG_POST ax=true post=true locked=false
+448: guest PIXELS 65541 145 0 344 290 1 22 19 300 246 8
+449: host TREE_FRAME_OK 0
+450: host TREE_INSPECT_OK 300 246 e0ddda 308050
+451: DESKTOP_DRAG_FROM (300, 246) TO (852, 676)
+452: host DESKTOP_TARGET 23392 3712 378.0 349.0 930.0 779.0
+453: CG_POST ax=true post=true locked=false
+454: guest PIXELS 65541 146 0 344 290 1 22 19 300 246 8
+455: host INPUT 0 M 298 244
+456: host TREE_FRAME_OK 0
+457: guest PIXELS 65541 147 0 344 290 1 22 19 300 246 8
+1318: host INPUT 0 B 1 1
+1319: host INPUT 0 B 0 0
+2273: guest PIXELS 65541 871 0 896 720 1 22 19 852 676 127
+2274: host TREE_FRAME_OK 0
+2275: host TREE_INSPECT_OK 852 676 e0ddda 308050
+2276: DESKTOP_DRAG_FROM (852, 676) TO (300, 246)
+2277: host DESKTOP_TARGET 23392 3712 930.0 779.0 378.0 349.0
+2278: CG_POST ax=true post=true locked=false
+2279: guest PIXELS 65541 872 0 896 720 1 22 19 852 676 127
+2280: host INPUT 0 R 852 140
+2281: WIRE_TX I 65541 R 852 140
+2282: host INPUT 0 R 852 676
+4099: guest PIXELS 65541 1693 0 437 75 1 22 19 393 31 178
+4128: TimeoutError: waiting for protobuf event
+
+=== m2-unlocked-2.log (selected lines; original line numbers) ===
+1: CG_POST ax=true post=true locked=false
+391: guest PIXELS 65541 146 0 344 290 1 22 19 300 246 8
+392: host TREE_FRAME_OK 0
+393: host TREE_INSPECT_OK 300 246 e0ddda 308050
+394: DESKTOP_DRAG_FROM (300, 246) TO (852, 676)
+395: host DESKTOP_TARGET 23716 3741 370.0 341.0 938.0 787.0
+396: CG_POST ax=true post=true locked=false
+397: guest PIXELS 65541 147 0 344 290 1 22 19 300 246 8
+398: host INPUT 0 M 290 236
+399: host TREE_FRAME_OK 0
+400: guest PIXELS 65541 148 0 344 290 1 22 19 300 246 8
+12900: guest PIXELS 65541 6357 0 344 290 1 22 19 300 246 8
+12913: TimeoutError: waiting for protobuf event
+
+=== m2-unlocked-3.log (selected lines; original line numbers) ===
+1: CG_POST ax=true post=true locked=false
+359: guest PIXELS 65541 130 0 344 290 1 22 19 300 246 8
+360: host TREE_FRAME_OK 0
+361: host TREE_INSPECT_OK 300 246 e0ddda 308050
+362: DESKTOP_DRAG_FROM (300, 246) TO (852, 676)
+363: host DESKTOP_TARGET 24207 3747 370.0 341.0 938.0 787.0
+364: CG_POST ax=true post=true locked=false
+365: guest PIXELS 65541 131 0 344 290 1 22 19 300 246 8
+366: host INPUT 0 M 290 236
+367: host TREE_FRAME_OK 0
+368: guest PIXELS 65541 132 0 344 290 1 22 19 300 246 8
+12856: guest PIXELS 65541 6332 0 344 290 1 22 19 300 246 8
+12868: TimeoutError: waiting for protobuf event
+
+=== m2-unlocked-quit.log (selected lines; original line numbers) ===
+1: CG_POST ax=true post=true locked=false
+366: guest PIXELS 65541 134 0 344 290 1 22 19 300 246 8
+376: host TREE_DEMINIMIZE_OK
+381: host TREE_ROOT_STYLE_OK
+385: host DESKTOP_TARGET 24567 3752 964.5 366.5 964.5 366.5
+386: CG_POST ax=true post=true locked=false
+387: host INPUT 0 M 60 91
+388: host TREE_INSPECT_OK 300 246 e0ddda 308050
+389: Traceback (most recent call last):
+390:   File "/Users/apple/graft/sclereid/docs/sclereid/m2/sclereid-m2-electron.py", line 484, in <module>
+401: TimeoutError: waiting for protobuf event
+
+=== m2-unlocked-fallback.log (selected lines; original line numbers) ===
+389: guest PIXELS 65541 146 0 344 290 1 22 19 300 246 8
+399: host TREE_DEMINIMIZE_OK
+404: host TREE_ROOT_STYLE_OK
+408: host INPUT 0 B 1 1
+409: host INPUT 0 B 0 0
+412: serial: FIXTURE_QUIT
+413: serial: BROWSER_CLOSE
+414: serial: BROWSER_CLOSED
+416: guest CLOSED 65541
+417: serial: ELECTRON_RC=0
+419: QUIT_HELD_FRAME_OK sid=65541 seq=146 bytes=399040
+420: guest DONE
+421: serial: BRIDGE_CLEAN
+423: host CLEANUP_OK
+424: ELECTRON_M2_OK
+
+=== m2-unlocked-proto.log (selected lines; original line numbers) ===
+14: Ran 11 tests in 0.424s
+16: OK
+
+
+=== m2-unlocked-final.log (selected lines; original line numbers) ===
+1: CG_POST ax=true post=true locked=false
+391: DESKTOP_DRAG_FROM (300, 246) TO (852, 676)
+392: host DESKTOP_TARGET 25269 3763 378.0 349.0 930.0 779.0
+393: CG_POST ax=true post=true locked=false
+395: host INPUT 0 M 298 244
+1528: TimeoutError: desktop drag 1: expected painted (852, 676), last (300, 246) seq=704 gen=8
+
+=== m2-unlocked-quit-final.log (selected lines; original line numbers) ===
+1: CG_POST ax=true post=true locked=false
+370: host TREE_DEMINIMIZE_OK
+377: host TREE_ROOT_STYLE_OK
+379: host DESKTOP_TARGET 25442 3768 964.5 366.5 964.5 366.5
+380: CG_POST ax=true post=true locked=false
+381: host INPUT 0 M 60 91
+382: host TREE_INSPECT_OK 300 246 e0ddda 308050
+402: TimeoutError: desktop Quit: expected AppKit down/up, got []
+

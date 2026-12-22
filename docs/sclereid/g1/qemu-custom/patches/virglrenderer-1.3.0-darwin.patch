@@ -1,0 +1,99 @@
+diff --git a/src/mesa/util/anon_file.c b/src/mesa/util/anon_file.c
+index c363891..fdeb4ae 100644
+--- a/src/mesa/util/anon_file.c
++++ b/src/mesa/util/anon_file.c
+@@ -137,47 +137,17 @@ os_create_anonymous_file(off_t size, const char *debug_name)
+ #elif defined(__FreeBSD__)
+    fd = shm_open(SHM_ANON, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+ #elif defined(__APPLE__)
+-   /* Under App Sandbox a shm name must live in the app group container, i.e.
+-    * be prefixed with the group identifier instead of '/'; anything else is
+-    * denied.  The PSHMNAMLEN budget then leaves no room for a debug tag or
+-    * the pid, so the name is just a slot digit plus as much of the nonce as
+-    * fits. */
+-   const char *group = getenv("APP_SANDBOX_GROUP_ID");
+-   if (group && !group[0])
+-      group = NULL;
+-   if (group && strlen(group) > APP_SANDBOX_GROUP_ID_MAX) {
+-      fprintf(stderr, "APP_SANDBOX_GROUP_ID is %zu chars, at most %d fit\n",
+-              strlen(group), APP_SANDBOX_GROUP_ID_MAX);
+-      errno = EINVAL;
+-      return -1;
+-   }
+-
+-   const char *tag = (debug_name && debug_name[0]) ? debug_name : "mesa";
+-   const size_t nonce_room = group ? PSHMNAMLEN - strlen(group) - 2 : 8;
+-   const unsigned int nonce_digits = nonce_room < 8 ? (unsigned int)nonce_room : 8;
+-   const unsigned int nonce = arc4random() >> (32 - 4 * nonce_digits);
+-   for (unsigned int i = 0; i < 32; i++) {
+-     char shm_name[64];
+-     if (group) {
+-       /* the slot must stay a single hex digit to fit the name budget */
+-       if (i > 0xf)
+-         break;
+-       snprintf(shm_name, sizeof(shm_name), "%s/%x%x", group, i, nonce);
+-     } else {
+-       snprintf(shm_name, sizeof(shm_name), "/%s-%d-%x-%x", tag, getpid(),
+-                nonce, i);
+-     }
+-     /* macOS shm_open() rejects O_CLOEXEC with EINVAL; set close-on-exec
+-      * explicitly afterwards instead. */
+-     fd = shm_open(shm_name, O_CREAT | O_EXCL | O_RDWR, 0600);
+-     if (fd >= 0) {
+-       fcntl(fd, F_SETFD, FD_CLOEXEC);
+-       shm_unlink(shm_name);
+-       break;
+-     }
+-
+-     if (errno != EEXIST)
+-       break;
++   /* Use a regular unlinked temp file instead of shm_open(): HVF rejects
++    * hv_vm_map() on POSIX shm mappings, but accepts MAP_SHARED regular files. */
++   const char *dir = getenv("TMPDIR");
++   if (!dir || !dir[0])
++      dir = "/tmp";
++   char tmpname[256];
++   snprintf(tmpname, sizeof(tmpname), "%s/g1-vkr-shmem-XXXXXX", dir);
++   fd = mkstemp(tmpname);
++   if (fd >= 0) {
++      fcntl(fd, F_SETFD, FD_CLOEXEC);
++      unlink(tmpname);
+    }
+ #elif defined(__OpenBSD__)
+    char template[] = "/tmp/mesa-XXXXXXXXXX";
+diff --git a/src/venus/vkr_transport.c b/src/venus/vkr_transport.c
+index 85c0294..208bdee 100644
+--- a/src/venus/vkr_transport.c
++++ b/src/venus/vkr_transport.c
+@@ -231,6 +231,9 @@ vkr_dispatch_vkCreateRingMESA(struct vn_dispatch_context *dispatch,
+          return;
+       }
+ 
++      /* Mark the ring before starting the monitor thread so its first pass sees it. */
++      ring->monitor = true;
++
+       /* Start the ring monitoring thread or update the reporting rate of the running
+        * thread to the smallest maxReportingPeriodMicroseconds recieved so far, and wake
+        * it to begin reporting at the faster rate before the first driver check occurs.
+@@ -249,8 +252,6 @@ vkr_dispatch_vkCreateRingMESA(struct vn_dispatch_context *dispatch,
+          cnd_signal(&ctx->ring_monitor.cond);
+          mtx_unlock(&ctx->ring_monitor.mutex);
+       }
+-
+-      ring->monitor = true;
+    }
+ 
+    const VkRingPriorityInfoMESA *priority_info =
+diff --git a/src/vrend/vrend_renderer.c b/src/vrend/vrend_renderer.c
+index 7ea111b..5e793bb 100644
+--- a/src/vrend/vrend_renderer.c
++++ b/src/vrend/vrend_renderer.c
+@@ -13019,7 +13019,7 @@ angle_generic:
+    strncpy(caps->v2.renderer, "Generic Renderer", sizeof(caps->v2.renderer) - 1);
+    caps->v2.renderer[sizeof(caps->v2.renderer) - 1] = '\0';
+ 
+-angle_done:
++angle_done: ;
+ 
+    /* glamor reject llvmpipe, and since the renderer string is
+     * composed of "virgl" and this renderer string we have to

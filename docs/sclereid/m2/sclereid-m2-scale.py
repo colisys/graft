@@ -2,7 +2,7 @@
 """Run concurrent animation clients in one Alpine VM; reuse the VM across all loads."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, chdir
 import mmap
 import os
 from pathlib import Path
@@ -32,7 +32,7 @@ def snapshot(roles):
     return (start + time.monotonic()) / 2, rows
 
 
-def measure(work, stack, vm, console, region, ports, n, seconds, slots):
+def measure(work, stack, vm, console, region, ports, n, seconds, slots, generation):
     def send(command):
         vm.stdin.write(command.encode() + b'\n')
 
@@ -48,10 +48,12 @@ def measure(work, stack, vm, console, region, ports, n, seconds, slots):
         roles[window.pid] = 'AppKit'
         report = Reader(window.stdout.fileno())
         windows.append((window, report))
-        futures.append(pool.submit(M2['play_animation'], port, Reader(port.fileno()), region,
-                                   window, report, slots, seconds, i))
+        def play(port, window, report, i):
+            channel = M2['Channel'](port, generation, M2['pb'].ANIMATION)
+            return M2['play_animation'](channel, region, window, report, slots, seconds, i)
+        futures.append(pool.submit(play, port, window, report, i))
     # Distinct DAX files and port/Wayland sockets; no extra VM or guest RAM per client.
-    send(f'export M2_ANIMATE=1 M2_SLOTS={slots} M2_SECONDS={seconds} LD_LIBRARY_PATH=/tmp/bridge XDG_RUNTIME_DIR=/tmp/m2; '
+    send(f'export M2_ANIMATE=1 M2_SESSION={generation} M2_SLOTS={slots} M2_SECONDS={seconds} LD_LIBRARY_PATH=/tmp/bridge XDG_RUNTIME_DIR=/tmp/m2; '
          f'rm -f /tmp/go; for i in $(seq 1 {n}); do '
          'test -e /mnt/frame$((i-1)) || dd if=/dev/zero of=/mnt/frame$((i-1)) bs=1M count=4 2>/dev/null || exit 1; '
          '(export M2_INSTANCE=$i WAYLAND_DISPLAY=w$i; set -- /dev/vport*p$i; test -c "$1" || exit 1; exec 3<>"$1"; '
@@ -103,11 +105,14 @@ def main():
     args = parser.parse_args()
     iso = args.iso.resolve(strict=True)
     M2['verify'](iso, M2['ISO_SHA'])
-    with tempfile.TemporaryDirectory(prefix='scl-scale-', dir='/tmp') as tmp, ExitStack() as stack:
+    with tempfile.TemporaryDirectory(prefix='scl-scale-', dir=os.getenv('COMMANDCODE_SCRATCHPAD')) as tmp, ExitStack() as stack:
         work = Path(tmp)
         M2['build'](work, args.apks, False)
         k = max(args.instances)
-        cmd = M2['vm_command'](work, iso, k)
+        cmd = M2['vm_command'](work, iso, k, block_payload=True)
+        with (work / 'guest.tar').open('ab') as archive:
+            archive.write(bytes(-archive.tell() % 512))
+        cmd += ['-drive', 'if=virtio,format=raw,readonly=on,file=guest.tar']
         idx = cmd.index('-object') + 1
         cmd[idx] = cmd[idx].replace('size=32M', 'size=64M')
         file = stack.enter_context((work / 'region').open('xb+'))
@@ -124,13 +129,14 @@ def main():
         for i in range(k):
             port = stack.enter_context(socket.socket(socket.AF_UNIX))
             port.settimeout(15)
-            port.connect(str(work / ('frames' if not i else f'frames{i}')))
+            with chdir(work):  # sun_path limits even when the scratch directory is long
+                port.connect('frames' if not i else f'frames{i}')
             ports.append(port)
-        vm.stdin.write(b'modprobe virtio_pmem && modprobe nd_pmem && modprobe ext4 && modprobe virtio_console && modprobe qemu_fw_cfg && mdev -s && apk add --no-network e2fsprogs && mkfs.ext4 -F -b 4096 /dev/pmem0 && mount -t ext4 -o dax=always /dev/pmem0 /mnt && mkdir -m 700 /tmp/bridge /tmp/m2 && tar -xzf /sys/firmware/qemu_fw_cfg/by_name/opt/sclereid/m2/raw -C /tmp/bridge && echo GUEST_READY\n')
+        vm.stdin.write(b'modprobe virtio_pmem && modprobe nd_pmem && modprobe ext4 && modprobe virtio_console && modprobe virtio_blk && mdev -s && apk add --no-network e2fsprogs && mkfs.ext4 -F -b 4096 /dev/pmem0 && mount -t ext4 -o dax=always /dev/pmem0 /mnt && mkdir -m 700 /tmp/bridge /tmp/m2 && tar -xzf /dev/vda -C /tmp/bridge && echo GUEST_READY\n')
         console.until(b'GUEST_READY\r\n', 60)
-        for n in args.instances:
+        for generation, n in enumerate(args.instances, 1):
             with ExitStack() as group:
-                measure(work, group, vm, console, region, ports, n, args.seconds, args.slots)
+                measure(work, group, vm, console, region, ports, n, args.seconds, args.slots, generation)
         vm.stdin.write(b'poweroff\n')
         if vm.wait(timeout=20) or any(port.recv(1) for port in ports):
             raise RuntimeError('unclean VM or serial shutdown')

@@ -6,11 +6,10 @@
 |---|---|---|
 | M0 平台 | 本机通过 | 扩展 Intel 机型矩阵，记录 OS、QEMU、GPU 和驱动 |
 | M1 传输 | 本机选型完成 | 双槽 DAX 基线交给 M2；保留 TCP、串口和编码对照 |
-| M2 原生窗口 | Weston 单窗、共享多窗生命周期与会话重建、原生 Retina backing、GTK 双窗输入与交错 resize、多帧、GTK 右键菜单越界选择、取消、右下角翻转和七层子菜单回收通过；GTK 子菜单悬停重开和内容区拖动正向场景通过人工测试；Qt Widgets 和 Electron 初步显示通过。Electron 的文本输入、按钮、数值步进器和独立下拉选择通过人工测试 | Qt 单窗程序化 resize/close 已通过；待统一 Electron 输入宿主的 resize/close 与内容几何，复测真人拖边、关闭；另有嵌套屏边、Qt 输入、剪贴板及数据拖放 |
-| G1 GPU | 宿主 Metal compute 通过；[线性 PRIME DMA-BUF → DAX → AppKit](research.md#来宾桥线性-prime-dma-buf-到-appkit) 四帧通过 | 原版 EGL 窗口的非 SHM 提交、EGL popup；硬件 renderer 另验 |
-| M2.5 控制协议 | [控制语义对照](control-api.md)已建立，二进制编解码尚未实现 | 对齐控制命令，完成双端编解码、等价回放及信令开销对照 |
-| M3 应用 | 延后至 M2、M2.5 和 G1 完成 | 测 VS Code 滚动与键入、轻量 3D 的帧时间和 CPU/GPU 开销 |
-
+| M2 原生窗口 | Weston 单窗、共享多窗与重建、Retina、GTK 3 多窗和菜单基线已通过。[Qt/Electron 程序化 resize](m2/m2-resize.md)已验尺寸约束；[最终收口证据](m2/m2-closeout.md#final-m2-automation-closeout-2026-12-20)补齐 Electron 前景 HID 桌面 resize/Quit、Qt 双客户端选区/拖放中断及目标退出、GTK 4 1×/2× slide/nested 激活与 Escape；[文本面板](m2/m2-text-transfer.md)已验真人 TextEdit↔面板双向拖放 | M2 自动化验收已收口；物理输入/真人连续拖边与快速重开、跨屏输入、跨边界原生 Wayland DnD、原始协议非法 serial/UTF-8/停滞源及传输中断 fixture 仍单列；面板不提供跨 VM 的通用 Wayland DnD |
+| G1 GPU | **G1 收尾完成（2026-12-22）**：软件/CPU 最小例子（宿主 Metal/Vulkan/MoltenVK 探针、经校验的 `INVALID`/`LINEAR` PRIME DMA-BUF→DAX→AppKit、原版 EGL 窗口与 EGL popup）及[自定义 QEMU 11.1.3](g1/qemu-custom/README.md) 栈（VirGL、Venus、gfxstream/rutabaga、vhost-user-gpu、源码重建框架、来宾 gfxstream ICD、四模式性能基线）通过；gfxstream 来宾 `Virtio-GPU GFXStream (AMD Radeon Pro 5500M)` 的 Vulkan compute 实测通过：自写 shader 1,048,576 项 0 错误、`vkpeak` fp32-scalar 2912.72 GFLOPS / fp16-vec4 6260.26 GFLOPS / copy-d2d 75.24 GB/s、真实应用 `waifu2x-ncnn-vulkan` 2× 放大输出 640×640 通过；证据见 [G1 compute 证据](g1/g1-compute-evidence.txt)。Blender 5.2.3 Cycles CPU 渲染通过，但 Cycles 无 Vulkan 后端，宿主 GPU 不能加速 Cycles；EEVEE 仍受 Blender 设备特性门限限制；gfxstream 只暴露 Vulkan，无 CUDA/OpenCL | G1 已完成；产品入口与真实应用矩阵归 M3/M4，后续可选更多 Vulkan compute 应用与硬件 GL/Vulkan 应用验证 |
+| M2.5 控制协议 | [控制语义对照](control-api.md)已建立；当前工作树的 M2 探针已集成双端 v2 编解码、边界测试及样例信令字节数和 Python 编码微测 | 旧文本与 v2 的应用级等价回放、更完整的传输测量；产品入口未接入 |
+| M3 应用 | 待 M2.5 完成后启动（M2、G1 已收尾） | 测 VS Code 滚动与键入、轻量 3D 的帧时间和 CPU/GPU 开销 |
 | M4 产品切换 | 待 M3 | 清除内核旧路径，将 `Sources/` 产品入口全部迁到 Sclereid |
 
 ## 产品后端切换
@@ -25,7 +24,7 @@
 
 ## M1 收尾：本机传输选型完成
 
-采用双槽 `virtio-pmem` / ext4 DAX 传原始帧，用独立 virtio-serial 端口分隔帧通知/回执和控制。消费者读完才归还槽位；启动时确认 inode DAX。
+M1 基准采用双槽 `virtio-pmem` / ext4 DAX 传原始帧，用独立 virtio-serial 端口分隔帧通知/回执和控制。消费者读完才归还槽位；启动时确认 inode DAX。M2 改用每条 lane 一条双向帧端口，见 [v2 ABI](m2/session/README.md)。
 
 [i9 本机数据](m1/m1-memory.md#local-m1-acceptance)：1080p BGRA 为 474.51–474.58 MiB/s，256×256 局部更新为 15.00 MiB/s。对照：[virtio-serial](m1/m1-serial.md)、[virtio-net TCP](m1/m1-net.md)、[流式 H.264](m1/m1-live-h264.md)。
 
@@ -35,17 +34,26 @@
 
 共享 compositor 已验证输入、客户端崩溃隔离、[resize/unmap/remap/关闭](m2/m2-smoke.md#共享窗口resizeunmapremap)及[断链后同 VM 新会话](m2/m2-smoke.md#共享帧端口意外断开同-vm-新会话)。i9 主屏实测原生 Retina backing 2×，[GTK 双窗](m2/m2-smoke.md#gtk-3共享-compositor-双窗)在同一块屏上通过默认 2× 和覆盖 1× 的来宾缓冲验收。两档比例下均通过 GTK 输入和未回执时的双窗 resize 合并。[独立 popup](m2/m2-smoke.md#popup超出父窗的原生子窗口)已通过无边框 AppKit 子窗越界呈现。[GTK 右键菜单](m2/m2-smoke.md#gtk-3右键菜单选择与取消)通过 grab、父框外选择和点击父窗取消（不穿透）；[屏边用例](m2/m2-smoke.md#gtk-3菜单屏边定位)通过右下角双轴翻转。非 SHM 的 EGL 帧导入归 G1。默认显示后端仍是 XQuartz。
 
-共享验收还覆盖[同步 subsurface](m2/m2-smoke.md#synchronized-direct-subsurface-intel-hvf)的合成、移动裁切和父窗先销毁，以及 [GTK 双窗动画与逐窗原生关闭](m2/m2-smoke.md#gtk-frame-clock-animation-and-per-window-native-close-intel-hvf)。
+共享验收还覆盖[同步 subsurface](m2/m2-smoke.md#synchronized-direct-subsurface-intel-hvf)的合成、移动裁切和父窗先销毁，以及 [GTK 双窗动画与逐窗原生关闭](m2/m2-smoke.md#gtk-frame-clock-animation-and-per-window-native-close-intel-hvf-1)。
 
 ### 菜单后续
 
-[GTK 多层菜单](m2/m2-smoke.md#gtk-3多层菜单)按父子链处理，合成端到端已验证单主窗和七层菜单（八个共享 DAX 槽）。[窗口级键鼠透传](m2/m2-smoke.md#gtk-3窗口级键鼠透传)已接通，焦点切换和菜单导航通过合成端到端验收。[回撤后悬停重开](m2/m2-smoke.md#真人输入反馈与回归)已在本机通过（`--gtk-menu-input --menu-depth 7 --hover-from 2`）：Left 退到第二层后，悬停重开到第七层并点击叶项。三层探针已复现并修复鼠标按下 serial 在子菜单关闭后被 GTK 复用导致的协议错误。点击分支后的悬停重开已通过本机真人复验，无报错，正常退出。[七层菜单展开时断链](m2/m2-smoke.md#七层菜单展开时断链)已验证宿主子窗、来宾会话和未回执 DAX 槽的清理。[GTK 内容区拖动](m2/m2-smoke.md#gtk-窗口内容区拖动)已通过合成端到端探针和本机人工正向测试。嵌套菜单贴边仍待验证。原生 `NSMenu` 映射列为后续可选优化：只对来宾明确提供菜单模型和 action 的应用使用，动作仍由来宾执行；仅有 Wayland surface、含自绘内容或无法完整描述的菜单继续使用 AppKit 子窗呈现来宾像素。本阶段不实现 `NSMenu`。
+[GTK 多层菜单](m2/m2-smoke.md#gtk-3多层菜单)按父子链处理，合成端到端已验证单主窗和七层菜单（八个共享 DAX 槽）。[窗口级键鼠透传](m2/m2-smoke.md#gtk-3窗口级键鼠透传)已接通，焦点切换和菜单导航通过合成端到端验收。[回撤后悬停重开](m2/m2-smoke.md#真人输入反馈与回归)已在本机通过（`--gtk-menu-input --menu-depth 7 --hover-from 2`）：Left 退到第二层后，悬停重开到第七层并点击叶项。三层探针已复现并修复鼠标按下 serial 在子菜单关闭后被 GTK 复用导致的协议错误。点击分支后的悬停重开已通过本机真人复验，无报错，正常退出。[七层菜单展开时断链](m2/m2-smoke.md#七层菜单展开时断链)已验证宿主子窗、来宾会话和未回执 DAX 槽的清理。[GTK 内容区拖动](m2/m2-smoke.md#gtk-窗口内容区拖动)已通过合成端到端探针和本机人工正向测试。右下角两层菜单现已验证逻辑/原生 backing 边界、叶项激活及取消；不是所有屏边、跨屏或真人命中。原生 `NSMenu` 映射列为后续可选优化：只对来宾明确提供菜单模型和 action 的应用使用，动作仍由来宾执行；仅有 Wayland surface、含自绘内容或无法完整描述的菜单继续使用 AppKit 子窗呈现来宾像素。本阶段不实现 `NSMenu`。
+
+## G1 收尾：GPU 栈与来宾计算验证（2026-12-22）
+
+G1 的验收范围是 GPU 最小路径与可复现的宿主/来宾渲染栈，不把宿主 GPU 包装成通用 CUDA/OpenCL 或 Cycles 后端。结论与边界如下：
+
+- **软件/CPU 最小例子**：宿主 Metal 与 Vulkan/MoltenVK 探针在 Intel/AMD 双 GPU 回读通过；桥按“`virtio_gpu` 且无 3D、非 blob、CPU dumb/2D 校验”接受 `DRM_FORMAT_MOD_INVALID`，覆盖 `XRGB8888`/`ARGB8888`；原版 `weston-simple-egl` XRGB/ARGB 各 345 帧与 `g1-egl-popup.c` 父窗+ARGB popup 已到 AppKit。
+- **自定义 QEMU 11.1.3 栈**：[`g1/qemu-custom/`](g1/qemu-custom/README.md) 构建并验证 VirGL、Venus、gfxstream/rutabaga、`vhost-user-gpu --virgl`、Cocoa/GTK/SDL/egl-headless；`frameworks/` 四框架已由源码重建，来宾 gfxstream ICD 实测 `driverName=gfxstream (MoltenVK)` 与 `GFXSTREAM_GUEST_PROBE_OK`；四模式性能基线见 `qemu-custom/logs/perf-*.log`。
+- **来宾 GPU compute**：自写 Vulkan compute shader 在 `Virtio-GPU GFXStream (AMD Radeon Pro 5500M)` 上对 1,048,576 个 uint32 逐项校验 0 错误；`vkpeak` 测到 fp32-scalar 2912.72 GFLOPS、fp16-vec4 6260.26 GFLOPS、copy-d2d 75.24 GB/s；真实应用 `waifu2x-ncnn-vulkan` 完成 320×320→640×640 的图像放大。证据见 [`g1/g1-compute-evidence.txt`](g1/g1-compute-evidence.txt)。
+- **未包含在 G1 内**：Blender Cycles 无 Vulkan 后端（CPU 渲染可用，宿主 GPU 无法加速）；EEVEE 的 Vulkan 初始化仍受 Blender 设备特性门限限制；gfxstream 不提供 CUDA/OpenCL；产品入口接入与真实应用级性能仍在 M3/M4。
 
 ## M2.5：控制命令对齐与紧凑二进制协议
 
 先用 [X11 / Wayland 对照](control-api.md)统一请求、应用通知与完成回执，明确 surface ID、内容几何、缓冲像素和 scale；不为对齐语义而新增 X11 运行后端。
 
-[正式协议选型](architecture.md#两套协议的边界)：使用带长度前缀的 Protobuf 传输帧通知、回执和控制，像素仍走 DAX，不默认压缩。先用同一组输入、焦点切换、菜单回撤重开和帧 ACK 序列对照文本与二进制，核对事件顺序、serial 和结果，再验证拆包、粘包、超长消息与版本不匹配。字节数和 CPU 开销记录为观测值，不预设 FPS 收益。当前 M2 仍使用文本协议。
+[M2 探针已迁移到 v2](m2/session/README.md)：所有模式都协商长度前缀 Protobuf；像素仍走 DAX。Python/C 编解码一致性、拆包、粘包、消息大小和握手边界已有测试；信令字节数和 Python 编码耗时已有样例数据，不代表 VM 往返或 FPS 收益。待执行的是用同一组输入、焦点切换、菜单回撤重开和帧 ACK 序列做旧文本与 v2 的应用级对照，核对事件顺序、serial 和结果。产品入口尚未接入。
 
 ## M4：移除旧路径，替换产品入口
 

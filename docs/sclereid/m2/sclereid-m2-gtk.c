@@ -190,7 +190,15 @@ int main(int argc, char **argv) {
         GtkWidget *window = gtk_window_new(0);
         gtk_window_set_title(window, titles[i]);
         gtk_window_set_default_size(window, 128 + i * 32, 96);
-        gtk_window_set_decorated(window, 0);
+        gtk_window_set_decorated(window, getenv("M2_GTK_DECORATED") != NULL);
+        if (getenv("M2_GTK_HEADERBAR")) {
+            GtkWidget *(*gtk_header_bar_new)(void);
+            void (*gtk_window_set_titlebar)(GtkWidget *, GtkWidget *);
+            LOAD(gtk_header_bar_new); LOAD(gtk_window_set_titlebar);
+            GtkWidget *bar = gtk_header_bar_new();
+            gtk_window_set_titlebar(window, bar);
+            gtk_widget_show(bar);
+        }
         /* Keep the shared GTK probe and the interactive menu fixture independent. */
         if (!menu_mode) {
             gtk_widget_add_events(window,(1<<8)|(1<<9)|(1<<10)|(1<<11)|(1<<21)|(1<<23));

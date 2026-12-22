@@ -1,0 +1,477 @@
+G1 custom QEMU / VirGL / Venus / GBM / vhost-user-gpu / gfxstream evidence (final)
+Date: 2026-12-22
+Host: macOS x86_64 (14.8.9), Apple clang 16.0.0, QEMU 11.1.3, Alpine 3.22.2 guest
+Build files: sclereid/docs/sclereid/g1/qemu-custom/{build.sh,build-deps.sh,patches/,gbm/,guest/}
+
+1. Deliverables and hashes
+--------------------------
+QEMU binaries (build.sh output; identical copies in build tree):
+  /private/tmp/g1-qemu-work/out/qemu-system-x86_64
+  /private/tmp/g1-qemu-work/build/qemu-system-x86_64
+  size 28,579,056 bytes
+  sha256 312da6aee17fcff0b9bd57b05c58a62a6e58bcc773de5d8b5f60a7928a68e296
+  /private/tmp/g1-qemu-work/out/qemu-system-aarch64
+  /private/tmp/g1-qemu-work/build/qemu-system-aarch64
+  size 35,598,664 bytes
+  sha256 d4762e9255b8a77ed9d720ad4a31c84cc92e9a921b57ec67d60bfef4dbdd7616
+  LC_RPATH (both):
+    /private/tmp/g1-gfx-prefix/Frameworks
+    /private/tmp/g1-gfx-prefix/lib
+    /opt/local/lib
+  Ad-hoc signed with com.apple.security.hypervisor entitlement; re-signing is done by
+  QEMU's build tooling (codesign -d --entitlements :- shows the hypervisor key).
+
+vhost-user-gpu backend:
+  /private/tmp/g1-qemu-work/build/contrib/vhost-user-gpu/vhost-user-gpu
+  /private/tmp/g1-qemu-work/out/vhost-user-gpu
+  size 907,648 bytes
+  sha256 6da3f9a5f5d14555f5ec3f00b5a7ee7bfd80a9b030d2df927b7bc38c2f1292d6
+
+Dependency prefix: /private/tmp/g1-gfx-prefix
+  lib/libepoxy.0.dylib             (utmapp/libepoxy bf98587..., EGL enabled, ANGLE framework loader)
+  lib/libvirglrenderer.1.dylib     (utmapp/virglrenderer dd0652b, 1.3.0, venus+neptune)
+  lib/libgbm.dylib                 (G1 shim, linear shared buffers)
+  lib/librutabaga_gfx_ffi.dylib    (magma-gpu/rutabaga_gfx 481477d, -Dfeatures=gfxstream -Dffi=true)
+  libexec/virgl_render_server      (virglrenderer process-mode server)
+  lib/pkgconfig/{epoxy,virglrenderer,gbm,vulkan,rutabaga_gfx_ffi}.pc
+gfxstream prefix: /private/tmp/g1-gfxstream-prefix
+  lib/libgfxstream_backend.0.dylib (google/gfxstream d13e5bf, host build, decoders=gles,vulkan,composer)
+    sha256 c5b6843af373f77c02cd9c3d4870eece6db5fc24b3b13ed65347c1568a737daf
+  lib/pkgconfig/gfxstream_backend.pc
+
+Patches:
+  qemu-11.1.3-darwin-gpu-vhost.patch (verified patch -p1 --dry-run on pristine qemu-11.1.3;
+    includes EGL/display/vhost fixes and HVF blob mapping without HV_MEMORY_EXEC)
+  patches/virglrenderer-1.3.0-darwin.patch
+  patches/gfxstream-darwin.patch (host/gles_compat.h + MoltenVK image/buffer external-memory
+    handle types + image-aware external-memory transforms)
+  patches/mesa-26.3.2-zig-version-script.patch (Mesa Vulkan linked version-script form for zig)
+Scripts: sh -n build.sh build-deps.sh build-frameworks.sh build-guest-gfxstream.sh
+  guest/make_gfxstream_payload.sh -> ok; guest probes + perf_g1.py py_compile -> ok.
+QEMU multi-architecture build was run through build.sh successfully:
+  targets x86_64-softmmu,aarch64-softmmu; BUILD_SH_FINAL_RC=0 (log logs/qemu-build.log)
+  build.sh creates lib64/vulkan/libvulkan.dylib symlinks for both build dir and $OUT
+  (pointing at /private/tmp/g1-gfx-prefix/Frameworks/vulkan.1.framework/Versions/A/vulkan.1).
+Source-built frameworks (repo sclereid/docs/sclereid/g1/qemu-custom/frameworks, installed to
+/private/tmp/g1-gfx-prefix/Frameworks; manifest frameworks/MANIFEST.txt):
+  EGL.framework, GLESv2.framework, vulkan.1.framework, MoltenVK.framework (x86_64 slices)
+  ICD JSON: /private/tmp/g1-gfx-prefix/share/vulkan/icd.d/MoltenVK_icd.json
+Guest gfxstream ICD (built by build-guest-gfxstream.sh):
+  sclereid/docs/sclereid/g1/qemu-custom/guest/icd/libvulkan_gfxstream.so
+  2,691,496 bytes; sha256 25077aa10bc1b1781ec37bbd5173ad70fd9a17f57683b10ede26c36baa57fc9f
+  + gfxstream_icd.json + gfxstream_probe
+
+2. QEMU capability / feature verification
+-----------------------------------------
+$ qemu-system-x86_64 --version
+QEMU emulator version 11.1.3
+
+$ qemu-system-x86_64 -display help
+Available display backend types:
+none
+gtk
+sdl
+egl-headless
+cocoa
+
+$ qemu-system-x86_64 -device help | grep -E 'virtio-gpu-gl-pci|vhost-user-gpu|virtio-gpu-rutabaga'
+name "vhost-user-gpu", bus virtio-bus
+name "vhost-user-gpu-pci", bus PCI
+name "virtio-gpu-gl-pci", bus PCI, alias "virtio-gpu-gl"
+name "virtio-gpu-rutabaga-device", bus virtio-bus
+name "virtio-gpu-rutabaga-pci", bus PCI, alias "virtio-gpu-rutabaga"
+
+$ qemu-system-x86_64 -device virtio-gpu-gl-pci,help | grep -E 'blob|hostmem|venus'
+  blob=<bool>            - on/off (default: off)
+  hostmem=<size>         -  (default: 0)
+  max_hostmem=<size>     -  (default: 268435456)
+  venus=<bool>           - on/off (default: off)
+
+$ qemu-system-x86_64 -device virtio-gpu-rutabaga-pci,help | grep -E 'gfxstream|blob|hostmem|venus'
+  blob=<bool>            - on/off (default: off)
+  gfxstream-vulkan=<bool> - on/off (default: off)
+  hostmem=<size>         -  (default: 0)
+  max_hostmem=<size>     -  (default: 268435456)
+  virtio-backend=<child<virtio-gpu-rutabaga-device>>
+  x-gfxstream-composer=<bool> - on/off (default: off)
+  x-gfxstream-gles=<bool> - on/off (default: off)
+
+$ vhost-user-gpu --print-capabilities
+{
+  "type": "gpu",
+  "features": [
+    "render-node",
+    "virgl"
+  ]
+}
+
+QEMU configure/build facts:
+  virglrenderer 1.3.0 (Venus + Neptune) found; epoxy 1.5.10; GBM shim found;
+  rutabaga_gfx_ffi found; gfxstream_backend found; GTK 3.24.x, SDL 2.32.10,
+  Cocoa frameworks enabled; vhost-user enabled; contrib vhost-user-gpu built.
+  QEMU configure includes --enable-rutabaga-gfx.
+  QEMU target: x86_64-softmmu; qemu-system-x86_64 + vhost-user-gpu linked/merged.
+
+3. Display backend runtime checks
+---------------------------------
+Commands used (timeout 4s; QEMU stays alive on a display backend -> killed by timeout):
+  qemu-system-x86_64 -display cocoa -machine q35,accel=hvf -m 128M -S -monitor none -serial none -nodefaults
+  qemu-system-x86_64 -display gtk   -machine q35,accel=hvf -m 128M -S -monitor none -serial none -nodefaults
+  qemu-system-x86_64 -display sdl   -machine q35,accel=hvf -m 128M -S -monitor none -serial none -nodefaults
+Results:
+  cocoa: rc=137 (kept running until timeout; only harmless HVF svm warning)
+  gtk:   rc=137 (kept running until timeout; XQuartz DISPLAY available)
+  sdl:   rc=137 (kept running until timeout without DYLD_FRAMEWORK_PATH after LC_RPATH addition)
+  egl-headless: used for all VirGL/Venus/gfxstream QEMU probes below.
+
+4. VirGL (OpenGL ES via ANGLE/Metal) end-to-end
+-----------------------------------------------
+Guest probe (guest_repo.tar, virtio-gpu-gl-pci, -display egl-headless):
+  SER: EGL_RC=143
+  SER: EGL_DONE
+  COUNTS {'PIXELS': 353, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+Host: virglrenderer vrend on ANGLE OpenGL ES 3.0 / AMD Radeon Pro 5500M Metal.
+Log: /private/tmp/g1-gl-final.log
+
+5. Venus end-to-end (final clean rebuild)
+-----------------------------------------
+Host environment for QEMU:
+  VK_ICD_FILENAMES=/private/tmp/g1-gfx-prefix/share/vulkan/icd.d/MoltenVK_icd.json
+  VK_DRIVER_FILES=/private/tmp/g1-gfx-prefix/share/vulkan/icd.d/MoltenVK_icd.json
+QEMU device: -display egl-headless -vga none
+  -device virtio-gpu-gl-pci,venus=on,blob=on,hostmem=256M,max_hostmem=512M
+Guest bundle: guest_venus.tar = guest_repo.tar + libvulkan_virtio.so (Mesa 26.3.2 edge),
+  libvulkan.so.1 (1.4.372), libdisplay-info.so.3, libudev.so.1, edge libwayland-client.so.0,
+  virtio_icd.x86_64.json (library_path=/tmp/bridge/libvulkan_virtio.so), vulkaninfo, venus_probe.
+venus_probe: compiled with zig cc -target x86_64-linux-musl, calls vkCreateInstance,
+  enumerates physical devices, creates VkDevice, VkBuffer, allocates/maps memory, checks bytes,
+  submits queue and vkQueueWaitIdle.
+
+Observed guest kernel:
+  [drm] Host memory window: 0xe0000000 +0x10000000
+  [drm] features: +virgl +edid +resource_blob +host_visible
+  [drm] features: +context_init
+  [drm] number of cap sets: 3
+  [drm] cap set 0: id 1, max-version 1, max-size 308
+  [drm] cap set 1: id 2, max-version 2, max-size 1408
+  [drm] cap set 2: id 4, max-version 0, max-size 160
+Observed vulkaninfo / venus_probe:
+  deviceName = Virtio-GPU Venus (AMD Radeon Pro 5500M)
+  deviceName = Virtio-GPU Venus (Intel(R) UHD Graphics 630)
+  VENUS dev 0 name=Virtio-GPU Venus (AMD Radeon Pro 5500M) api=1.1.334 type=2 vendor=0x1002 device=0x7340
+  VENUS dev 1 name=Virtio-GPU Venus (Intel(R) UHD Graphics 630) api=1.1.334 type=1 vendor=0x8086 device=0x3e9b
+  VENUS_PROBE_OK
+  VENUS_RC=0
+  VENUS_DONE
+Logs: /private/tmp/g1-venus-final.log, /private/tmp/g1-venus-final2.log (bundled frameworks)
+Run used SCLEREID_QEMU=/private/tmp/g1-qemu-build2/qemu-system-x86_64 (adoption override verified).
+
+Key fixes required for Venus:
+  - QEMU: disable VIRGL_HAS_MAP_FIXED on Apple; skip hostmem_background on Apple; use
+    subregion blob mapping so HVF memory listener maps the shared pages into the guest.
+  - virglrenderer: Darwin os_create_anonymous_file uses an unlinked regular temp file instead
+    of shm_open (HVF hv_vm_map rejects POSIX shm mapping with HV_ERROR; regular MAP_SHARED works).
+  - virglrenderer: set ring->monitor = true before starting ring monitor thread (avoids missed
+    VK_RING_STATUS_ALIVE_BIT_MESA / guest ring seqno wait abort).
+  - host Vulkan via MoltenVK (supports VK_EXT_external_memory_host used by virglrenderer Venus).
+
+6. vhost-user-gpu handshake and --virgl guest 3D rendering
+-----------------------------------------------------------
+Backend: vhost-user-gpu --virgl --socket-path=/tmp/g1-vgpu3d.sock
+QEMU:
+  -machine q35,accel=hvf,memory-backend=ram -m 1024M,slots=1,maxmem=2G
+  -object memory-backend-file,id=ram,size=1024M,mem-path=/private/tmp/g1-vugpu-ram,share=on
+  -display none -vga none
+  -chardev socket,id=vgpu,path=/tmp/g1-vgpu3d.sock
+  -device vhost-user-gpu-pci,chardev=vgpu
+Guest bundle: guest_repo.tar (Alpine 3.22.2, weston-simple-egl + dmabuf bridge).
+Final probe result (guest/probe_vhost_user_gpu.py; log /private/tmp/g1-vugpu3d-repo.log,
+backend /private/tmp/g1-vugpu3d-backend.log):
+  features: +virgl +edid -resource_blob -host_visible -context_init
+  number of cap sets: 2
+  cap set 0: id 1, max-version 1, max-size 308
+  cap set 1: id 2, max-version 2, max-size 1408
+  SER: EGL_RC=143
+  SER: EGL_DONE
+  COUNTS {'PIXELS': 355, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+Backend:
+  GL strings: version='OpenGL ES 3.0.0 (ANGLE 2.1.22612 git hash: 40dfb3a8bd65)'
+              renderer='ANGLE (ATI Technologies Inc., AMD Radeon Pro 5500M OpenGL Engine, OpenGL 4.1 ATI-5.5.20)'
+  gl_version 30 - es profile enabled
+  360 guest fences retired (FENCE 1..360); guest 3D commands include CTX_CREATE,
+  RESOURCE_CREATE_3D, SUBMIT_3D; RESOURCE_FLUSH/TRANSFER_TO_HOST_2D for the 2D scanout fallback.
+Host fixes required for vhost-user-gpu on Darwin:
+  - vhost-user-gpu virgl.c: external EGL display/GL context callbacks (EGL_DEFAULT_DISPLAY,
+    ES context, share root context, make_current) so virglrenderer rejects no longer abort.
+  - vhost-user-gpu virgl.c: 5 ms GLib timer calling virgl_renderer_poll() when
+    virgl_renderer_get_poll_fd() returns -1 (macOS has no eventfd sync thread); prevents guest
+    GPU fences from hanging.
+  - vhost-user-gpu virgl.c: fallback from dmabuf scanout to VHOST_USER_GPU_SCANOUT when
+    virgl_renderer_get_fd_for_texture() has no fd on Metal.
+  - vhost-user.c: skip optional kick injection when CONFIG_EVENTFD is absent; libvhost-user.c:
+    skip equivalent backend self-injection on non-Linux (Darwin event notifier is a pipe).
+  - Main guest RAM must be file-backed with share=on so QEMU can pass a backing fd to the
+    backend; otherwise the backend receives /dev/null fds and SET_VRING_ADDR fails with
+    Invalid vring_addr message.
+Note: with -display none, QEMU logs harmless "console doesn't support GL!" lines for 2D
+scanout updates; guest rendering is delivered through guest dmabuf bridge (355 pixels).
+
+7. gfxstream host backend, MoltenVK fix, and QEMU rutabaga_gfx integration
+--------------------------------------------------------------------------
+Built with: meson -Dgfxstream-build=host -Ddecoders=gles,vulkan,composer (vulkan-only is unsupported:
+FrameBuffer/ColorBuffer require host GLES; composer is required for renderControl_dec / guest commands).
+Library: /private/tmp/g1-gfxstream-prefix/lib/libgfxstream_backend.0.dylib (host build, shared).
+Required aliases: $GFXSTREAM_PREFIX/lib/{libvulkan,libEGL,libGLESv2}.dylib -> $G1_PREFIX/Frameworks.
+MoltenVK external-memory fix (patches/gfxstream-darwin.patch):
+  - MoltenVK accepts VK_EXTERNAL_MEMORY_HANDLE_TYPE_MTLTEXTURE_BIT_EXT for external images and
+    VK_EXTERNAL_MEMORY_HANDLE_TYPE_MTLBUFFER_BIT_EXT for buffers/memory, but rejects MTLHEAP.
+  - gfxstream now returns MTLTEXTURE for image handle creation/query, MTLBUFFER for buffer and
+    memory export/import (vkGetMemoryMetalHandleEXT / VkImportMemoryMetalHandleInfoEXT), and
+    passes an image-aware flag through external-memory transforms.
+Host probe (guest/gfxstream_probe.c, binary /private/tmp/gfxstream_probe2; flags 57
+(Vulkan path); log /private/tmp/g1-gfxstream-probe-final.log):
+  GFXSTREAM_SYMBOLS_OK
+  CAPSET 0..5 listed; CAPSET 3 ver=999 size=120
+  GFX:[vk_common_operations.cpp(1200)] Selecting Vulkan device: AMD Radeon Pro 5500M, Version: 1.1.334
+  GFX:[vk_common_operations.cpp(1204)] Using Vulkan externalMemoryMode: Metal for VkEmulation
+  GFX:[virtio_gpu_gfxstream_renderer.cpp(906)] Gfxstream initialized successfully!
+  GFXSTREAM_INIT_RC=0
+  GFXSTREAM_METRICS_RC=0 threads=1
+  (Previously failed with: VK_ERROR_FEATURE_NOT_PRESENT: vkCreateImage(): Only Metal and host
+  external memory handle types are supported; Failed to create Vulkan image for ColorBuffer -1.)
+
+QEMU rutabaga_gfx integration:
+  Built rutabaga_gfx_ffi from magma-gpu/rutabaga_gfx 481477d with
+    meson -Dfeatures=gfxstream -Dffi=true --prefix=/private/tmp/g1-gfx-prefix
+  QEMU built with --enable-rutabaga-gfx; virtio-gpu-rutabaga-pci links librutabaga_gfx_ffi.dylib.
+  QEMU device command (repo probe guest/probe_gfxstream_qemu.py; PYTHONPATH=/private/tmp/g1-py):
+    -display egl-headless -vga none -m 1024M,slots=1,maxmem=2G
+    -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M
+  Host environment:
+    VK_ICD_FILENAMES=/private/tmp/g1-gfx-prefix/share/vulkan/icd.d/MoltenVK_icd.json
+    VK_DRIVER_FILES=/private/tmp/g1-gfx-prefix/share/vulkan/icd.d/MoltenVK_icd.json
+  Final runtime log (/private/tmp/g1-rutabaga-guest-repo.log):
+    Gfxstream Renderer Version: Meson Build
+    GuestVulkanOnly: enabled; HostComposition: enabled; Vulkan: enabled
+    Gfxstream initialized successfully!
+    DIAG: [drm] features: +virgl +edid +resource_blob +host_visible
+    DIAG: [drm] features: +context_init
+    DIAG: [drm] number of cap sets: 1
+    DIAG: [drm] cap set 0: id 3, max-version 0, max-size 120
+    DIAG: [drm] Initialized virtio_gpu 0.1.0 for 0000:00:03.0 on minor 0
+    DIAG: DIAG_DONE
+    RUTABAGA_PROBE_RC=0
+  Guest kernel recognition of gfxstream capset 3 is verified; guest-space gfxstream Vulkan
+  rendering is additionally verified in section 10 with the self-built Mesa 26.3.2 ICD.
+
+8. Graft / Sclereid adoption
+----------------------------
+GraftCore:
+  Sources/GraftCore/Support/CustomQEMU.swift — resolves GRAFT_QEMU, SCLEREID_QEMU,
+    UserDefaults graft.qemuPath, then bundled Resources/qemu/qemu-system-x86_64;
+    prepends directory to PATH and sets GRAFT_QEMU.
+  EnvironmentManager.runColimaStart(vmType: "qemu") uses CustomQEMU when resolved.
+  LauncherScriptBuilder includes QEMU_PATH/QEMU_DIR and exports PATH/GRAFT_QEMU; vz path unchanged.
+  $ swift test --filter CustomQEMUTests
+    Executed 3 tests, with 0 failures (0 unexpected)
+Sclereid Python probes (docs/sclereid/m0,sclereid-m1-*,sclereid-m2.py): all use
+  _qemu() = SCLEREID_QEMU or GRAFT_QEMU or qemu-system-x86_64; all py_compile clean.
+  guest/probe_venus.py, guest/probe_gfxstream_qemu.py and guest/probe_vhost_user_gpu.py use
+  the same override and were run successfully with SCLEREID_QEMU/GRAFT_QEMU.
+
+9. Limitations / follow-ups
+---------------------------
+- Frameworks (`frameworks/EGL.framework`, `GLESv2.framework`, `vulkan.1.framework`,
+  `MoltenVK.framework`) are rebuilt from source by `build-frameworks.sh` as x86_64 slices
+  (manifest hashes in section 11A); they are installed into `$G1_PREFIX/Frameworks` and
+  all runtime loading uses that prefix path.
+- QEMU builds x86_64-softmmu and aarch64-softmmu; aarch64 is verified by version,
+  display/device availability, and a TCG `virt` launch/exit smoke test (section 11B).
+  Full guest GPU suites are x86_64/HVF only.
+- gfxstream host backend, ColorBuffer path, QEMU rutabaga_gfx integration, capset 3
+  advertisement, and guest-side Mesa gfxstream Vulkan ICD draw/readback are verified.
+- vhost-user-gpu --virgl guest 3D rendering verified; headless test uses -display none and
+  logs harmless QEMU "console doesn't support GL!" messages.
+- GTK display uses local GTK/Quartz runtime; Cocoa and SDL use native/host backends.
+
+10. Final hardening verification (2026-12-21, later run)
+--------------------------------------------------------
+A. Self-contained frameworks (no external app framework path)
+  Repo bundle: sclereid/docs/sclereid/g1/qemu-custom/frameworks/
+    EGL.framework, GLESv2.framework, vulkan.1.framework, MoltenVK.framework
+  build-deps.sh installs them to /private/tmp/g1-gfx-prefix/Frameworks and writes
+    /private/tmp/g1-gfx-prefix/share/vulkan/icd.d/MoltenVK_icd.json
+    (library_path=../../../Frameworks/MoltenVK.framework/Versions/Current/MoltenVK).
+  Rebuilt dependency stack (logs/build-deps.log, /private/tmp/g1-build-deps-final.log):
+    BUILD_DEPS_FINAL_RC=0 (integrated build; also ran guest gfxstream ICD step)
+    libvirglrenderer.1.dylib LC_RPATH=/private/tmp/g1-gfx-prefix/Frameworks
+    QEMU/vhost-user-gpu LC_RPATH=/private/tmp/g1-gfx-prefix/Frameworks and prefix/lib
+    nm -u libgfxstream_backend.0.dylib: renderControl_decoder resolved (composer decoder).
+  Rebuilt QEMU (log logs/qemu-build.log; multi-target final build):
+    BUILD_SH_FINAL_RC=0
+    qemu-system-x86_64 sha256 312da6aee17fcff0b9bd57b05c58a62a6e58bcc773de5d8b5f60a7928a68e296
+    qemu-system-aarch64 sha256 d4762e9255b8a77ed9d720ad4a31c84cc92e9a921b57ec67d60bfef4dbdd7616
+    vhost-user-gpu sha256 6da3f9a5f5d14555f5ec3f00b5a7ee7bfd80a9b030d2df927b7bc38c2f1292d6
+  Runtime framework load proof (DYLD_PRINT_LIBRARIES=1 in guest gfxstream probe log):
+    /private/tmp/g1-gfx-prefix/Frameworks/EGL.framework/Versions/A/EGL
+    /private/tmp/g1-gfx-prefix/Frameworks/GLESv2.framework/Versions/A/GLESv2
+    /private/tmp/g1-gfx-prefix/Frameworks/vulkan.1.framework/Versions/A/vulkan.1
+    /private/tmp/g1-gfx-prefix/Frameworks/MoltenVK.framework/Versions/A/MoltenVK
+    external_app_path_count=0
+
+B. Guest-side gfxstream Vulkan ICD (Mesa 26.3.2 cross-build)
+  Script: build-guest-gfxstream.sh (also invoked by build-deps.sh unless
+    G1_SKIP_GUEST_ICD=1)
+  Cross build: zig cc/c++ -target x86_64-linux-musl; Alpine libdrm 2.4.134
+    headers/runtime + vulkan-loader 1.4.372 in musl sysroot; Mesa 26.3.2 with
+    src/vulkan/meson.build version-script patch; -Dvulkan-drivers=gfxstream only.
+  Log: logs/guest-gfxstream-icd-build.log (/private/tmp/g1-guest-gfxstream-build.log)
+  Outputs: guest/icd/libvulkan_gfxstream.so (2.69 MiB, stripped), gfxstream_icd.json,
+    gfxstream_probe. Payload assembled by guest/make_gfxstream_payload.sh into
+    $S/guest_gfxstream.tar.
+  Probe: python3 sclereid/docs/sclereid/g1/qemu-custom/guest/probe_gfxstream_guest.py
+    (log logs/guest-gfxstream-vulkan.log, /private/tmp/g1-gfxstream-guest-final.log)
+  Guest output:
+    deviceName = Virtio-GPU GFXStream (AMD Radeon Pro 5500M)
+    driverName = gfxstream (MoltenVK)
+    driverInfo = Mesa 26.3.2
+    Vulkan Instance Version: 1.4.372
+    GFXSTREAM_GUEST instver r=0 ver=1.4.372
+    GFXSTREAM_GUEST createInstance r=0
+    GFXSTREAM_GUEST enumDevices r=0 n=1
+    GFXSTREAM_GUEST createDevice r=0
+    GFXSTREAM_GUEST createImage r=0
+    GFXSTREAM_GUEST allocateImageMemory r=0 size=16384
+    GFXSTREAM_GUEST createBuffer r=0
+    GFXSTREAM_GUEST allocateBufferMemory r=0 size=16384
+    GFXSTREAM_GUEST queueSubmit r=0
+    GFXSTREAM_GUEST waitFence r=0
+    GFXSTREAM_GUEST pixel0=64,128,192,255 pixel1=64,128,192,255
+    GFXSTREAM_GUEST_PROBE_OK
+    GFXSTREAM_PROBE_RC=0
+  HVF fix required for guest gfxstream vkMapMemory:
+    QEMU hvf_set_phys_mem mapped rutabaga host-visible "blob" subregions with
+    HV_MEMORY_EXEC; hv_vm_map failed HV_ERROR on non-executable heap pages. Patch omits
+    HV_MEMORY_EXEC for the "blob" memory region; guest image clear + copy + readback passes.
+  gfxstream host build requires -Ddecoders=gles,vulkan,composer; without composer,
+    RenderThread::main called unresolved renderControl_decoder_context_t::decode.
+
+C. Display backend launches (logs/display-*.log)
+  Command per backend: qemu-system-x86_64 -L <src>/pc-bios -machine q35,accel=hvf -cpu host
+    -m 256M -S -nodefaults -monitor none -serial none -display <backend>
+  All backends started with no DYLD_FRAMEWORK_PATH/DYLD_LIBRARY_PATH override, remained
+    alive after 3 seconds, and exited cleanly (exit_code=0) on SIGTERM:
+  display-cocoa.log: alive_after_3s=True, exit_code=0
+  display-gtk.log:   alive_after_3s=True, exit_code=0
+  display-sdl.log:   alive_after_3s=True, exit_code=0
+
+D. Re-verified guest GPU probes after the framework change
+  Venus (logs/guest-venus-vulkan.log, /private/tmp/g1-venus-final2.log):
+    deviceName = Virtio-GPU Venus (AMD Radeon Pro 5500M)
+    deviceName = Virtio-GPU Venus (Intel(R) UHD Graphics 630)
+    driverName = venus; driverInfo = Mesa 26.3.2
+    VENUS_PROBE_OK; VENUS_RC=0; VENUS_DONE
+  vhost-user-gpu --virgl (logs/vhost-user-gpu-3d.log, logs/vhost-user-gpu-backend.log):
+    SER: EGL_DONE
+    COUNTS {'PIXELS': 315, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+    backend: OpenGL ES 3.0.0 (ANGLE 2.1.22612) / AMD Radeon Pro 5500M; 315+ fences retired
+    (log contains 320 FENCE lines including queue teardown).
+
+E. Repository checks (all rc=0)
+  - sh -n build.sh build-deps.sh build-guest-gfxstream.sh guest/make_gfxstream_payload.sh
+  - python3 -m py_compile guest/probe_{venus,gfxstream_qemu,gfxstream_guest,vhost_user_gpu}.py
+  - patch -p1 --dry-run < qemu-11.1.3-darwin-gpu-vhost.patch (pristine QEMU 11.1.3)
+  - patch -p1 --dry-run < patches/gfxstream-darwin.patch (pristine gfxstream d13e5bf)
+  - patch -p1 --dry-run < patches/virglrenderer-1.3.0-darwin.patch (pristine virglrenderer dd0652b)
+  - patch -p1 --dry-run < patches/mesa-26.3.2-zig-version-script.patch (pristine Mesa 26.3.2)
+  - swift test --filter CustomQEMUTests: Executed 3 tests, with 0 failures (0 unexpected)
+  - git diff --check: rc=0
+
+11. G1 closeout: source frameworks, multiarch, performance (2026-12-22)
+------------------------------------------------------------------------
+A. Source-built frameworks
+  Script: build-frameworks.sh (clean build used default G1_FRAMEWORK_WORK=
+    /private/tmp/g1-framework-src and G1_FRAMEWORK_OUT=/private/tmp/g1-source-frameworks)
+  Build log: logs/framework-source-build.log; manifest: frameworks/MANIFEST.txt
+  Pinned inputs:
+    WebKit/ANGLE utmapp/WebKit ed78ab6e1a37f4f11583a0bd038f22ec91f3ff10
+    Vulkan-Headers v1.4.337; osy/Vulkan-Loader 6df86907be582927507637f3f6003ea58bc34517
+    utmapp/MoltenVK b5680e33d7dca891667adea0b4c35ffe905d1a66 + pinned externals
+    (cereal a56bad8, Vulkan-Headers 6aefb8e, SPIRV-Cross 84173e8, SPIRV-Headers
+    b824a46, SPIRV-Tools 262bdab, Vulkan-Tools 013058f, Volk 5966087)
+  Build results: MoltenVK/ANGLE ** BUILD SUCCEEDED ** / ** ARCHIVE SUCCEEDED **;
+    FRAMEWORK_BUILD_RC=0; cached rerun RC=0. WebKit git TLS EOF fell back to
+    GitHub tree/raw API for 3684 files.
+  Outputs (x86_64 slices; codesign --verify --deep --strict OK for all four):
+    eb4cd5e20861c01ac17f06219430cb810adea5d31cbe9faa418fb137c20bedc1  EGL.framework/Versions/A/EGL
+    5c54eaf4c0b90a6f17235b55a4d342945d3fce0af3d6f5f62339b213eb797984  GLESv2.framework/Versions/A/GLESv2
+    18c47ab06d19d6106e3c00201ec20cff1caf500fef0da1517a45b131bc450e52  vulkan.1.framework/Versions/A/vulkan.1
+    3b657dd6b7b0877150c5b68722fd031f9073f8f1817b54e735ae820039667769  MoltenVK.framework/Versions/A/MoltenVK
+  Installed to /private/tmp/g1-gfx-prefix/Frameworks via
+    G1_REFRESH_FRAMEWORKS=1 G1_SKIP_GUEST_ICD=1 JOBS=10 sh build-deps.sh -> RC=0
+  Host verification:
+    logs/framework-source-vulkan.log: instance_version=1.4.337; G1_VULKAN_OK devices=2 ok=2
+      (AMD Radeon Pro 5500M pixel 64,128,192,255; Intel UHD 630 pixel 64,128,191,255;
+       loader/MoltenVK loaded from /private/tmp/g1-gfx-prefix/Frameworks)
+    logs/framework-source-egl.log: ANGLE 2.1.22612 (git 40dfb3a8bd65); GLES 3.0.0;
+      pixel=64,128,191,255; EGL_SOURCE_OK
+    logs/framework-source-gfxstream-host.log: GFXSTREAM_SYMBOLS_OK; CAPSET 3 size=120;
+      Gfxstream initialized successfully!; GFXSTREAM_INIT_RC=0;
+      GFXSTREAM_METRICS_RC=0 threads=1
+    logs/framework-source-qemu-load.log: QEMU rutabaga device init loads vulkan.1,
+      EGL, GLESv2, MoltenVK from /private/tmp/g1-gfx-prefix/Frameworks and creates
+      CompositorVk.
+
+B. Multi-architecture QEMU build
+  build.sh defaults to QEMU_TARGETS=x86_64-softmmu,aarch64-softmmu and builds static
+    libfdt from QEMU's bundled U-Boot scripts/dtc/libfdt when the prefix lacks it.
+  Full build: QEMU_SKIP_DEPS=1 JOBS=6 QEMU_CONFIGURE_EXTRA=--disable-download sh build.sh
+    configured and compiled 1716 ninja steps for both system targets; final end-to-end
+    build.sh validation rerun: BUILD_SH_FINAL_RC=0 (log logs/qemu-build.log).
+  Outputs in /private/tmp/g1-qemu-work/out:
+    qemu-system-x86_64  28,579,056 bytes  sha256 312da6aee17fcff0b9bd57b05c58a62a6e58bcc773de5d8b5f60a7928a68e296
+    qemu-system-aarch64 35,598,664 bytes  sha256 d4762e9255b8a77ed9d720ad4a31c84cc92e9a921b57ec67d60bfef4dbdd7616
+    vhost-user-gpu        907,648 bytes  sha256 6da3f9a5f5d14555f5ec3f00b5a7ee7bfd80a9b030d2df927b7bc38c2f1292d6
+    LC_RPATH prefixes: /private/tmp/g1-gfx-prefix/Frameworks, prefix/lib, /opt/local/lib.
+  aarch64 smoke (logs/qemu-aarch64-smoke.log):
+    qemu-system-aarch64 --version -> QEMU emulator version 11.1.3 (rc=0)
+    -display help -> none, gtk, sdl, egl-headless, cocoa
+    -device help -> vhost-user-gpu-pci, virtio-gpu-gl-pci, virtio-gpu-rutabaga-pci
+    virt,accel=tcg -cpu cortex-a72 -m 256M -S -> alive_after_3s=True, exit_code=0.
+  Dependency stack rebuild log: logs/build-deps-rebuild.log (RC=0; guest ICD skipped
+  because guest/icd is prebuilt).
+
+C. Performance baseline (guest/perf_g1.py; logs/perf-*.log)
+  VirGL (virtio-gpu-gl-pci + egl-headless, ANGLE/Metal; weston-simple-egl 10 s):
+    EGL_PERF mode=virgl seconds=10 frames=593 fps=60.05 p50_ms=16.72 p95_ms=18.91
+      p99_ms=20.43 max_ms=22.10 render_wall_s=10.019
+    HOST_CPU qemu_cpu_s=1.960 qemu_cpu_pct=19.6
+  vhost-user-gpu --virgl:
+    EGL_PERF mode=vhost seconds=10 frames=589 fps=59.65 p50_ms=16.69 p95_ms=20.82
+      p99_ms=24.35 max_ms=48.17 render_wall_s=10.031
+    HOST_CPU qemu_cpu_s=1.690 (16.8%) backend_cpu_s=0.640 (6.4%) total 2.330 s (23.2%)
+  Venus (virtio-gpu-gl-pci,venus=on; 5000 submits):
+    VENUS_BENCH iters=5000 seconds=1.452358 ms_per_iter=0.290 iter_per_s=3442.7
+    HOST_CPU qemu_cpu_s=2.190 qemu_cpu_pct=91.2
+  gfxstream (virtio-gpu-rutabaga-pci; 5000 clear/copy/fence iterations):
+    GFXSTREAM_GUEST_BENCH iters=5000 seconds=3.980753 ms_per_iter=0.796 iter_per_s=1256.0
+    HOST_CPU qemu_cpu_s=5.900 qemu_cpu_pct=145.5 (multi-threaded)
+  Single-run baseline; EGL modes are swap-pacing limited near 60 Hz in the headless harness.
+
+D. Final checks (logs/final-checks.log, 2026-12-22)
+  sh -n build.sh build-deps.sh build-frameworks.sh build-guest-gfxstream.sh
+    guest/make_gfxstream_payload.sh -> SH_SYNTAX_OK
+  python3 -m py_compile guest/probe_{venus,gfxstream_qemu,gfxstream_guest,vhost_user_gpu}.py
+    guest/perf_g1.py -> PY_COMPILE_OK
+  patch dry-run on pristine sources:
+    patches/virglrenderer-1.3.0-darwin.patch -> VIRGL_PATCH_OK
+    patches/gfxstream-darwin.patch -> GFXSTREAM_PATCH_OK
+    (QEMU inline patches applied by build.sh, BUILD_SH_FINAL_RC=0;
+     patches/mesa-26.3.2-zig-version-script.patch dry-run recorded in section 10E)
+  swift test --filter CustomQEMUTests -> Executed 3 tests, with 0 failures (0 unexpected)
+  git diff --check -> GIT_DIFF_CHECK_RC=0
+
+E. Guest GPU compute / real-app validation (2026-12-22)
+  Arch Linux live 7.2.7 guest on the custom QEMU gfxstream device. See
+  g1-compute-evidence.txt for vulkaninfo, the self-written compute shader,
+  vkpeak, waifu2x-ncnn-vulkan and the Blender Cycles boundary results.

@@ -1,0 +1,145 @@
+G1 start evidence (2026-12-20, Intel i9-9980HK / macOS 14.8.9 / QEMU 11.1.3 HVF, Alpine 3.22.2, Mesa 25.1.9, Weston 14.0.2)
+
+Host/G1 boundary checks:
+  sw_vers=14.8.9 arch=x86_64
+  qemu-system-x86_64 11.1.3; -device help: virtio-gpu-device, virtio-gpu-pci only
+  -device virtio-gpu-gl-pci,help: Device 'virtio-gpu-gl-pci' not found
+  vulkaninfo: none; no /opt/local or /usr/local libvulkan
+  bundled frameworks: MoltenVK.framework + virglrenderer.1.framework present
+
+Live EGL probe with Sclereid bridge (shared-popup, M2_DMABUF=1, M2_OUTPUT_SCALE=1, weston-simple-egl, 6 s timeout):
+  Bridge logs: M2_DMABUF READY v4 main_device=/dev/dri/card0; FEEDBACK default/surface XRGB8888 LINEAR
+
+[1] default Mesa (no override), weston-simple-egl:
+  SER: libEGL debug: using driver virtio_gpu for 6
+  SER: libEGL warning: egl: failed to create dri2 screen
+  SER: libEGL warning: egl: failed to create dri2 screen
+  SER: [3587882.901] {mesa egl surface queue}  -> wl_shm_pool#19.create_buffer(new id wl_buffer#20, 0, 250, 250, 1000, 0)
+  SER: M2_DMABUF READY v4 main_device=/dev/dri/card0
+  SER: M2_DMABUF FEEDBACK default XRGB8888 LINEAR
+  SER: M2_DMABUF FEEDBACK default XRGB8888 LINEAR
+  COUNTS {'PIXELS': 346, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+  (0 M2_DMABUF IMPORT; 346 PIXELS arrived over SHM; ARGB8888/SHM format 0)
+
+[2] default Mesa, weston-simple-egl -o (opaque):
+  SER: libEGL debug: using driver virtio_gpu for 6
+  SER: libEGL warning: egl: failed to create dri2 screen
+  SER: libEGL warning: egl: failed to create dri2 screen
+  SER: [4110947.336] {mesa egl surface queue}  -> wl_shm_pool#19.create_buffer(new id wl_buffer#20, 0, 250, 250, 1000, 1)
+  COUNTS {'PIXELS': 343, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+  (still SHM; XRGB8888/SHM format 1; 0 DMA-BUF imports)
+
+[3] MESA_LOADER_DRIVER_OVERRIDE=kms_swrast, weston-simple-egl -o:
+  SER: libEGL debug: No DRI config supports native format PIPE_FORMAT_B8G8R8A8_UNORM
+  SER: KMS: DRM_IOCTL_MODE_CREATE_DUMB failed: Permission denied
+  SER: KMS: DRM_IOCTL_MODE_CREATE_DUMB failed: Permission denied
+  SER: libEGL debug: EGL user error 0x3003 (EGL_BAD_ALLOC) in eglMakeCurrent: failed to allocate color buffer
+  COUNTS {'PIXELS': 0, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+  (renderD128 CREATE_DUMB returns EACCES; no create_params/create_immed; 0 PIXELS)
+
+[4] kms_swrast -o with guest /dev/dri/renderD128 temporarily pointing to card0, plus strace:
+  SER: libEGL debug: EGL user error 0x3003 (EGL_BAD_ALLOC) in eglSwapBuffers: dri2_swap_buffers
+  SER: M2_DMABUF READY v4 main_device=/dev/dri/card0
+  SER: M2_DMABUF FEEDBACK default XRGB8888 LINEAR
+  SER: M2_DMABUF FEEDBACK surface XRGB8888 LINEAR
+  SER: 2266  open("/dev/dri/renderD128", O_RDWR|O_LARGEFILE|O_CLOEXEC) = 6
+  SER: 2266  ioctl(7, DRM_IOCTL_GET_CAP, 0x7fff05ed8f40) = 0
+  SER: 2266  ioctl(7, DRM_IOCTL_MODE_CREATE_DUMB, 0x7fff05ed92a0) = 0
+  SER: 2266  ioctl(7, DRM_IOCTL_MODE_MAP_DUMB, 0x7fff05ed9730) = 0
+  SER: 2266  ioctl(7, DRM_IOCTL_MODE_CREATE_DUMB, 0x7fff05ed96f0) = 0
+  SER: 2266  ioctl(7, DRM_IOCTL_MODE_MAP_DUMB, 0x7fff05ed9730) = 0
+  COUNTS {'PIXELS': 0, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+  (CREATE_DUMB/MAP_DUMB now succeed; no DRM_IOCTL_PRIME_HANDLE_TO_FD in trace; no zwp_linux_buffer_params create_params/create_immed; eglSwapBuffers returns EGL_BAD_ALLOC; no PIXELS)
+
+Interpretation: the bridge global/feedback is visible and bound by Mesa, but no stock non-SHM EGL buffer reaches the bridge. Default driver selection attempts virtio_gpu (no virgl capset), falls back to swrast/SHM. kms_swrast is blocked at CREATE_DUMB on the render node; switching to card0 gets dumb alloc/map but Mesa still fails in eglSwapBuffers before any PRIME fd export or Wayland buffer-params request. Mesa 25.1.9 source (platform_wayland.c create_wl_buffer/dri2_swap_buffers; dri2.c dri2_query_image): create_wl_buffer only reaches zwp_linux_buffer_params when the image modifier is explicitly advertised by feedback (or wl_drm is available); otherwise it returns NULL -> EGL_BAD_ALLOC.
+
+[5] Diagnostic scratch bridge only (not in repo): feedback advertises LINEAR + INVALID, kms_swrast -o with renderD128 redirected to card0:
+  SER: {mesa egl display queue} -> zwp_linux_dmabuf_v1#11.create_params(new id zwp_linux_buffer_params_v1#20)
+  SER: {mesa egl surface queue} -> zwp_linux_buffer_params_v1#20.add(fd 10, 0, 0, 1024, 16777215, 4294967295)
+  SER: {mesa egl surface queue} -> zwp_linux_buffer_params_v1#20.create_immed(new id wl_buffer#21, 250, 250, 875713112, 0)
+  SER: {mesa egl surface queue} -> wl_surface#12.attach(wl_buffer#21, 0, 0)
+  SER: M2_DMABUF FEEDBACK default XRGB8888 LINEAR+INVALID
+  SER: M2_DMABUF FEEDBACK surface XRGB8888 LINEAR+INVALID
+  SER: M2_DMABUF format=34325258 flags=0 modifier=00ffffffffffffff
+  SER: M2_DMABUF reject: requires XRGB8888, explicit LINEAR and no flags
+  SER: wl_display#1.error(nil, 4, "requires XRGB8888, explicit LINEAR and no flags")
+
+Confirmed root cause of the kms_swrast pre-submit failure: its dumb-buffer image reports modifier DRM_FORMAT_MOD_INVALID (0x00ffffffffffffff), while the checked-in bridge advertises only explicit LINEAR and rejects INVALID. Mesa refuses to create a wl_buffer when its modifier is not advertised, so the stock bridge path stops at EGL_BAD_ALLOC; when INVALID is advertised diagnostically, Mesa emits create_params/add/create_immed with XRGB8888 + 250x250 + stride 1024 and INVALID modifier, which the bridge then rejects with protocol error 4. This is a modifier-contract mismatch, not a missing bridge import path.
+
+Host Metal probe (docs/sclereid/g1/g1-metal.swift):
+G1_METAL default=nil devices=2
+G1_METAL_DEVICE name=Intel(R) UHD Graphics 630 lowPower=true unified=true metal3=true counters=[timestamp,statistic,stageutilization]
+G1_METAL_DEVICE_OK name=Intel(R) UHD Graphics 630 compute=1024 render=191 gpu_ms=0.0244 counters=3
+G1_METAL_DEVICE name=AMD Radeon Pro 5500M lowPower=false unified=false metal3=true counters=[timestamp,stageutilization,statistic]
+G1_METAL_DEVICE_OK name=AMD Radeon Pro 5500M compute=1024 render=191 gpu_ms=0.0382 counters=3
+G1_METAL_OK devices=2
+
+Follow-up implementation and end-to-end evidence (2026-12-20, checked-in bridge + fixture):
+
+Bridge changes:
+- sclereid-m2-dmabuf.h: feedback format table and surface/default feedback advertise
+  XRGB8888 and ARGB8888 with LINEAR + DRM_FORMAT_MOD_INVALID. INVALID is accepted
+  only after validation: bridge /dev/dri/card0 is virtio_gpu with
+  VIRTGPU_PARAM_3D_FEATURES == 0; plane offset == 0; PRIME_FD_TO_HANDLE +
+  VIRTGPU_RESOURCE_INFO succeed with res_handle != 0, blob_mem == 0 and
+  size >= height * stride; existing 4bpp stride, fd bounds and DMA_BUF sync checks
+  still apply. GEM handle from PRIME_FD_TO_HANDLE is closed after the check.
+- sclereid-m2-shared.h: DMA-BUF wl_buffer format is taken from the imported plane
+  format; XRGB8888 still forces alpha 255, ARGB8888 preserves source alpha.
+
+[6] Repo bridge + stock weston-simple-egl -o, kms_swrast with guest renderD128 -> card0:
+  SER: M2_DMABUF READY v4 main_device=/dev/dri/card0 validation=virtio_gpu-cpu
+  SER: M2_DMABUF FEEDBACK default XRGB8888+ARGB8888 LINEAR+INVALID
+  SER: M2_DMABUF FEEDBACK surface XRGB8888+ARGB8888 LINEAR+INVALID
+  SER: M2_DMABUF INVALID_VERIFIED res=3 size=262144 blob_mem=0 stride=1024
+  SER: M2_DMABUF IMPORT buffer=21 XRGB8888 INVALID_VERIFIED 250x250 offset=0 stride=1024
+  SER: ...
+  COUNTS {'PIXELS': 345, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+  (all 345 PIXELS; 0 SHM fallback; timeout SIGTERM EGL_RC=143)
+
+[7] Repo bridge + stock weston-simple-egl (default ARGB, no -o), same kms_swrast setup:
+  SER: M2_DMABUF FEEDBACK default XRGB8888+ARGB8888 LINEAR+INVALID
+  SER: M2_DMABUF INVALID_VERIFIED res=3 size=262144 blob_mem=0 stride=1024
+  SER: M2_DMABUF IMPORT buffer=20 ARGB8888 INVALID_VERIFIED 250x250 offset=0 stride=1024
+  SER: M2_DMABUF IMPORT buffer=19 ARGB8888 INVALID_VERIFIED 250x250 offset=0 stride=1024
+  SER: ...
+  COUNTS {'PIXELS': 345, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+  (all 345 PIXELS; ARGB8888 DMA-BUF path)
+
+[8] Repo bridge + docs/sclereid/g1/g1-egl-popup.c, kms_swrast, real AppKit window --menu-host:
+  guest: OPEN 65537
+  guest: PIXELS 65537 1 0 64 48 1
+  host: PARENT_OK
+  guest: POPUP 65538 65537 44 20 32 24
+  guest: PIXELS 65538 1 1 32 24 1
+  host: POPUP_OK outside=288
+  host: MOVE_OK outside=288
+  host: CLOSE_OK
+  guest: CLOSED 65538
+  guest: CLOSED 65537
+  EGL_POPUP_HOST_OK
+  SER: EGL_RC=0
+  SER: G1_EGL_PARENT_OK 64x48
+  SER: G1_EGL_POPUP_OK 32x24 ARGB
+  SER: G1_EGL_POPUP_EXIT
+  SER: M2_DMABUF READY v4 main_device=/dev/dri/card0 validation=virtio_gpu-cpu
+  SER: M2_DMABUF INVALID_VERIFIED res=3 size=16384 blob_mem=0 stride=256
+  SER: M2_DMABUF IMPORT buffer=13 XRGB8888 INVALID_VERIFIED 64x48 offset=0 stride=256
+  SER: M2_DMABUF DAX_RELEASE surface=65537 seq=1 slot=0 64x48 SYNC_START_END_READ
+  SER: M2_DMABUF INVALID_VERIFIED res=4 size=16384 blob_mem=0 stride=256
+  SER: M2_DMABUF IMPORT buffer=19 ARGB8888 INVALID_VERIFIED 32x24 offset=0 stride=256
+  SER: M2_DMABUF DAX_RELEASE surface=65538 seq=1 slot=1 32x24 SYNC_START_END_READ
+  SER: EGL_DONE
+  host tail: CLEANUP_OK
+  ERR []
+
+  DAX raw pixel checks in the host probe:
+  - parent (64x48): every BGRA byte = 00 00 ff ff (XRGB8888 alpha forced 255)
+  - popup (32x24): every BGRA byte = 00 80 00 80 (ARGB8888 alpha 128 preserved)
+  - popup protocol create_immed format = 875713089 = DRM_FORMAT_ARGB8888
+    (0x34325241); parent format = 875713112 = DRM_FORMAT_XRGB8888 (0x34325258).
+
+Scope boundary: INVALID is not treated as LINEAR. It remains rejected whenever the
+bridge card0 driver is not virtio_gpu, 3D features are enabled, the resource is a
+blob (blob_mem != 0), res_handle is zero, offset is non-zero, or size is smaller
+than height * stride. Explicit LINEAR stays supported independently of this path.

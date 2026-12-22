@@ -1,0 +1,542 @@
+--- a/accel/hvf/hvf-all.c
++++ b/accel/hvf/hvf-all.c
+@@ -124,7 +124,12 @@
+         return;
+     }
+ 
+-    flags = HV_MEMORY_READ | HV_MEMORY_EXEC | (writable ? HV_MEMORY_WRITE : 0);
++    /* Host-visible rutabaga blobs are ordinary heap mappings; HVF rejects
++     * HV_MEMORY_EXEC when the underlying host pages are not executable. */
++    flags = HV_MEMORY_READ | (writable ? HV_MEMORY_WRITE : 0);
++    if (g_strcmp0(memory_region_name(area), "blob") != 0) {
++        flags |= HV_MEMORY_EXEC;
++    }
+     mem = memory_region_get_ram_ptr(area) + section->offset_within_region;
+ 
+     trace_hvf_vm_map(gpa, size, mem, flags,
+--- a/ui/egl-helpers.c
++++ b/ui/egl-helpers.c
+@@ -490,7 +490,7 @@
+ 
+ /* ---------------------------------------------------------------------- */
+ 
+-#if defined(CONFIG_X11) || defined(CONFIG_GBM) || defined(WIN32)
++#if defined(CONFIG_X11) || defined(CONFIG_GBM) || defined(WIN32) || defined(__APPLE__)
+ 
+ /*
+  * Taken from glamor_egl.h from the Xorg xserver, which is MIT licensed
+@@ -528,7 +528,7 @@
+     /* In practise any EGL 1.5 implementation would support the EXT extension */
+     if (epoxy_has_egl_extension(NULL, "EGL_EXT_platform_base")) {
+         if (platform != 0) {
+-            dpy = eglGetPlatformDisplayEXT(platform, native, NULL);
++            dpy = eglGetPlatformDisplayEXT(platform, (void *)(uintptr_t)native, NULL);
+         }
+     }
+ 
+@@ -596,7 +596,17 @@
+ 
+     qemu_egl_mode = gles ? DISPLAY_GL_MODE_ES : DISPLAY_GL_MODE_CORE;
+     return 0;
++}
++
++#ifdef __APPLE__
++static int qemu_egl_init_dpy_apple(EGLNativeDisplayType dpy, DisplayGLMode mode)
++{
++    if (mode == DISPLAY_GL_MODE_ON) {
++        mode = DISPLAY_GL_MODE_ES;
++    }
++    return qemu_egl_init_dpy(dpy, 0, mode);
+ }
++#endif
+ 
+ #endif
+ 
+@@ -718,11 +728,21 @@
+         error_setg(errp, "egl: egl_init_ctx failed");
+         return false;
+     }
+-#elif defined(CONFIG_GBM)
++#elif defined(CONFIG_GBM) && !defined(__APPLE__)
+     if (egl_rendernode_init(rendernode, mode) < 0) {
+         error_setg(errp, "egl: render node init failed");
+         return false;
+     }
++#elif defined(__APPLE__)
++    if (qemu_egl_init_dpy_apple(EGL_DEFAULT_DISPLAY, mode) < 0) {
++        error_setg(errp, "egl: init failed");
++        return false;
++    }
++    qemu_egl_rn_ctx = qemu_egl_init_ctx();
++    if (!qemu_egl_rn_ctx) {
++        error_setg(errp, "egl: egl_init_ctx failed");
++        return false;
++    }
+ #endif
+ 
+     if (!qemu_egl_rn_ctx) {
+--- a/ui/meson.build
++++ b/ui/meson.build
+@@ -110,7 +110,7 @@
+ if opengl.found()
+   egl_headless_ss = ss.source_set()
+   egl_headless_ss.add(when: [opengl, pixman],
+-                      if_true: [files('egl-headless.c'), gbm])
++                      if_true: files('egl-headless.c'))
+   ui_modules += {'egl-headless' : egl_headless_ss}
+ endif
+ 
+--- a/meson.build
++++ b/meson.build
+@@ -1416,7 +1416,7 @@
+ 
+ virgl = not_found
+ 
+-have_vhost_user_gpu = have_tools and host_os == 'linux' and pixman.found()
++have_vhost_user_gpu = have_tools and pixman.found()
+ if not get_option('virglrenderer').auto() or have_system or have_vhost_user_gpu
+   virgl = dependency('virglrenderer',
+                      method: 'pkg-config',
+@@ -3456,7 +3456,7 @@
+ endif
+ 
+ vhost_user = not_found
+-if host_os == 'linux' and have_vhost_user
++if have_vhost_user
+   libvhost_user = subproject('libvhost-user')
+   vhost_user = libvhost_user.get_variable('vhost_user_dep')
+ endif
+@@ -4541,11 +4541,13 @@
+              install: true)
+ 
+   if have_vhost_user
+-    subdir('contrib/vhost-user-blk')
+-    subdir('contrib/vhost-user-bridge')
++    if host_os == 'linux'
++      subdir('contrib/vhost-user-blk')
++      subdir('contrib/vhost-user-bridge')
++      subdir('contrib/vhost-user-input')
++      subdir('contrib/vhost-user-scsi')
++    endif
+     subdir('contrib/vhost-user-gpu')
+-    subdir('contrib/vhost-user-input')
+-    subdir('contrib/vhost-user-scsi')
+   endif
+ 
+   if host_os == 'linux'
+--- a/hw/display/virtio-gpu-gl.c
++++ b/hw/display/virtio-gpu-gl.c
+@@ -142,7 +142,7 @@
+     g->parent_obj.conf.flags |= 1 << VIRTIO_GPU_FLAG_CONTEXT_INIT_ENABLED;
+ #endif
+ 
+-#if !defined(CONFIG_WIN32)
++#if !defined(CONFIG_WIN32) && !defined(__APPLE__)
+     if (virtio_gpu_hostmem_enabled(b->conf)) {
+         map = qemu_ram_mmap(-1, b->conf.hostmem, qemu_real_host_page_size(),
+                             0, 0);
+--- a/hw/display/virtio-gpu-virgl.c
++++ b/hw/display/virtio-gpu-virgl.c
+@@ -42,7 +42,8 @@
+ #endif
+ 
+ #define VIRGL_HAS_MAP_FIXED \
+-    (VIRGL_CHECK_VERSION(1, 3, 0) && !IS_ENABLED(CONFIG_WIN32))
++    (VIRGL_CHECK_VERSION(1, 3, 0) && !IS_ENABLED(CONFIG_WIN32) && \
++     !defined(__APPLE__))
+ 
+ struct virtio_gpu_virgl_resource {
+     struct virtio_gpu_simple_resource base;
+--- a/hw/virtio/vhost-user.c
++++ b/hw/virtio/vhost-user.c
+@@ -1499,6 +1499,7 @@
+      * Inject a kick in case the back-end only starts vring processing upon
+      * receiving a kick. The spec suggests this to improve compatibility.
+      */
++#ifdef CONFIG_EVENTFD
+     if (file->fd != -1) {
+         uint64_t val = 1;
+         ssize_t nwritten;
+@@ -1511,6 +1512,7 @@
+             return -errno;
+         }
+     }
++#endif
+ 
+     return 0;
+ }
+--- a/subprojects/libvhost-user/meson.build
++++ b/subprojects/libvhost-user/meson.build
+@@ -9,21 +9,25 @@
+                       native: false, language: 'c')
+ 
+ threads = dependency('threads')
++inc_compat = include_directories('compat')
+ glib = dependency('glib-2.0')
+ 
+ vhost_user = static_library('vhost-user',
+                             files('libvhost-user.c'),
++                            include_directories: inc_compat,
+                             dependencies: threads,
+                             c_args: '-D_GNU_SOURCE')
+ 
+ executable('link-test', files('link-test.c'),
++           include_directories: inc_compat,
+            link_whole: vhost_user)
+ 
+ vhost_user_glib = static_library('vhost-user-glib',
+                                  files('libvhost-user-glib.c'),
++                                 include_directories: inc_compat,
+                                  link_with: vhost_user,
+                                  dependencies: glib)
+ 
+ vhost_user_dep = declare_dependency(link_with: vhost_user_glib,
+                                     dependencies: glib,
+-                                    include_directories: include_directories('.'))
++                                    include_directories: [include_directories('.'), inc_compat])
+--- a/subprojects/libvhost-user/libvhost-user.c
++++ b/subprojects/libvhost-user/libvhost-user.c
+@@ -1479,8 +1479,13 @@
+         } while (ret != 0 && errno == EINTR);
+ 
+         if (ret != 0 && errno != EAGAIN /* already readable */) {
++#ifdef __linux__
+             vu_panic(dev, "Failed to inject kick during SET_VRING_KICK "
+                      "on vq: %d with error: %m\n", index);
++#else
++            DPRINT("Skipping kick injection on vq: %d with error: %m\n",
++                   index);
++#endif
+         }
+     }
+ 
+--- /dev/null
++++ b/subprojects/libvhost-user/compat/endian.h
+@@ -0,0 +1,23 @@
++#ifndef COMPAT_ENDIAN_H
++#define COMPAT_ENDIAN_H
++#include <stdint.h>
++#include <machine/endian.h>
++#ifndef htole16
++#define htole16(x) ((uint16_t)(x))
++#endif
++#ifndef htole32
++#define htole32(x) ((uint32_t)(x))
++#endif
++#ifndef htole64
++#define htole64(x) ((uint64_t)(x))
++#endif
++#ifndef le16toh
++#define le16toh(x) ((uint16_t)(x))
++#endif
++#ifndef le32toh
++#define le32toh(x) ((uint32_t)(x))
++#endif
++#ifndef le64toh
++#define le64toh(x) ((uint64_t)(x))
++#endif
++#endif
+--- /dev/null
++++ b/subprojects/libvhost-user/compat/linux/vhost.h
+@@ -0,0 +1,16 @@
++#ifndef COMPAT_LINUX_VHOST_H
++#define COMPAT_LINUX_VHOST_H
++#include <stdint.h>
++struct vhost_vring_state { unsigned int index; unsigned int num; };
++struct vhost_vring_file { unsigned int index; int fd; };
++struct vhost_vring_addr {
++    unsigned int index;
++    unsigned int flags;
++    uint64_t desc_user_addr;
++    uint64_t used_user_addr;
++    uint64_t avail_user_addr;
++    uint64_t log_guest_addr;
++};
++#define VHOST_VRING_F_LOG 0
++#define VHOST_F_LOG_ALL 26
++#endif
+--- /dev/null
++++ b/subprojects/libvhost-user/compat/sys/eventfd.h
+@@ -0,0 +1,21 @@
++#ifndef COMPAT_SYS_EVENTFD_H
++#define COMPAT_SYS_EVENTFD_H
++#include <errno.h>
++#include <stdint.h>
++#include <unistd.h>
++typedef uint64_t eventfd_t;
++static inline int eventfd_read(int fd, eventfd_t *value) {
++    ssize_t n;
++    do { n = read(fd, value, sizeof(*value)); } while (n < 0 && errno == EINTR);
++    if (n == (ssize_t)sizeof(*value)) return 0;
++    if (n >= 0) errno = EIO;
++    return -1;
++}
++static inline int eventfd_write(int fd, eventfd_t value) {
++    ssize_t n;
++    do { n = write(fd, &value, sizeof(value)); } while (n < 0 && errno == EINTR);
++    if (n == (ssize_t)sizeof(value)) return 0;
++    if (n >= 0) errno = EIO;
++    return -1;
++}
++#endif
+--- a/contrib/vhost-user-gpu/virgl.c
++++ b/contrib/vhost-user-gpu/virgl.c
+@@ -17,6 +17,10 @@
+ #include "virgl.h"
+ 
+ #include <epoxy/gl.h>
++
++#ifdef __APPLE__
++#include <epoxy/egl.h>
++#endif
+ 
+ void
+ vg_virgl_update_cursor_data(VuGpu *g, uint32_t resource_id,
+@@ -396,39 +400,47 @@
+ 
+         int fd = -1;
+         if (virgl_renderer_get_fd_for_texture(info.tex_id, &fd) < 0) {
+-            g_critical("%s: failed to get fd for texture\n", __func__);
+-            cmd->error = VIRTIO_GPU_RESP_ERR_INVALID_RESOURCE_ID;
+-            return;
+-        }
+-        assert(fd >= 0);
+-        VhostUserGpuMsg msg = {
+-            .payload.dmabuf_scanout.scanout_id = ss.scanout_id,
+-            .payload.dmabuf_scanout.x =  ss.r.x,
+-            .payload.dmabuf_scanout.y =  ss.r.y,
+-            .payload.dmabuf_scanout.width = ss.r.width,
+-            .payload.dmabuf_scanout.height = ss.r.height,
+-            .payload.dmabuf_scanout.fd_width = info.width,
+-            .payload.dmabuf_scanout.fd_height = info.height,
+-            .payload.dmabuf_scanout.fd_stride = info.stride,
+-            .payload.dmabuf_scanout.fd_flags = info.flags,
+-            .payload.dmabuf_scanout.fd_drm_fourcc = info.drm_fourcc
+-        };
+-
+-        if (g->use_modifiers) {
+-            /*
+-             * The message uses all the fields set in dmabuf_scanout plus
+-             * modifiers which is appended after VhostUserGpuDMABUFScanout.
+-             */
+-            msg.request = VHOST_USER_GPU_DMABUF_SCANOUT2;
+-            msg.size = sizeof(VhostUserGpuDMABUFScanout2);
+-            msg.payload.dmabuf_scanout2.modifier = modifiers;
++            g_debug("%s: no dmabuf fd for texture, using 2D scanout\n",
++                    __func__);
++            VhostUserGpuMsg msg = {
++                .request = VHOST_USER_GPU_SCANOUT,
++                .size = sizeof(VhostUserGpuScanout),
++                .payload.scanout.scanout_id = ss.scanout_id,
++                .payload.scanout.width = ss.r.width,
++                .payload.scanout.height = ss.r.height,
++            };
++            vg_send_msg(g, &msg, -1);
+         } else {
+-            msg.request = VHOST_USER_GPU_DMABUF_SCANOUT;
+-            msg.size = sizeof(VhostUserGpuDMABUFScanout);
+-        }
++            assert(fd >= 0);
++            VhostUserGpuMsg msg = {
++                .payload.dmabuf_scanout.scanout_id = ss.scanout_id,
++                .payload.dmabuf_scanout.x =  ss.r.x,
++                .payload.dmabuf_scanout.y =  ss.r.y,
++                .payload.dmabuf_scanout.width = ss.r.width,
++                .payload.dmabuf_scanout.height = ss.r.height,
++                .payload.dmabuf_scanout.fd_width = info.width,
++                .payload.dmabuf_scanout.fd_height = info.height,
++                .payload.dmabuf_scanout.fd_stride = info.stride,
++                .payload.dmabuf_scanout.fd_flags = info.flags,
++                .payload.dmabuf_scanout.fd_drm_fourcc = info.drm_fourcc
++            };
+ 
+-        vg_send_msg(g, &msg, fd);
+-        close(fd);
++            if (g->use_modifiers) {
++                /*
++                 * The message uses all the fields set in dmabuf_scanout plus
++                 * modifiers which is appended after VhostUserGpuDMABUFScanout.
++                 */
++                msg.request = VHOST_USER_GPU_DMABUF_SCANOUT2;
++                msg.size = sizeof(VhostUserGpuDMABUFScanout2);
++                msg.payload.dmabuf_scanout2.modifier = modifiers;
++            } else {
++                msg.request = VHOST_USER_GPU_DMABUF_SCANOUT;
++                msg.size = sizeof(VhostUserGpuDMABUFScanout);
++            }
++
++            vg_send_msg(g, &msg, fd);
++            close(fd);
++        }
+     } else {
+         VhostUserGpuMsg msg = {
+             .request = VHOST_USER_GPU_DMABUF_SCANOUT,
+@@ -608,7 +620,7 @@
+ }
+ 
+ #if defined(VIRGL_RENDERER_CALLBACKS_VERSION) && \
+-    VIRGL_RENDERER_CALLBACKS_VERSION >= 2
++    VIRGL_RENDERER_CALLBACKS_VERSION >= 2 && !defined(__APPLE__)
+ static int
+ virgl_get_drm_fd(void *opaque)
+ {
+@@ -618,15 +630,110 @@
+ }
+ #endif
+ 
++#if defined(__APPLE__) && VIRGL_RENDERER_CALLBACKS_VERSION >= 4
++static EGLDisplay vg_egl_display;
++static EGLConfig vg_egl_config;
++static EGLContext vg_egl_root_ctx;
++
++static bool
++vg_egl_init(void)
++{
++    static const EGLint conf_att[] = {
++        EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
++        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
++        EGL_RED_SIZE, 5,
++        EGL_GREEN_SIZE, 5,
++        EGL_BLUE_SIZE, 5,
++        EGL_ALPHA_SIZE, 0,
++        EGL_NONE,
++    };
++    static const EGLint ctx_att[] = {
++        EGL_CONTEXT_CLIENT_VERSION, 2,
++        EGL_NONE,
++    };
++    EGLint major, minor, num_configs;
++
++    vg_egl_display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
++    if (vg_egl_display == EGL_NO_DISPLAY)
++        return false;
++    if (!eglInitialize(vg_egl_display, &major, &minor))
++        return false;
++    if (!eglBindAPI(EGL_OPENGL_ES_API))
++        return false;
++    if (!eglChooseConfig(vg_egl_display, conf_att, &vg_egl_config, 1,
++                         &num_configs) || num_configs != 1)
++        return false;
++    vg_egl_root_ctx = eglCreateContext(vg_egl_display, vg_egl_config,
++                                       EGL_NO_CONTEXT, ctx_att);
++    if (vg_egl_root_ctx == EGL_NO_CONTEXT)
++        return false;
++    return eglMakeCurrent(vg_egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE,
++                          vg_egl_root_ctx);
++}
++
++static void *
++vg_virgl_get_egl_display(void *opaque)
++{
++    (void)opaque;
++    return vg_egl_display;
++}
++
++static virgl_renderer_gl_context
++vg_virgl_create_gl_context(void *opaque, int scanout_idx,
++                           struct virgl_renderer_gl_ctx_param *param)
++{
++    EGLint attrs[] = {
++        EGL_CONTEXT_CLIENT_VERSION, param->major_ver,
++        EGL_CONTEXT_MINOR_VERSION_KHR, param->minor_ver,
++        EGL_NONE,
++    };
++    EGLContext ctx;
++
++    (void)opaque;
++    (void)scanout_idx;
++    ctx = eglCreateContext(vg_egl_display, vg_egl_config,
++                           vg_egl_root_ctx, attrs);
++    return (virgl_renderer_gl_context)ctx;
++}
++
++static void
++vg_virgl_destroy_gl_context(void *opaque, virgl_renderer_gl_context ctx)
++{
++    (void)opaque;
++    if ((EGLContext)ctx != EGL_NO_CONTEXT && (EGLContext)ctx != vg_egl_root_ctx)
++        eglDestroyContext(vg_egl_display, (EGLContext)ctx);
++}
++
++static int
++vg_virgl_make_current(void *opaque, int scanout_idx,
++                      virgl_renderer_gl_context ctx)
++{
++    (void)opaque;
++    (void)scanout_idx;
++    if (!eglMakeCurrent(vg_egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE,
++                        (EGLContext)ctx))
++        return -1;
++    return 0;
++}
++#endif
++
+ static struct virgl_renderer_callbacks virgl_cbs = {
+-#if defined(VIRGL_RENDERER_CALLBACKS_VERSION) &&    \
++#if defined(__APPLE__) && VIRGL_RENDERER_CALLBACKS_VERSION >= 4
++    .version = 4,
++    .write_fence = virgl_write_fence,
++    .create_gl_context = vg_virgl_create_gl_context,
++    .destroy_gl_context = vg_virgl_destroy_gl_context,
++    .make_current = vg_virgl_make_current,
++    .get_egl_display = vg_virgl_get_egl_display,
++#elif defined(VIRGL_RENDERER_CALLBACKS_VERSION) &&    \
+     VIRGL_RENDERER_CALLBACKS_VERSION >= 2
+     .get_drm_fd  = virgl_get_drm_fd,
+     .version     = 2,
++    .write_fence = virgl_write_fence,
+ #else
+     .version     = 1,
+-#endif
+     .write_fence = virgl_write_fence,
++#endif
+ };
+ 
+ static void
+@@ -635,19 +742,33 @@
+     virgl_renderer_poll();
+ }
+ 
++static gboolean
++vg_virgl_poll_timer(gpointer data)
++{
++    (void)data;
++    virgl_renderer_poll();
++    return G_SOURCE_CONTINUE;
++}
++
+ bool
+ vg_virgl_init(VuGpu *g)
+ {
+     int ret;
++    int flags = VIRGL_RENDERER_USE_EGL | VIRGL_RENDERER_THREAD_SYNC;
+ 
++#if defined(__APPLE__) && VIRGL_RENDERER_CALLBACKS_VERSION >= 4
++    if (!vg_egl_init()) {
++        g_warning("Failed to initialize EGL display");
++        return false;
++    }
++    flags = VIRGL_RENDERER_THREAD_SYNC;
++#else
+     if (g->drm_rnode_fd && virgl_cbs.version == 1) {
+         g_warning("virgl will use the default rendernode");
+     }
++#endif
+ 
+-    ret = virgl_renderer_init(g,
+-                              VIRGL_RENDERER_USE_EGL |
+-                              VIRGL_RENDERER_THREAD_SYNC,
+-                              &virgl_cbs);
++    ret = virgl_renderer_init(g, flags, &virgl_cbs);
+     if (ret != 0) {
+         return false;
+     }
+@@ -656,6 +777,8 @@
+     if (ret != -1) {
+         g->renderer_source =
+             vug_source_new(&g->dev, ret, G_IO_IN, vg_virgl_poll, g);
++    } else {
++        g_timeout_add(5, vg_virgl_poll_timer, g);
+     }
+ 
+     return true;

@@ -1,0 +1,6 @@
+G1_METAL default=nil devices=2
+G1_METAL_DEVICE name=Intel(R) UHD Graphics 630 lowPower=true unified=true metal3=true counters=[timestamp,statistic,stageutilization]
+G1_METAL_DEVICE_OK name=Intel(R) UHD Graphics 630 compute=1024 render=191 gpu_ms=0.0244 counters=3
+G1_METAL_DEVICE name=AMD Radeon Pro 5500M lowPower=false unified=false metal3=true counters=[timestamp,stageutilization,statistic]
+G1_METAL_DEVICE_OK name=AMD Radeon Pro 5500M compute=1024 render=191 gpu_ms=0.0382 counters=3
+G1_METAL_OK devices=2

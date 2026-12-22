@@ -1,0 +1,1012 @@
+Cleaning... 0 files.
+The Meson build system
+Version: 1.12.1
+Source dir: /private/tmp/utm-libepoxy
+Build dir: /private/tmp/g1-epoxy-build
+Build type: native build
+Project name: libepoxy
+Project version: 1.5.9
+C compiler for the host machine: cc (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C linker for the host machine: cc ld64 1115.7.3
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Has header "KHR/khrplatform.h" : YES (cached)
+Compiler for C supports arguments -Wpointer-arith: YES (cached)
+Compiler for C supports arguments -Wmissing-declarations: YES (cached)
+Compiler for C supports arguments -Wformat=2: YES (cached)
+Compiler for C supports arguments -Wstrict-prototypes: YES (cached)
+Compiler for C supports arguments -Wmissing-prototypes: YES (cached)
+Compiler for C supports arguments -Wnested-externs: YES (cached)
+Compiler for C supports arguments -Wbad-function-cast: YES (cached)
+Compiler for C supports arguments -Wold-style-definition: YES (cached)
+Compiler for C supports arguments -Wdeclaration-after-statement: YES (cached)
+Compiler for C supports arguments -Wunused: YES (cached)
+Compiler for C supports arguments -Wuninitialized: YES (cached)
+Compiler for C supports arguments -Wshadow: YES (cached)
+Compiler for C supports arguments -Wmissing-noreturn: YES (cached)
+Compiler for C supports arguments -Wmissing-format-attribute: YES (cached)
+Compiler for C supports arguments -Wredundant-decls: YES (cached)
+Compiler for C supports arguments -Wlogical-op: NO (cached)
+Compiler for C supports arguments -Werror=implicit: YES (cached)
+Compiler for C supports arguments -Werror=nonnull: YES (cached)
+Compiler for C supports arguments -Werror=init-self: YES (cached)
+Compiler for C supports arguments -Werror=main: YES (cached)
+Compiler for C supports arguments -Werror=missing-braces: YES (cached)
+Compiler for C supports arguments -Werror=sequence-point: YES (cached)
+Compiler for C supports arguments -Werror=return-type: YES (cached)
+Compiler for C supports arguments -Werror=trigraphs: YES (cached)
+Compiler for C supports arguments -Werror=array-bounds: YES (cached)
+Compiler for C supports arguments -Werror=write-strings: YES (cached)
+Compiler for C supports arguments -Werror=address: YES (cached)
+Compiler for C supports arguments -Werror=int-to-pointer-cast: YES (cached)
+Compiler for C supports arguments -Werror=pointer-to-int-cast: YES (cached)
+Compiler for C supports arguments -fno-strict-aliasing: YES (cached)
+Compiler for C supports arguments -Wno-int-conversion: YES (cached)
+Library dl found: YES
+Dependency gl for host machine found: YES 26.2.3 (cached)
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Found CMake: /opt/local/bin/cmake (3.31.12)
+Run-time dependency egl found: NO  (tried pkg-config, framework and cmake)
+Library EGL found: NO
+Dependency x11 for host machine found: YES 1.8.12 (cached)
+Run-time dependency glesv2 found: NO  (tried pkg-config, framework and cmake)
+Library GLESv2 found: NO
+Run-time dependency glesv1_cm found: NO  (tried pkg-config, framework and cmake)
+Library GLESv1_CM found: NO
+Program src/gen_dispatch.py found: YES (/private/tmp/utm-libepoxy/src/gen_dispatch.py)
+Configuring config.h using configuration
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Build targets in project: 9
+
+libepoxy 1.5.9
+
+  User defined options
+    c_args         : -I/private/tmp/g1-gfx-prefix/include -I/opt/local/include
+    cpp_args       : -I/private/tmp/g1-gfx-prefix/include -I/opt/local/include
+    default_library: shared
+    egl            : yes
+    glx            : no
+    libdir         : lib
+    prefix         : /private/tmp/g1-gfx-prefix
+    tests          : false
+
+Found ninja-1.13.2 at /opt/local/bin/ninja
+ninja: Entering directory `/private/tmp/g1-epoxy-build'
+[1/7] Compiling C object src/libepoxy.0.dylib.p/dispatch_egl.c.o
+[2/7] Compiling C object src/libepoxy.0.dylib.p/meson-generated_.._egl_angle_ext_generated_dispatch.c.o
+[3/7] Compiling C object src/libepoxy.0.dylib.p/dispatch_common.c.o
+[4/7] Compiling C object src/libepoxy.0.dylib.p/meson-generated_.._gl_angle_ext_generated_dispatch.c.o
+[5/7] Compiling C object src/libepoxy.0.dylib.p/meson-generated_.._egl_generated_dispatch.c.o
+[6/7] Compiling C object src/libepoxy.0.dylib.p/meson-generated_.._gl_generated_dispatch.c.o
+[7/7] Linking target src/libepoxy.0.dylib
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /opt/local/bin/ninja -C /private/tmp/g1-epoxy-build -j 8
+ninja: Entering directory `/private/tmp/g1-epoxy-build'
+ninja: no work to do.
+Installing include/epoxy/gl_generated.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing include/epoxy/gl_angle_ext_generated.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing include/epoxy/egl_generated.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing include/epoxy/egl_angle_ext_generated.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing src/libepoxy.0.dylib to /private/tmp/g1-gfx-prefix/lib
+Installing /private/tmp/utm-libepoxy/include/epoxy/common.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing /private/tmp/utm-libepoxy/include/epoxy/gl.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing /private/tmp/utm-libepoxy/include/epoxy/gl.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing /private/tmp/utm-libepoxy/include/epoxy/egl.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing /private/tmp/utm-libepoxy/include/epoxy/egl.h to /private/tmp/g1-gfx-prefix/include/epoxy
+Installing /private/tmp/g1-epoxy-build/meson-private/epoxy.pc to /private/tmp/g1-gfx-prefix/lib/pkgconfig
+Installing symlink pointing to libepoxy.0.dylib to /private/tmp/g1-gfx-prefix/lib/libepoxy.dylib
+Cleaning... 0 files.
+The Meson build system
+Version: 1.12.1
+Source dir: /private/tmp/utm-virglrenderer
+Build dir: /private/tmp/g1-virgl-build
+Build type: native build
+Project name: virglrenderer
+Project version: 1.3.0
+C compiler for the host machine: cc (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C linker for the host machine: cc ld64 1115.7.3
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Compiler for C supports arguments -Werror=enum-int-mismatch: NO (cached)
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES (cached)
+Compiler for C supports arguments -Werror=missing-prototypes: YES (cached)
+Compiler for C supports arguments -Werror=pedantic: YES (cached)
+Compiler for C supports arguments -Wmissing-prototypes: YES (cached)
+Compiler for C supports arguments -Werror=incompatible-pointer-types: YES (cached)
+Compiler for C supports arguments -Werror=int-to-pointer-cast: YES (cached)
+Compiler for C supports arguments -Werror=switch: YES (cached)
+Compiler for C supports arguments -Wno-overlength-strings: YES (cached)
+Compiler for C supports arguments -Wno-missing-field-initializers: YES (cached)
+Compiler for C supports arguments -Werror=format: YES (cached)
+Compiler for C supports arguments -fvisibility=hidden: YES (cached)
+Compiler for C supports arguments -fno-strict-aliasing: YES (cached)
+Program python3 found: YES (/Users/apple/.venv/bin/python3)
+Dependency threads for host machine found: YES unknown (cached)
+Dependency epoxy for host machine found: YES 1.5.9 (cached)
+Library m found: YES
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Found CMake: /opt/local/bin/cmake (3.31.12)
+Run-time dependency libdrm found: NO  (tried pkg-config, framework and cmake)
+Run-time dependency libdrm_amdgpu found: NO  (tried pkg-config, framework and cmake)
+Has header "sys/uio.h" : YES (cached)
+Has header "dlfcn.h" : YES (cached)
+Checking for function "pthread_setaffinity_np" with dependency threads: NO (cached)
+Has header "pthread_np.h" : NO (cached)
+Has header "sys/eventfd.h" : NO (cached)
+Has header "sys/select.h" : YES (cached)
+Has header "linux/dma-buf.h" : NO (cached)
+Has header "linux/udmabuf.h" : NO (cached)
+Dependency appleframeworks (modules: Metal) for host machine found: YES unknown (cached)
+Checking for function "bswap32" : YES (cached)
+Checking for function "bswap64" : YES (cached)
+Checking for function "clz" : YES (cached)
+Checking for function "clzll" : YES (cached)
+Checking for function "expect" : YES (cached)
+Checking for function "ffs" : YES (cached)
+Checking for function "ffsll" : YES (cached)
+Checking for function "popcount" : YES (cached)
+Checking for function "popcountll" : YES (cached)
+Checking for function "types_compatible_p" : YES (cached)
+Checking for function "unreachable" : YES (cached)
+Compiler for C supports function attribute const: YES (cached)
+Compiler for C supports function attribute flatten: YES (cached)
+Compiler for C supports function attribute format: YES (cached)
+Compiler for C supports function attribute malloc: YES (cached)
+Compiler for C supports function attribute noreturn: YES (cached)
+Compiler for C supports function attribute packed: YES (cached)
+Compiler for C supports function attribute pure: YES (cached)
+Compiler for C supports function attribute returns_nonnull: YES (cached)
+Compiler for C supports function attribute unused: YES (cached)
+Compiler for C supports function attribute warn_unused_result: YES (cached)
+Compiler for C supports function attribute weak: YES (cached)
+Compiler for C supports function attribute aligned: YES (cached)
+Checking for function "memfd_create" : NO (cached)
+Checking for function "pipe2" : NO (cached)
+Checking for function "strtok_r" : YES (cached)
+Checking for function "timespec_get" : YES (cached)
+Has header "epoxy/egl.h" with dependency epoxy: YES (cached)
+Header "stdlib.h" has symbol "__STDC_NO_VLA__" : NO (cached)
+../../../private/tmp/utm-virglrenderer/meson.build:365: WARNING: add_languages is missing native:, assuming languages are wanted for both host and build.
+Objective-C compiler for the host machine: clang (clang 16.0.0)
+Objective-C linker for the host machine: clang ld64 1115.7.3
+Compiler for Objective-C supports arguments -Werror=enum-int-mismatch: NO (cached)
+Compiler for Objective-C supports arguments -Werror=implicit-function-declaration: YES (cached)
+Compiler for Objective-C supports arguments -Werror=missing-prototypes: YES (cached)
+Compiler for Objective-C supports arguments -Werror=pedantic: YES (cached)
+Compiler for Objective-C supports arguments -Wmissing-prototypes: YES (cached)
+Compiler for Objective-C supports arguments -Werror=incompatible-pointer-types: YES (cached)
+Compiler for Objective-C supports arguments -Werror=int-to-pointer-cast: YES (cached)
+Compiler for Objective-C supports arguments -Werror=switch: YES (cached)
+Compiler for Objective-C supports arguments -Wno-overlength-strings: YES (cached)
+Compiler for Objective-C supports arguments -Wno-missing-field-initializers: YES (cached)
+Compiler for Objective-C supports arguments -Werror=format: YES (cached)
+Compiler for Objective-C supports arguments -fvisibility=hidden: YES (cached)
+Compiler for Objective-C supports arguments -fno-strict-aliasing: YES (cached)
+Dependency vulkan for host machine found: YES 1.4.337 (cached)
+Dependency appleframeworks (modules: Foundation) for host machine found: YES unknown (cached)
+Configuring config.h using configuration
+Program python3 (yaml) found: YES (/Users/apple/.venv/bin/python3) modules: yaml
+Dependency appleframeworks (modules: Foundation) for host machine found: YES unknown (cached)
+Run-time dependency directx-native-headers found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency directx-native-headers
+
+Executing subproject directx-native for machine: host 
+
+directx-native| Project name: directx-native
+directx-native| Project version: 1.0.0
+directx-native| C compiler for the host machine: cc (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+directx-native| C linker for the host machine: cc ld64 1115.7.3
+directx-native| Dependency threads for host machine found: YES unknown (cached)
+directx-native| Build targets in project: 6
+directx-native| Subproject directx-native finished.
+
+Dependency directx-native-headers for host machine found: YES 1.0.0 (overridden)
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Configuring virgl-version.h using configuration
+Build targets in project: 9
+NOTICE: Future-deprecated features used:
+ * 1.1.0: {'"boolean option" keyword argument "value" of type str'}
+
+virglrenderer 1.3.0
+
+  Directories
+    prefix              : /private/tmp/g1-gfx-prefix
+    libdir              : lib
+
+  Configuration
+    c_args              : 
+    egl                 : true
+    glx                 : false
+    gbm                 : false
+    metal               : true
+    venus               : true
+    neptune             : true
+    drm-amdgpu          : false
+    drm-asahi           : false
+    drm-i915            : false
+    drm-panfrost        : false
+    drm-msm             : false
+    render server mode  : process
+    render server worker: process
+    video               : false
+    vtest               : false
+    tests               : false
+    fuzzer              : false
+    tracing             : none
+    unstable-apis       : false
+
+  Subprojects (for host machine)
+    directx-native      : YES
+
+  User defined options
+    buildtype           : release
+    check-gl-errors     : false
+    default_library     : shared
+    libdir              : lib
+    neptune             : true
+    platforms           : egl
+    prefix              : /private/tmp/g1-gfx-prefix
+    render-server-mode  : process
+    render-server-worker: process
+    tests               : false
+    venus               : true
+    vtest               : false
+    vulkan-dload        : false
+
+Found ninja-1.13.2 at /opt/local/bin/ninja
+ninja: Entering directory `/private/tmp/g1-virgl-build'
+[1/8] Compiling C object src/libvirgl.a.p/vrend_vrend_winsys.c.o
+[2/8] Compiling C object src/libvirgl.a.p/vrend_vrend_winsys_egl.c.o
+[3/8] Compiling C object src/libvirglrenderer.1.dylib.p/virglrenderer.c.o
+../utm-virglrenderer/src/virglrenderer.c:1538:51: warning: unused parameter 'padding' [-Wunused-parameter]
+ 1538 |                                          uint32_t padding,
+      |                                                   ^
+1 warning generated.
+[4/8] Compiling C object src/libvirgl.a.p/vrend_vrend_renderer.c.o
+../utm-virglrenderer/src/vrend/vrend_renderer.c:2619:50: warning: unused parameter 'ctx' [-Wunused-parameter]
+ 2619 | static GLuint convert_wrap(struct vrend_context *ctx, int wrap)
+      |                                                  ^
+../utm-virglrenderer/src/vrend/vrend_renderer.c:12652:15: warning: unused variable 'is_angle' [-Wunused-variable]
+ 12652 |    const bool is_angle = ((gl_version_str && strstr(gl_version_str, "ANGLE")) ||
+       |               ^~~~~~~~
+2 warnings generated.
+[5/8] Linking static target src/libvirgl.a
+[6/8] Linking target src/libvirglrenderer.1.dylib
+[7/8] Generating symbol file src/libvirglrenderer.1.dylib.p/libvirglrenderer.1.dylib.symbols
+[8/8] Linking target server/virgl_render_server
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /opt/local/bin/ninja -C /private/tmp/g1-virgl-build -j 8
+ninja: Entering directory `/private/tmp/g1-virgl-build'
+ninja: no work to do.
+Installing src/libvirglrenderer.1.dylib to /private/tmp/g1-gfx-prefix/lib
+Installing server/virgl_render_server to /private/tmp/g1-gfx-prefix/libexec
+Installing /private/tmp/utm-virglrenderer/src/virglrenderer.h to /private/tmp/g1-gfx-prefix/include/virgl
+Installing /private/tmp/g1-virgl-build/meson-private/virglrenderer.pc to /private/tmp/g1-gfx-prefix/lib/pkgconfig
+Installing /private/tmp/g1-virgl-build/src/virgl-version.h to /private/tmp/g1-gfx-prefix/include/virgl
+Installing symlink pointing to libvirglrenderer.1.dylib to /private/tmp/g1-gfx-prefix/lib/libvirglrenderer.dylib
+Cleaning... 0 files.
+The Meson build system
+Version: 1.12.1
+Source dir: /private/tmp/gfxstream-src
+Build dir: /private/tmp/g1-gfxstream-build3
+Build type: native build
+../../../private/tmp/gfxstream-src/meson_options.txt:686: WARNING: Project does not target a minimum version but uses feature deprecated since '1.1.0': "boolean option" keyword argument "value" of type str. use a boolean, not a string
+../../../private/tmp/gfxstream-src/meson_options.txt:693: WARNING: Project does not target a minimum version but uses feature deprecated since '1.1.0': "boolean option" keyword argument "value" of type str. use a boolean, not a string
+Project name: gfxstream
+Project version: 0.1.2
+C compiler for the host machine: cc (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C linker for the host machine: cc ld64 1115.7.3
+C++ compiler for the host machine: c++ (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C++ linker for the host machine: c++ ld64 1115.7.3
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Program python3 found: YES (/Users/apple/.venv/bin/python3)
+../../../private/tmp/gfxstream-src/meson.build:18: WARNING: add_languages is missing native:, assuming languages are wanted for both host and build.
+Objective-C compiler for the host machine: clang (clang 16.0.0)
+Objective-C linker for the host machine: clang ld64 1115.7.3
+Objective-C++ compiler for the host machine: clang++ (clang 16.0.0)
+Objective-C++ linker for the host machine: clang++ ld64 1115.7.3
+Dependency threads for host machine found: YES unknown (cached)
+Has header "renderdoc_app.h" : NO (cached)
+Has header "glm/glm.hpp" : NO (cached)
+Has header "linux/udmabuf.h" : NO (cached)
+Run-time dependency appleframeworks found: YES (Foundation, AppKit, IOKit)
+Dependency appleframeworks (modules: AppKit, IOSurface) for host machine found: YES unknown (cached)
+Run-time dependency appleframeworks found: YES (AppKit, QuartzCore, IOSurface)
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Build targets in project: 28
+WARNING: Deprecated features used:
+ * 1.1.0: {'"boolean option" keyword argument "value" of type str'}
+
+gfxstream 0.1.2
+
+  Configuration
+    c_args         : 
+    cpp_args       : 
+    buildtype      : debug
+    log-level      : info
+    gles           : true
+    vulkan         : true
+    composer       : true
+
+  User defined options
+    decoders       : gles,vulkan,composer
+    default_library: shared
+    gfxstream-build: host
+    libdir         : lib
+    log-level      : info
+    prefix         : /private/tmp/g1-gfxstream-prefix
+
+Found ninja-1.13.2 at /opt/local/bin/ninja
+ninja: Entering directory `/private/tmp/g1-gfxstream-build3'
+ninja: no work to do.
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /opt/local/bin/ninja -C /private/tmp/g1-gfxstream-build3 -j 8
+ninja: Entering directory `/private/tmp/g1-gfxstream-build3'
+ninja: no work to do.
+Installing host/libgfxstream_backend.0.dylib to /private/tmp/g1-gfxstream-prefix/lib
+Installing /private/tmp/gfxstream-src/host/include/gfxstream/virtio-gpu-gfxstream-renderer.h to /private/tmp/g1-gfxstream-prefix/include/gfxstream
+Installing /private/tmp/gfxstream-src/host/include/gfxstream/virtio-gpu-gfxstream-renderer-unstable.h to /private/tmp/g1-gfxstream-prefix/include/gfxstream
+Installing /private/tmp/g1-gfxstream-build3/meson-private/gfxstream_backend.pc to /private/tmp/g1-gfxstream-prefix/lib/pkgconfig
+Installing symlink pointing to libgfxstream_backend.0.dylib to /private/tmp/g1-gfxstream-prefix/lib/libgfxstream_backend.dylib
+Cleaning... 0 files.
+The Meson build system
+Version: 1.12.1
+Source dir: /private/tmp/rutabaga-src
+Build dir: /private/tmp/rutabaga-build
+Build type: native build
+Project name: rutabaga_gfx
+Project version: 0.1.90
+C compiler for the host machine: cc (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C linker for the host machine: cc ld64 1115.7.3
+Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+Rust linker for the host machine:  ld64 1115.7.3
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Dependency gfxstream_backend for host machine found: YES 0.1.2 (cached)
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Found CMake: /opt/local/bin/cmake (3.31.12)
+Run-time dependency libc++ found: NO  (tried pkg-config, framework and cmake)
+Run-time dependency rust-log found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency rust-log
+
+Executing subproject log-0.4-rs for machine: host 
+
+log-0.4-rs| Project name: log
+log-0.4-rs| Project version: 0.4.27
+log-0.4-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+log-0.4-rs| Rust linker for the host machine:  ld64 1115.7.3
+log-0.4-rs| Build targets in project: 1
+log-0.4-rs| Subproject log-0.4-rs finished.
+
+Dependency rust-log for host machine from subproject subprojects/log-0.4.27 found: YES 0.4.27
+Run-time dependency cfg-if found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency cfg-if
+
+Executing subproject cfg-if-1-rs for machine: host 
+
+cfg-if-1-rs| Project name: cfg-if
+cfg-if-1-rs| Project version: 1.0.0
+cfg-if-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+cfg-if-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+cfg-if-1-rs| Build targets in project: 2
+cfg-if-1-rs| Subproject cfg-if-1-rs finished.
+
+Dependency cfg-if for host machine from subproject subprojects/cfg-if-1.0.0 found: YES 1.0.0
+Run-time dependency thiserror found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency thiserror
+
+Executing subproject thiserror-2-rs for machine: host 
+
+thiserror-2-rs| Project name: thiserror
+thiserror-2-rs| Project version: 2.0.11
+thiserror-2-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+thiserror-2-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject thiserror-2-rs:syn-2-rs for machine: host
+
+syn-2-rs| Project name: syn
+syn-2-rs| Project version: 2.0.87
+syn-2-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+syn-2-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject thiserror-2-rs:syn-2-rs:unicode-ident-1-rs for machine: host
+
+unicode-ident-1-rs| Project name: unicode-ident
+unicode-ident-1-rs| Project version: 1.0.12
+unicode-ident-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+unicode-ident-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+unicode-ident-1-rs| Build targets in project: 3
+unicode-ident-1-rs| Subproject unicode-ident-1-rs finished.
+
+
+Executing subproject thiserror-2-rs:syn-2-rs:quote-1-rs for machine: host
+
+quote-1-rs| Project name: quote
+quote-1-rs| Project version: 1.0.35
+quote-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+quote-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject thiserror-2-rs:syn-2-rs:quote-1-rs:proc-macro2-1-rs for machine: host
+
+proc-macro2-1-rs| Project name: proc-macro2
+proc-macro2-1-rs| Project version: 1.0.86
+proc-macro2-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+proc-macro2-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+proc-macro2-1-rs| Build targets in project: 4
+proc-macro2-1-rs| Subproject proc-macro2-1-rs finished.
+
+quote-1-rs| Build targets in project: 5
+quote-1-rs| Subproject quote-1-rs finished.
+
+syn-2-rs| Build targets in project: 6
+syn-2-rs| Subproject syn-2-rs finished.
+
+
+Executing subproject thiserror-2-rs:thiserror-impl-2-rs for machine: host
+
+thiserror-impl-2-rs| Project name: thiserror-impl
+thiserror-impl-2-rs| Project version: 2.0.11
+thiserror-impl-2-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+thiserror-impl-2-rs| Rust linker for the host machine:  ld64 1115.7.3
+thiserror-impl-2-rs| Build targets in project: 7
+thiserror-impl-2-rs| Subproject thiserror-impl-2-rs finished.
+
+thiserror-2-rs| Build targets in project: 8
+thiserror-2-rs| Subproject thiserror-2-rs finished.
+
+Dependency thiserror for host machine from subproject subprojects/thiserror-2.0.11 found: YES 2.0.11
+Run-time dependency remain found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency remain
+
+Executing subproject remain-0.2-rs for machine: host 
+
+remain-0.2-rs| Project name: remain
+remain-0.2-rs| Project version: 0.2.12
+remain-0.2-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+remain-0.2-rs| Rust linker for the host machine:  ld64 1115.7.3
+remain-0.2-rs| Build targets in project: 9
+remain-0.2-rs| Subproject remain-0.2-rs finished.
+
+Dependency remain for host machine from subproject subprojects/remain-0.2.12 found: YES 0.2.12
+Run-time dependency zerocopy found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency zerocopy
+
+Executing subproject zerocopy-0.8-rs for machine: host 
+
+zerocopy-0.8-rs| Project name: zerocopy
+zerocopy-0.8-rs| Project version: 0.8.13
+zerocopy-0.8-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+zerocopy-0.8-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject zerocopy-0.8-rs:zerocopy-derive-0.8-rs for machine: host
+
+zerocopy-derive-0.8-rs| Project name: zerocopy-derive
+zerocopy-derive-0.8-rs| Project version: 0.8.13
+zerocopy-derive-0.8-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+zerocopy-derive-0.8-rs| Rust linker for the host machine:  ld64 1115.7.3
+zerocopy-derive-0.8-rs| Build targets in project: 10
+zerocopy-derive-0.8-rs| Subproject zerocopy-derive-0.8-rs finished.
+
+zerocopy-0.8-rs| Build targets in project: 11
+zerocopy-0.8-rs| Subproject zerocopy-0.8-rs finished.
+
+Dependency zerocopy for host machine from subproject subprojects/zerocopy-0.8.13 found: YES 0.8.13
+Run-time dependency rustix found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency rustix
+
+Executing subproject rustix-1-rs for machine: host 
+
+rustix-1-rs| Project name: rustix-1-rs
+rustix-1-rs| Project version: 1.1.4
+rustix-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+rustix-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject rustix-1-rs:errno-0.3-rs for machine: host
+
+errno-0.3-rs| Project name: errno
+errno-0.3-rs| Project version: 0.3.12
+errno-0.3-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+errno-0.3-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject rustix-1-rs:errno-0.3-rs:libc-0.2-rs for machine: host
+
+libc-0.2-rs| Project name: libc
+libc-0.2-rs| Project version: 0.2.185
+libc-0.2-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+libc-0.2-rs| Rust linker for the host machine:  ld64 1115.7.3
+libc-0.2-rs| Build targets in project: 12
+libc-0.2-rs| Subproject libc-0.2-rs finished.
+
+errno-0.3-rs| Build targets in project: 13
+errno-0.3-rs| Subproject errno-0.3-rs finished.
+
+
+Executing subproject rustix-1-rs:bitflags-2-rs for machine: host
+
+bitflags-2-rs| Project name: bitflags
+bitflags-2-rs| Project version: 2.9.1
+bitflags-2-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+bitflags-2-rs| Rust linker for the host machine:  ld64 1115.7.3
+bitflags-2-rs| Build targets in project: 14
+bitflags-2-rs| Subproject bitflags-2-rs finished.
+
+rustix-1-rs| Build targets in project: 15
+rustix-1-rs| Subproject rustix-1-rs finished.
+
+Dependency rustix for host machine from subproject subprojects/rustix-1.1.4 found: YES 1.1.4
+Run-time dependency mach2 found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency mach2
+
+Executing subproject mach2-0.7-rs for machine: host 
+
+mach2-0.7-rs| Project name: mach2-0.7-rs
+mach2-0.7-rs| Project version: 0.7.0
+mach2-0.7-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+mach2-0.7-rs| Rust linker for the host machine:  ld64 1115.7.3
+mach2-0.7-rs| Build targets in project: 16
+mach2-0.7-rs| Subproject mach2-0.7-rs finished.
+
+Dependency mach2 for host machine from subproject subprojects/mach2-0.7.0 found: YES 0.7.0
+Dependency rust-libc for host machine from subproject subprojects/libc-0.2.185 found: YES 0.2.185
+Dependency rust-log for host machine found: YES 0.4.27 (cached)
+Run-time dependency rust-serde found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency rust-serde
+
+Executing subproject serde-1-rs for machine: host 
+
+serde-1-rs| Project name: serde-1-rs
+serde-1-rs| Project version: 1.0.226
+serde-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+serde-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject serde-1-rs:serde_core-1-rs for machine: host
+
+serde_core-1-rs| Project name: serde_core-1-rs
+serde_core-1-rs| Project version: 1.0.226
+serde_core-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+serde_core-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject serde-1-rs:serde_core-1-rs:serde_derive-1-rs for machine: host
+
+serde_derive-1-rs| Project name: serde_derive-1-rs
+serde_derive-1-rs| Project version: 1.0.226
+serde_derive-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+serde_derive-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+serde_derive-1-rs| Build targets in project: 18
+serde_derive-1-rs| Subproject serde_derive-1-rs finished.
+
+serde_core-1-rs| Build targets in project: 19
+serde_core-1-rs| Subproject serde_core-1-rs finished.
+
+serde-1-rs| Build targets in project: 20
+serde-1-rs| Subproject serde-1-rs finished.
+
+Dependency rust-serde for host machine from subproject subprojects/serde-1.0.226 found: YES 1.0.226
+Run-time dependency rust-serde-json found: NO  (tried pkg-config, framework and cmake)
+Looking for a fallback subproject for the dependency rust-serde-json
+
+Executing subproject serde_json-1-rs for machine: host 
+
+serde_json-1-rs| Project name: serde_json-1-rs
+serde_json-1-rs| Project version: 1.0.145
+serde_json-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+serde_json-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+
+Executing subproject serde_json-1-rs:ryu-1-rs for machine: host
+
+ryu-1-rs| Project name: ryu-1-rs
+ryu-1-rs| Project version: 1.0.15
+ryu-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+ryu-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+ryu-1-rs| Build targets in project: 21
+ryu-1-rs| Subproject ryu-1-rs finished.
+
+
+Executing subproject serde_json-1-rs:itoa-1-rs for machine: host
+
+itoa-1-rs| Project name: itoa-1-rs
+itoa-1-rs| Project version: 1.0.9
+itoa-1-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+itoa-1-rs| Rust linker for the host machine:  ld64 1115.7.3
+itoa-1-rs| Build targets in project: 22
+itoa-1-rs| Subproject itoa-1-rs finished.
+
+
+Executing subproject serde_json-1-rs:memchr-2-rs for machine: host
+
+memchr-2-rs| Project name: memchr-2-rs
+memchr-2-rs| Project version: 2.7.5
+memchr-2-rs| Rust compiler for the host machine: rustc -C linker=cc (rustc 1.100.1 "1.100.1")
+memchr-2-rs| Rust linker for the host machine:  ld64 1115.7.3
+memchr-2-rs| Build targets in project: 23
+memchr-2-rs| Subproject memchr-2-rs finished.
+
+serde_json-1-rs| Build targets in project: 24
+serde_json-1-rs| Subproject serde_json-1-rs finished.
+
+Dependency rust-serde-json for host machine from subproject subprojects/serde_json-1.0.145 found: YES 1.0.145
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Build targets in project: 26
+
+rutabaga_gfx 0.1.90
+
+  Subprojects (for host machine)
+    bitflags-2-rs         : YES (from rustix-1-rs)
+    cfg-if-1-rs           : YES
+    errno-0.3-rs          : YES (from rustix-1-rs)
+    itoa-1-rs             : YES (from serde_json-1-rs)
+    libc-0.2-rs           : YES (from rustix-1-rs => errno-0.3-rs)
+    log-0.4-rs            : YES
+    mach2-0.7-rs          : YES
+    memchr-2-rs           : YES (from serde_json-1-rs)
+    proc-macro2-1-rs      : YES (from thiserror-2-rs => syn-2-rs => quote-1-rs)
+    quote-1-rs            : YES (from thiserror-2-rs => syn-2-rs)
+    remain-0.2-rs         : YES
+    rustix-1-rs           : YES
+    ryu-1-rs              : YES (from serde_json-1-rs)
+    serde-1-rs            : YES
+    serde_core-1-rs       : YES (from serde-1-rs)
+    serde_derive-1-rs     : YES (from serde-1-rs => serde_core-1-rs)
+    serde_json-1-rs       : YES
+    syn-2-rs              : YES (from thiserror-2-rs)
+    thiserror-2-rs        : YES
+    thiserror-impl-2-rs   : YES (from thiserror-2-rs)
+    unicode-ident-1-rs    : YES (from thiserror-2-rs => syn-2-rs)
+    zerocopy-0.8-rs       : YES
+    zerocopy-derive-0.8-rs: YES (from zerocopy-0.8-rs)
+
+  User defined options
+    default_library       : shared
+    features              : gfxstream
+    ffi                   : true
+    libdir                : lib
+    prefix                : /private/tmp/g1-gfx-prefix
+
+Found ninja-1.13.2 at /opt/local/bin/ninja
+ninja: Entering directory `/private/tmp/rutabaga-build'
+ninja: no work to do.
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /opt/local/bin/ninja -C /private/tmp/rutabaga-build -j 8
+ninja: Entering directory `/private/tmp/rutabaga-build'
+ninja: no work to do.
+Installing ffi/librutabaga_gfx_ffi.dylib to /private/tmp/g1-gfx-prefix/lib
+Installing /private/tmp/rutabaga-src/ffi/src/include/rutabaga_gfx_ffi.h to /private/tmp/g1-gfx-prefix/include/rutabaga_gfx
+Installing /private/tmp/rutabaga-build/meson-private/rutabaga_gfx_ffi.pc to /private/tmp/g1-gfx-prefix/lib/pkgconfig
+Cleaning... 0 files.
+DEPRECATION: Option "shared-glapi" is deprecated
+The Meson build system
+Version: 1.12.1
+Source dir: /private/tmp/mesa-26.3.2
+Build dir: /private/tmp/mesa-build
+Build type: cross build
+Project name: mesa
+Project version: 26.3.2
+C compiler for the host machine: /opt/local/bin/zig cc -target x86_64-linux-musl (clang 22.1.8 "clang version 22.1.8")
+C linker for the host machine: /opt/local/bin/zig cc -target x86_64-linux-musl ld.zigcc 0.17.1
+C++ compiler for the host machine: /opt/local/bin/zig c++ -target x86_64-linux-musl (clang 22.1.8 "clang version 22.1.8")
+C++ linker for the host machine: /opt/local/bin/zig c++ -target x86_64-linux-musl ld.zigcc 0.17.1
+C compiler for the build machine: cc (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C linker for the build machine: cc ld64 1115.7.3
+C++ compiler for the build machine: c++ (clang 16.0.0 "Apple clang version 16.0.0 (clang-1600.0.26.6)")
+C++ linker for the build machine: c++ ld64 1115.7.3
+Build machine cpu family: x86_64
+Build machine cpu: x86_64
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Target machine cpu family: x86_64
+Target machine cpu: x86_64
+Checking for size of "void*" : 8 
+../../../private/tmp/mesa-26.3.2/meson.build:647: WARNING: cannot auto-detect -mtls-dialect when cross-compiling, using compiler default
+Dependency libglvnd for host machine skipped: feature glvnd disabled
+Program glslangValidator found: NO
+Dependency libdrm for host machine found: YES 2.4.134 (cached)
+Dependency libva for host machine skipped: feature gallium-va disabled
+Program python3.16 found: NO
+Program python3.15 found: NO
+Program python3.14 found: YES 3.14.10 3.14.10 (/Users/apple/.venv/bin/python3.14)
+Fetching value of define "ETIME" : 62 (cached)
+Compiler for C supports arguments -gsplit-dwarf: YES (cached)
+Compiler for C supports link arguments -Wl,--gdb-index: NO (cached)
+Checking for function "bswap32" : YES (cached)
+Checking for function "bswap64" : YES (cached)
+Checking for function "clz" : YES (cached)
+Checking for function "clzll" : YES (cached)
+Checking for function "ctz" : YES (cached)
+Checking for function "expect" : YES (cached)
+Checking for function "ffs" : YES (cached)
+Checking for function "ffsll" : YES (cached)
+Checking for function "popcount" : YES (cached)
+Checking for function "popcountll" : YES (cached)
+Checking for function "unreachable" : YES (cached)
+Checking for function "types_compatible_p" : YES (cached)
+Checking for function "__builtin_add_overflow" : YES (cached)
+Checking for function "__builtin_add_overflow_p" : NO (cached)
+Checking for function "__builtin_sub_overflow_p" : NO (cached)
+Checking for function "__builtin_arm_get_fpscr" : NO (cached)
+Checking for function "__builtin_arm_set_fpscr" : NO (cached)
+Checking for function "__builtin_aarch64_get_fpcr" : NO (cached)
+Checking for function "__builtin_aarch64_set_fpcr" : NO (cached)
+Compiler for C supports function attribute const: YES (cached)
+Compiler for C supports function attribute flatten: YES (cached)
+Compiler for C supports function attribute malloc: YES (cached)
+Compiler for C supports function attribute pure: YES (cached)
+Compiler for C supports function attribute unused: YES (cached)
+Compiler for C supports function attribute warn_unused_result: YES (cached)
+Compiler for C supports function attribute weak: YES (cached)
+Compiler for C supports function attribute format: YES (cached)
+Compiler for C supports function attribute packed: YES (cached)
+Compiler for C supports function attribute returns_nonnull: YES (cached)
+Compiler for C supports function attribute alias: YES (cached)
+Compiler for C supports function attribute noreturn: YES (cached)
+Compiler for C supports function attribute optimize: NO (cached)
+Compiler for C supports function attribute cold: YES (cached)
+Compiler for C supports function attribute visibility:hidden: YES (cached)
+Checking if "__uint128_t" compiles: YES (cached)
+Checking for function "reallocarray" : YES (cached)
+Checking for function "fmemopen" : YES (cached)
+Checking for function "mallinfo2" : NO (cached)
+Checking if "gc-sections" links: YES (cached)
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES (cached)
+Compiler for C supports arguments -Werror=missing-prototypes: YES (cached)
+Compiler for C supports arguments -Werror=return-type: YES (cached)
+Compiler for C supports arguments -Werror=empty-body: YES (cached)
+Compiler for C supports arguments -Werror=incompatible-pointer-types: YES (cached)
+Compiler for C supports arguments -Werror=int-conversion: YES (cached)
+Compiler for C supports arguments -Wimplicit-fallthrough: YES (cached)
+Compiler for C supports arguments -Wmisleading-indentation: YES (cached)
+Compiler for C supports arguments -Wno-error=maybe-uninitialized: NO (cached)
+Compiler for C supports arguments -Wno-missing-field-initializers: YES (cached)
+Compiler for C supports arguments -Wno-format-truncation: YES (cached)
+Compiler for C supports arguments -Wno-nonnull-compare: NO (cached)
+Compiler for C supports arguments -fno-math-errno: YES (cached)
+Compiler for C supports arguments -fno-trapping-math: YES (cached)
+Compiler for C supports arguments -Qunused-arguments: YES (cached)
+Compiler for C supports arguments -fno-common: YES (cached)
+Compiler for C supports arguments -Wno-unknown-pragmas: YES (cached)
+Compiler for C supports arguments -fzero-init-padding-bits=unions: NO (cached)
+Compiler for C supports arguments -Wno-microsoft-enum-value: YES (cached)
+Compiler for C supports arguments -Wno-unused-function: YES (cached)
+Compiler for C supports arguments -Werror=format: YES (cached)
+Compiler for C supports arguments -Wformat-security: YES (cached)
+Compiler for C supports arguments -Werror=thread-safety: YES (cached)
+Compiler for C supports arguments -ffunction-sections: YES (cached)
+Compiler for C supports arguments -fdata-sections: YES (cached)
+Compiler for C supports arguments -Wno-unused-variable: YES (cached)
+Compiler for C supports arguments -Wno-unused-but-set-variable: YES (cached)
+Compiler for C supports arguments /wd4189: NO (cached)
+Compiler for C++ supports arguments -Werror=return-type: YES (cached)
+Compiler for C++ supports arguments -Werror=empty-body: YES (cached)
+Compiler for C++ supports arguments -Wmisleading-indentation: YES (cached)
+Compiler for C++ supports arguments -Wno-error=maybe-uninitialized: NO (cached)
+Compiler for C++ supports arguments -Wno-non-virtual-dtor: YES (cached)
+Compiler for C++ supports arguments -Wno-missing-field-initializers: YES (cached)
+Compiler for C++ supports arguments -Wno-format-truncation: YES (cached)
+Compiler for C++ supports arguments -fno-math-errno: YES (cached)
+Compiler for C++ supports arguments -fno-trapping-math: YES (cached)
+Compiler for C++ supports arguments -Qunused-arguments: YES (cached)
+Compiler for C++ supports arguments -flifetime-dse=1: NO (cached)
+Compiler for C++ supports arguments -Wno-unknown-pragmas: YES (cached)
+Compiler for C++ supports arguments -fzero-init-padding-bits=unions: NO (cached)
+Compiler for C++ supports arguments -Wno-microsoft-enum-value: YES (cached)
+Compiler for C++ supports arguments -Werror=format: YES (cached)
+Compiler for C++ supports arguments -Wformat-security: YES (cached)
+Compiler for C++ supports arguments -ffunction-sections: YES (cached)
+Compiler for C++ supports arguments -fdata-sections: YES (cached)
+Compiler for C++ supports arguments -Wno-unused-variable: YES (cached)
+Compiler for C++ supports arguments -Wno-unused-but-set-variable: YES (cached)
+Compiler for C++ supports arguments /wd4189: NO (cached)
+Compiler for C supports arguments -Wno-override-init: YES (cached)
+Compiler for C supports arguments -Wno-initializer-overrides: YES (cached)
+Compiler for C supports arguments -Werror=pointer-arith: YES (cached)
+Compiler for C supports arguments -Werror=vla: YES (cached)
+Compiler for C supports arguments -Werror=gnu-empty-initializer: YES (cached)
+Compiler for C supports arguments -Wgnu-pointer-arith: YES (cached)
+Compiler for C++ supports arguments -Werror=pointer-arith: YES (cached)
+Compiler for C++ supports arguments -Werror=vla: YES (cached)
+Compiler for C++ supports arguments -Werror=gnu-empty-initializer: YES (cached)
+Compiler for C++ supports arguments -Wgnu-pointer-arith: YES (cached)
+Compiler for C supports arguments -Werror=date-time: YES (cached)
+Compiler for C supports arguments -Werror=gnu-alignof-expression: YES (cached)
+Compiler for C supports arguments -Werror=ignored-qualifiers: YES (cached)
+Compiler for C supports arguments -Werror=implicit-fallthrough: YES (cached)
+Compiler for C supports arguments -Werror=int-conversion: YES (cached)
+Compiler for C supports arguments -Werror=missing-prototypes: YES (cached)
+Compiler for C supports arguments -Werror=pragma-pack: YES (cached)
+Compiler for C supports arguments -Werror=pragma-pack-suspicious-include: YES (cached)
+Compiler for C supports arguments -Werror=sizeof-array-div: YES (cached)
+Compiler for C supports arguments -Werror=string-plus-int: YES (cached)
+Compiler for C supports arguments -Werror=unreachable-code-loop-increment: YES (cached)
+Compiler for C++ supports arguments -D_LIBCPP_ENABLE_THREAD_SAFETY_ANNOTATIONS: YES (cached)
+Compiler for C++ supports arguments -Werror=date-time: YES (cached)
+Compiler for C++ supports arguments -Werror=gnu-alignof-expression: YES (cached)
+Compiler for C++ supports arguments -Werror=ignored-qualifiers: YES (cached)
+Compiler for C++ supports arguments -Werror=implicit-fallthrough: YES (cached)
+Compiler for C++ supports arguments -Werror=pragma-pack: YES (cached)
+Compiler for C++ supports arguments -Werror=pragma-pack-suspicious-include: YES (cached)
+Compiler for C++ supports arguments -Werror=sizeof-array-div: YES (cached)
+Compiler for C++ supports arguments -Werror=string-plus-int: YES (cached)
+Compiler for C++ supports arguments -Werror=unreachable-code-loop-increment: YES (cached)
+Compiler for C++ supports arguments -Werror=missing-prototypes: YES (cached)
+Checking for function "__builtin_ia32_clflushopt" : YES (cached)
+Checking if "GCC atomic builtins" compiles: YES (cached)
+Checking if "GCC atomic builtins required -latomic" links: YES (cached)
+Checking if "GCC 64bit atomics" with dependency  links: YES (cached)
+Library ws2_32 found: NO
+Header "sys/sysmacros.h" has symbol "major" : YES (cached)
+Header "sys/sysmacros.h" has symbol "minor" : YES (cached)
+Header "sys/sysmacros.h" has symbol "makedev" : YES (cached)
+Header "sys/mkdev.h" has symbol "major" : NO (cached)
+Check usable header "sched.h" : YES (cached)
+Checking for function "sched_getaffinity" : YES (cached)
+Check usable header "xlocale.h" : NO (cached)
+Check usable header "linux/futex.h" : YES (cached)
+Check usable header "endian.h" : YES (cached)
+Check usable header "dlfcn.h" : YES (cached)
+Check usable header "sys/shm.h" : YES (cached)
+Check usable header "cet.h" : YES (cached)
+Check usable header "pthread_np.h" : NO (cached)
+Check usable header "poll.h" : YES (cached)
+Check usable header "sys/inotify.h" : YES (cached)
+Check usable header "linux/udmabuf.h" : YES (cached)
+Checking for function "strtof" : YES (cached)
+Checking for function "mkostemp" : YES (cached)
+Checking for function "memfd_create" : YES (cached)
+Checking for function "random_r" : NO (cached)
+Checking for function "flock" : YES (cached)
+Checking for function "strtok_r" : YES (cached)
+Checking for function "getrandom" : YES (cached)
+Checking for function "qsort_s" : NO (cached)
+Checking for function "posix_fallocate" : YES (cached)
+Checking for function "secure_getenv" : YES (cached)
+Checking for function "sysconf" : YES (cached)
+Header "unistd.h" has symbol "_SC_PHYS_PAGES" : YES (cached)
+Compiler for C++ supports arguments -fno-permissive: YES (cached)
+Checking if "GNU qsort_r" links: YES (cached)
+Header "time.h" has symbol "struct timespec" : YES (cached)
+Checking for function "thrd_create" : YES (cached)
+Header "errno.h" has symbol "program_invocation_name" : YES (cached)
+Header "math.h" has symbol "issignaling" : NO (cached)
+Checking for function "posix_memalign" : YES (cached)
+Checking whether type "struct dirent" has member "d_type" : YES (cached)
+Checking if "strtod has locale support" links: YES (cached)
+Checking if "Bsymbolic" links: YES (cached)
+Checking if "version-script" links: YES (cached)
+Checking if "dynamic-list" links: NO (cached)
+Compiler for C supports link arguments -Wl,--build-id=sha1: YES (cached)
+Checking for function "dlopen" : YES (cached)
+Checking for function "dladdr" with dependency : YES (cached)
+Checking for function "dl_iterate_phdr" : YES (cached)
+Checking for function "clock_gettime" : YES (cached)
+Dependency zlib for host machine skipped: feature zlib disabled
+Dependency libdisplay-info for host machine skipped: feature display-info disabled
+Dependency libzstd for host machine skipped: feature zstd disabled
+Dependency threads for host machine found: YES unknown (cached)
+Checking for function "pthread_setaffinity_np" with dependency threads: YES (cached)
+Dependency expat for host machine skipped: feature expat disabled
+Library m found: YES
+Found pkg-config: YES (/opt/local/bin/pkg-config) 0.29.2
+Found CMake: NO
+Run-time dependency libudev found: NO  (tried pkg-config and cmake)
+Dependency llvm(modules: bitwriter, engine, mcdisassembler, core, executionengine, scalaropts, transformutils, instcombine, mcjit) for host machine skipped: feature llvm disabled
+Run-time dependency spirv-tools found: NO  (tried pkg-config and cmake)
+Run-time dependency lua54 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua5.4 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua-5.4 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua53 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua5.3 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua-5.3 found: NO  (tried pkg-config and cmake)
+Run-time dependency lua found: NO  (tried pkg-config and cmake)
+Run-time dependency libelf found: NO  (tried pkg-config and cmake)
+Library elf found: NO
+Dependency valgrind for host machine skipped: feature valgrind disabled
+Program bison found: YES (/opt/local/bin/bison)
+Program bison found: YES 3.8.2 3.8.2 (/opt/local/bin/bison)
+Program flex found: YES (/opt/local/bin/flex)
+Program ln found: YES (/bin/ln)
+Dependency libunwind for host machine skipped: feature libunwind disabled
+Library sensors found: NO
+Program nm found: YES (/opt/local/bin/nm)
+Program symbols-check.py found: YES (/opt/local/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14 /private/tmp/mesa-26.3.2/bin/symbols-check.py)
+Program install_megadrivers.py found: YES (/opt/local/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14 /private/tmp/mesa-26.3.2/bin/install_megadrivers.py)
+Checking for size of "void *" : 8 
+Compiler for C supports arguments -Wno-error: YES (cached)
+Program decode.py found: YES (/private/tmp/mesa-26.3.2/src/compiler/isaspec/decode.py)
+Program encode.py found: YES (/private/tmp/mesa-26.3.2/src/compiler/isaspec/encode.py)
+Program sphinx-build skipped: feature html-docs disabled
+Build targets in project: 67
+
+mesa 26.3.2
+
+  Directories
+    prefix           : /usr
+    libdir           : lib
+    includedir       : include
+
+  Common C and C++ arguments
+    c_cpp_args       :
+
+  OpenGL
+    OpenGL           : NO
+    ES1              : NO
+    ES2              : NO
+    GLVND            : NO
+
+  DRI
+    Platform         : drm
+    Driver dir       : /usr/lib/dri
+
+  GLX
+    Enabled          : NO
+    Provider         : None
+
+  EGL
+    Enabled          : NO
+
+  GBM
+    Enabled          : NO
+
+  Vulkan
+    Drivers          : gfxstream
+    Platforms        :
+    ICD dir          : /usr/share/vulkan/icd.d
+    Intel Ray tracing: NO
+
+  Video
+    Codecs           : all_free av1dec av1enc vp9dec mpeg12dec jpegdec
+    APIs             : vulkan
+    Encoding         : YES
+
+  LLVM
+    Required         : disabled
+
+  Gallium
+    Enabled          : NO
+
+  Perfetto
+    Enabled          : NO
+
+  Teflon (TensorFlow Lite delegate)
+    Enabled          : NO
+
+  Torx (PyTorch backend)
+    Enabled          : NO
+
+  User defined options
+    Cross files      : /private/tmp/zig-musl-cross.txt
+    build-tests      : false
+    buildtype        : release
+    display-info     : disabled
+    egl              : disabled
+    expat            : disabled
+    gallium-drivers  : 
+    gbm              : disabled
+    gles1            : disabled
+    gles2            : disabled
+    glx              : disabled
+    libdir           : lib
+    libunwind        : disabled
+    llvm             : disabled
+    opengl           : false
+    platforms        : 
+    prefix           : /usr
+    shader-cache     : disabled
+    shared-glapi     : disabled
+    tools            : 
+    valgrind         : disabled
+    virtgpu_kumquat  : false
+    vulkan-drivers   : gfxstream
+    vulkan-icd-dir   : /usr/share/vulkan/icd.d
+    xmlconfig        : disabled
+    zlib             : disabled
+    zstd             : disabled
+
+Found ninja-1.13.2 at /opt/local/bin/ninja
+ninja: Entering directory `/private/tmp/mesa-build'
+[1/3] Generating src/git_sha1.h with a custom command
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /opt/local/bin/ninja -C /private/tmp/mesa-build -j 8
+-rw-r--r--  1 apple  staff      184 Dec 21 20:22 /Users/apple/graft/sclereid/docs/sclereid/g1/qemu-custom/guest/icd/gfxstream_icd.json
+-rwxr-xr-x  1 apple  staff   169176 Dec 21 20:22 /Users/apple/graft/sclereid/docs/sclereid/g1/qemu-custom/guest/icd/gfxstream_probe
+-rwxr-xr-x  1 apple  staff  2691496 Dec 21 20:22 /Users/apple/graft/sclereid/docs/sclereid/g1/qemu-custom/guest/icd/libvulkan_gfxstream.so
+dependencies installed under /private/tmp/g1-gfx-prefix (gfxstream: /private/tmp/g1-gfxstream-prefix)

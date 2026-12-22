@@ -5,6 +5,9 @@ from contextlib import ExitStack
 import hashlib
 import math
 import os
+
+def _qemu():
+    return os.environ.get('SCLEREID_QEMU') or os.environ.get('GRAFT_QEMU') or 'qemu-system-x86_64'
 from pathlib import Path
 import runpy
 import secrets
@@ -93,7 +96,7 @@ def run(work,args):
     if hashlib.sha256(image.read_bytes()).hexdigest()!=M0['SHA256']: raise ValueError('ISO hash')
     for name in ('vmlinuz-virt','initramfs-virt'):
         with (work/name).open('wb') as f: sp.run(['bsdtar','-xOf',image,'boot/'+name],stdout=f,check=True)
-    opts=['qemu-system-x86_64','-machine','q35,accel=hvf','-cpu','host','-m','512','-nic','none','-display','none','-monitor','none','-serial','unix:c','-no-reboot','-kernel','vmlinuz-virt','-initrd','initramfs-virt','-append','console=ttyS0,115200 modules=loop,squashfs,sd-mod,sr-mod','-cdrom',str(image),'-device','virtio-serial-pci,id=v']
+    opts=[_qemu(),'-machine','q35,accel=hvf','-cpu','host','-m','512','-nic','none','-display','none','-monitor','none','-serial','unix:c','-no-reboot','-kernel','vmlinuz-virt','-initrd','initramfs-virt','-append','console=ttyS0,115200 modules=loop,squashfs,sd-mod,sr-mod','-cdrom',str(image),'-device','virtio-serial-pci,id=v']
     with ExitStack() as stack:
         listeners=[]
         for i,name in enumerate('cpd'):

@@ -1,0 +1,8 @@
+{
+    "file_format_version": "1.0.1",
+    "ICD": {
+        "library_arch": "64",
+        "library_path": "/tmp/bridge/libvulkan_gfxstream.so",
+        "api_version": "1.1.363"
+    }
+}

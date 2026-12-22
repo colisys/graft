@@ -130,8 +130,10 @@ private let popupOrigin: NSPoint? = {
 }()
 
 private func openWindow(_ view: NSView, interactive: Bool = false, inputDelegate: NSWindowDelegate? = nil) -> NSWindow {
-    let style: NSWindow.StyleMask = popupOrigin != nil ? [.borderless] : interactive ? [.titled, .closable, .resizable] : [.titled]
-    let w = NSWindow(contentRect: view.bounds, styleMask: style, backing: .buffered, defer: false)
+    var style: NSWindow.StyleMask = popupOrigin != nil ? [.borderless] : interactive ? [.titled, .closable, .resizable] : [.titled]
+    if inputDelegate != nil { style = [.titled, .resizable, .miniaturizable] }
+    let type: NSWindow.Type = inputDelegate != nil ? MenuInputRoot.self : NSWindow.self
+    let w = type.init(contentRect: view.bounds, styleMask: style, backing: .buffered, defer: false)
     if interactive && popupOrigin == nil {
         let events = WindowEvents()
         windowEvents = events
@@ -142,14 +144,26 @@ private func openWindow(_ view: NSView, interactive: Bool = false, inputDelegate
     w.colorSpace = .sRGB
     w.isReleasedWhenClosed = false
     w.title = "Sclereid M2"
+    if inputDelegate != nil {
+        // MenuFrameView replaces every texel (.copy); let its alpha reach WindowServer.
+        w.isOpaque = false
+        w.backgroundColor = .clear
+    }
     w.contentView = view
     window = w
     if let popupOrigin { w.setFrameOrigin(popupOrigin); w.level = .floating }
     else { w.center() }
     if let inputDelegate {
+        w.collectionBehavior.insert(.fullScreenNone)
+        w.standardWindowButton(.closeButton)?.isHidden = true
+        w.contentMinSize = NSSize(width: 1, height: 1)
+        w.showsResizeIndicator = false
+        w.isMovableByWindowBackground = false // Only a validated guest move may drag content.
+        (w as? MenuInputRoot)?.installWindowMenu()
         w.delegate = inputDelegate
         // Ordering can synchronously deliver the first key notification.
         guard w.makeFirstResponder(view) else { fail("input view cannot receive keys") }
+        NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
     } else {
         w.orderFrontRegardless()
@@ -493,6 +507,24 @@ private class MenuFrameView: FrameView {
     }
 }
 
+private func positionAtEdge(_ p: NSWindow) -> CGRect {
+    guard let screen = p.screen,
+          let desktopTop = NSScreen.screens.first?.frame.maxY else { fail("EDGE requires a parent on screen without popup") }
+    let visible = screen.visibleFrame
+    var content = p.contentRect(forFrameRect: p.frame)
+    content.origin = NSPoint(x: visible.maxX - 8 - content.width, y: visible.minY + 8)
+    p.setFrame(p.frameRect(forContentRect: content), display: true)
+    content = p.contentRect(forFrameRect: p.frame)
+    guard abs(visible.maxX - content.maxX - 8) <= 1,
+          abs(content.minY - visible.minY - 8) <= 1 else { fail("parent did not reach screen edge") }
+
+    let x = Int(ceil(visible.minX - content.minX)), y = Int(ceil(content.maxY - visible.maxY))
+    let right = Int(floor(visible.maxX - content.minX)), bottom = Int(floor(content.maxY - visible.minY))
+    let area = CGRect(x: visible.minX, y: desktopTop - visible.maxY, width: visible.width, height: visible.height)
+    report("WORKAREA \(x) \(y) \(right - x) \(bottom - y)")
+    return area
+}
+
 private final class PopupHost {
     let menu: Bool
     var child: NSWindow?
@@ -503,20 +535,8 @@ private final class PopupHost {
     private var edgeWorkArea: CGRect? // WindowServer coordinates at EDGE time.
 
     func edge() {
-        guard let p = window, child == nil, let screen = p.screen,
-              let desktopTop = NSScreen.screens.first?.frame.maxY else { fail("EDGE requires a parent on screen without popup") }
-        let visible = screen.visibleFrame
-        var content = p.contentRect(forFrameRect: p.frame)
-        content.origin = NSPoint(x: visible.maxX - 8 - content.width, y: visible.minY + 8)
-        p.setFrame(p.frameRect(forContentRect: content), display: true)
-        content = p.contentRect(forFrameRect: p.frame)
-        guard abs(visible.maxX - content.maxX - 8) <= 1,
-              abs(content.minY - visible.minY - 8) <= 1 else { fail("parent did not reach screen edge") }
-
-        let x = Int(ceil(visible.minX - content.minX)), y = Int(ceil(content.maxY - visible.maxY))
-        let right = Int(floor(visible.maxX - content.minX)), bottom = Int(floor(content.maxY - visible.minY))
-        edgeWorkArea = CGRect(x: visible.minX, y: desktopTop - visible.maxY, width: visible.width, height: visible.height)
-        report("WORKAREA \(x) \(y) \(right - x) \(bottom - y)")
+        guard let p = window, child == nil else { fail("EDGE requires parent alone") }
+        edgeWorkArea = positionAtEdge(p)
     }
 
     func checkEdge() {
@@ -839,12 +859,70 @@ private final class MenuInputView: MenuFrameView {
     }
 }
 
+// Zoom is a native frame change, not a fullscreen Space or a guest resize.
+// The normal didResize path retains ownership until matching pixels arrive.
+private final class MenuInputRoot: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+    let windowMenu = NSMenu(title: "Window")
+
+    func installWindowMenu() {
+        let bar = NSMenu()
+        let appItem = bar.addItem(withTitle: "Sclereid", action: nil, keyEquivalent: "")
+        appItem.submenu = NSMenu(title: "Sclereid")
+        let item = bar.addItem(withTitle: "Window", action: nil, keyEquivalent: "")
+        item.submenu = windowMenu
+        windowMenu.addItem(withTitle: "Minimize", action: #selector(miniaturize(_:)), keyEquivalent: "m").target = self
+        windowMenu.addItem(withTitle: "Zoom", action: #selector(zoom(_:)), keyEquivalent: "").target = self
+        NSApp.mainMenu = bar
+        NSApp.windowsMenu = windowMenu
+    }
+
+    func bounded(_ size: NSSize) -> NSSize {
+        NSSize(width: min(contentMaxSize.width, max(contentMinSize.width, size.width.rounded())),
+               height: min(contentMaxSize.height, max(contentMinSize.height, size.height.rounded())))
+    }
+    var restoreFrame: NSRect?
+    private var zooming = false
+
+    func noteResize() {
+        if !zooming { restoreFrame = nil }
+    }
+
+    override func zoom(_ sender: Any?) {
+        guard let area = screen?.visibleFrame else { return }
+        zooming = true
+        defer { zooming = false }
+        if let original = restoreFrame {
+            restoreFrame = nil
+            let content = contentRect(forFrameRect: original)
+            var target = frameRect(forContentRect: NSRect(origin: content.origin, size: bounded(content.size)))
+            target.origin.y = original.maxY - target.height
+            setFrame(target, display: true)
+        } else {
+            let available = contentRect(forFrameRect: area).size
+            let size = bounded(NSSize(width: floor(available.width), height: floor(available.height)))
+            var target = frameRect(forContentRect: NSRect(origin: .zero, size: size))
+            target.origin = NSPoint(x: area.minX, y: area.maxY - target.height)
+            restoreFrame = frame
+            setFrame(target, display: true)
+        }
+    }
+}
+
 private final class MenuInputPopup: NSWindow {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
 
 private final class MenuTree: NSObject, NSWindowDelegate {
+    var capacity = NSSize(width: 896, height: 720) // Compatibility for scale-one Electron relay.
+    var bufferScale = 1 // GTK input relay declares pixels per logical point before PARENT.
+    private var edgeArea: CGRect?
+    func edge() {
+        guard nodes.count == 1, let root = nodes[0] else { fail("tree EDGE requires parent alone") }
+        edgeArea = positionAtEdge(root.win)
+    }
     let input: Bool
     init(input: Bool) { self.input = input }
     private var keyUpMonitor: Any?
@@ -859,6 +937,202 @@ private final class MenuTree: NSObject, NSWindowDelegate {
     private func forward(_ op: String, _ x: Int, _ y: Int) {
         if let sid = targets.last { report("INPUT \(sid) \(op) \(x) \(y)") }
     }
+    // Geometry roots carry the commit's acknowledged resize generation.
+    // A geometry-only commit may acknowledge the configure but still refer
+    // to the previous buffer. See the settled-rejection rule in update().
+    // Populated only while the regression command owns one main-queue turn.
+    private var batchRaw: [NSSize]?
+    func resizeBatch(_ sizes: [NSSize]) {
+        batchRaw = []
+        sizes.forEach(nativeResize)
+        guard let raw = batchRaw, raw == sizes, resizeTick else { fail("missing synchronous native resize callbacks") }
+        batchRaw = nil
+        let trace = raw.map { "\(Int($0.width))x\(Int($0.height))" }.joined(separator: ",")
+        report("APPKIT_BATCH gen=\(resizeGeneration + 1) raw=\(trace)")
+    }
+    private var resizeTick = false
+    private var resizeGeneration = 0
+    private var pendingSize: NSSize?
+    private var knownSize: NSSize?
+    private var appMin = NSSize.zero, appMax = NSSize.zero
+    private var frameCapacity: NSSize?
+    private var mismatch: (size: NSSize, since: TimeInterval)?
+
+    func limits(_ minimum: NSSize, _ maximum: NSSize) {
+        appMin = minimum; appMax = maximum
+        if let root = nodes[0]?.win as? MenuInputRoot {
+            applyLimits(root)
+            if let size = root.contentView?.bounds.size, root.bounded(size) != size {
+                root.setContentSize(root.bounded(size))
+            }
+        }
+    }
+    private func applyLimits(_ root: MenuInputRoot) {
+        let cap = frameCapacity ?? NSSize(width: capacity.width / CGFloat(bufferScale), height: capacity.height / CGFloat(bufferScale))
+        let hi = NSSize(width: min(cap.width, appMax.width > 0 ? appMax.width : cap.width),
+                        height: min(cap.height, appMax.height > 0 ? appMax.height : cap.height))
+        if root.contentMaxSize != hi { root.contentMaxSize = hi }
+        let lo = NSSize(width: min(hi.width, max(1, appMin.width)),
+                                     height: min(hi.height, max(1, appMin.height)))
+        if root.contentMinSize != lo { root.contentMinSize = lo }
+    }
+    func windowWillResize(_ sender: NSWindow, to proposed: NSSize) -> NSSize {
+        guard let root = sender as? MenuInputRoot else { return proposed }
+        let content = root.contentRect(forFrameRect: NSRect(origin: .zero, size: proposed))
+        return root.frameRect(forContentRect: NSRect(origin: .zero, size: root.bounded(content.size))).size
+    }
+
+    private func placeRootChildren(_ root: NSWindow) {
+        let content = root.contentRect(forFrameRect: root.frame)
+        for node in nodes.values where node.parent == 0 {
+            let origin = NSPoint(x: content.minX + node.offset.x,
+                                 y: content.maxY - node.offset.y - node.win.frame.height)
+            if node.win.frame.origin != origin { node.win.setFrameOrigin(origin) }
+        }
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        guard let root = nodes[0]?.win, notification.object as? NSWindow === root,
+              let size = root.contentView?.bounds.size else { return }
+        (root as? MenuInputRoot)?.noteResize()
+        placeRootChildren(root)
+        if let w = root as? MenuInputRoot, w.bounded(size) != size {
+            w.setContentSize(w.bounded(size)); return
+        }
+        guard knownSize != size else { return }
+        mismatch = nil
+        knownSize = size
+        batchRaw?.append(size)
+        pendingSize = size
+        guard !resizeTick else { return }
+        resizeTick = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.resizeTick = false
+            if let size = self.pendingSize {
+                self.resizeGeneration += 1
+                report("INPUT 0 R \(Int(size.width)) \(Int(size.height))")
+            }
+        }
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        false // Only runner EOF tears down the root; never ask the guest to close.
+    }
+
+    func nativeResize(_ size: NSSize) {
+        guard let root = nodes[0]?.win as? MenuInputRoot else { fail("missing root") }
+        root.setContentSize(root.bounded(size))
+    }
+
+    func windowControl(_ action: Substring) {
+        guard let root = nodes[0]?.win as? MenuInputRoot else { fail("missing input root") }
+        switch action {
+        case "TREE_MINIMIZE":
+            controlReply = String(action)
+            root.windowMenu.performActionForItem(at: root.windowMenu.indexOfItem(withTitle: "Minimize"))
+            return
+        case "TREE_DEMINIMIZE":
+            controlReply = String(action)
+            guard root.isMiniaturized, !onScreen(root.windowNumber), NSApp.activationPolicy() == .regular else { fail("root not Dock-minimized") }
+            NSApp.activate(ignoringOtherApps: true)
+            root.deminiaturize(nil)
+            root.makeKeyAndOrderFront(nil)
+            return
+        default:
+            let original = root.restoreFrame
+            root.windowMenu.performActionForItem(at: root.windowMenu.indexOfItem(withTitle: "Zoom"))
+            guard !root.styleMask.contains(.fullScreen), let area = root.screen?.visibleFrame else { fail("unexpected fullscreen") }
+            if let original {
+                let expected = root.bounded(root.contentRect(forFrameRect: original).size)
+                guard root.contentView?.bounds.size == expected, root.frame.minX == original.minX,
+                      root.frame.maxY == original.maxY else { fail("incorrect restore frame") }
+            } else {
+                let available = root.contentRect(forFrameRect: area).size
+                guard root.contentView?.bounds.size == root.bounded(available),
+                      root.frame.minX == area.minX, root.frame.maxY == area.maxY else { fail("incorrect zoom frame") }
+            }
+        }
+    }
+
+    private var controlReply: String?
+    func windowDidMiniaturize(_ notification: Notification) {
+        if controlReply == "TREE_MINIMIZE" { controlReply = nil; report("TREE_MINIMIZE_OK") }
+    }
+    func windowDidDeminiaturize(_ notification: Notification) {
+        guard let root = notification.object as? MenuInputRoot else { return }
+        root.makeKeyAndOrderFront(nil)
+        guard root.makeFirstResponder(root.contentView) else { fail("cannot restore input responder") }
+        // Dock restore and application activation are asynchronous. The
+        // delegate notification alone does not mean keyboard input is ready.
+        if controlReply == "TREE_DEMINIMIZE" {
+            awaitRestoredInput(root, until: ProcessInfo.processInfo.systemUptime + 3)
+        }
+    }
+    private func awaitRestoredInput(_ root: MenuInputRoot, until deadline: TimeInterval) {
+        if root.isKeyWindow, root.firstResponder === root.contentView, onScreen(root.windowNumber) {
+            controlReply = nil
+            report("TREE_DEMINIMIZE_OK")
+            return
+        }
+        guard ProcessInfo.processInfo.systemUptime < deadline else { fail("Dock restore did not recover key window/responder") }
+        NSApp.activate(ignoringOtherApps: true)
+        root.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.awaitRestoredInput(root, until: deadline) }
+    }
+
+    func inspectRootStyle() {
+        guard let root = nodes[0]?.win, root.styleMask.contains(.resizable),
+              root.styleMask.contains(.titled), !root.styleMask.contains(.closable),
+              root.standardWindowButton(.miniaturizeButton)?.isEnabled == true,
+              root.standardWindowButton(.zoomButton)?.isEnabled == true,
+              root.standardWindowButton(.closeButton)?.isHidden != false,
+              !root.isOpaque, root.backgroundColor.alphaComponent == 0, root.contentView?.isOpaque == false,
+              !root.showsResizeIndicator, root.frame.height > root.contentRect(forFrameRect: root.frame).height,
+              root.isKeyWindow else { fail("unexpected input root style/key window") }
+        guard root.firstResponder === root.contentView else { fail("unexpected restored first responder") }
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: .command,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: root.windowNumber, context: nil,
+                characters: "w", charactersIgnoringModifiers: "w", isARepeat: false, keyCode: 13) else { fail("cannot construct Command-W") }
+            NSApp.sendEvent(event)
+        }
+        guard root.isVisible, onScreen(root.windowNumber) else { fail("Command-W closed input root") }
+    }
+
+    // TREE_INSPECT has no payload and replies TREE_INSPECT_OK cw ch rrggbb rrggbb.
+    // Sample the live root view, not the last submitted frame (which may have
+    // been cropped or ignored while a native resize is pending).
+    func inspectRoot(pulseY: Int? = nil) {
+        guard let root = nodes[0]?.win, root.isVisible,
+              onScreen(root.windowNumber), let view = root.contentView as? MenuInputView else { fail("TREE_INSPECT requires a live input root") }
+        root.layoutIfNeeded()
+        let bounds = view.bounds
+        let cw = Int(bounds.width), ch = Int(bounds.height)
+        guard cw >= 5, ch >= 5 else { fail("TREE_INSPECT content too small for corner samples") }
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: bounds)?.retagging(with: .sRGB),
+              rep.bitsPerSample == 8, rep.samplesPerPixel == 4,
+              rep.pixelsWide > 0, rep.pixelsHigh > 0 else { fail("unsupported TREE_INSPECT bitmap") }
+        view.cacheDisplay(in: bounds, to: rep)
+
+        func rgb(_ x: Int, _ y: Int) -> String {
+            // Bitmap rows are top-first. Sample the center of the logical pixel
+            // in the actual raster, including on Retina.
+            let px = Int((CGFloat(x) + 0.5) * CGFloat(rep.pixelsWide) / bounds.width)
+            let py = Int((CGFloat(y) + 0.5) * CGFloat(rep.pixelsHigh) / bounds.height)
+            var pixel = [Int](repeating: 0, count: 4)
+            rep.getPixel(&pixel, atX: px, y: py)
+            return String(format: "%02x%02x%02x", pixel[0], pixel[1], pixel[2])
+        }
+        if let pulseY {
+            guard pulseY < ch, cw > 104 else { fail("pulse outside root") }
+            let pending = pendingSize.map { "\(Int($0.width))x\(Int($0.height))" } ?? "none"
+            report("TREE_PULSE_OK \(cw)x\(ch) latest=\(resizeGeneration) pending=\(pending) rgb=\(rgb(104, pulseY))")
+            return
+        }
+        report("TREE_INSPECT_OK \(cw) \(ch) \(rgb(4, 4)) \(rgb(cw - 5, ch - 5))")
+    }
+
     func windowDidBecomeKey(_ notification: Notification) { report("INPUT 0 F 0 0") }
     func windowDidResignKey(_ notification: Notification) {
         if let view = (notification.object as? NSWindow)?.contentView as? MenuInputView {
@@ -902,6 +1176,9 @@ private final class MenuTree: NSObject, NSWindowDelegate {
 
     // Check every live link against the same front-to-back WindowServer snapshot.
     private func verify() {
+        // AppKit takes the attached tree off screen with its minimized root.
+        // Guest popup lifecycle messages (including blur-driven close) still run.
+        if nodes[0]?.win.isMiniaturized == true { return }
         CATransaction.flush()
         guard let top = NSScreen.screens.first?.frame.maxY,
               let list = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else { fail("missing tree window list") }
@@ -913,6 +1190,15 @@ private final class MenuTree: NSObject, NSWindowDelegate {
             guard let parent = node.parent else { continue }
             guard let p = nodes[parent]?.win, w.parent === p,
                   let pi = list.firstIndex(where: { $0[kCGWindowNumber as String] as? Int == p.windowNumber }), i < pi else { fail("incorrect tree stacking for \(sid)") }
+            if let area = edgeArea {
+                guard area.contains(rect), let view = w.contentView else { fail("tree outside work area: \(rect) vs \(area)") }
+                let scale = w.backingScaleFactor
+                let px = view.convertToBacking(view.bounds)
+                let origin = CGPoint(x: (rect.minX-area.minX)*scale, y: (rect.minY-area.minY)*scale)
+                let local = CGRect(origin: origin, size: px.size)
+                let available = CGRect(x: 0, y: 0, width: area.width*scale, height: area.height*scale)
+                guard px.width == rect.width*scale, px.height == rect.height*scale, available.contains(local) else { fail("tree backing outside work area") }
+            }
             let content = p.contentRect(forFrameRect: p.frame)
             guard rect.minX == content.minX + node.offset.x, rect.minY == top - content.maxY + node.offset.y,
                   rect.size == w.contentView?.bounds.size else { fail("incorrect tree bounds for \(sid): \(rect)") }
@@ -921,7 +1207,7 @@ private final class MenuTree: NSObject, NSWindowDelegate {
 
     func submit(_ sid: Int, parent: Int?, x: Int, y: Int, w: Int, h: Int, data: Data) {
         guard nodes[sid] == nil else { fail("duplicate tree SID") }
-        let size = NSSize(width: w, height: h)
+        let size = NSSize(width: w / bufferScale, height: h / bufferScale)
         let image = makeImage(data, width: w, height: h)
         let view: MenuFrameView
         if input {
@@ -935,7 +1221,7 @@ private final class MenuTree: NSObject, NSWindowDelegate {
         if let parent {
             guard sid > 0, let p = nodes[parent] else { fail("invalid tree parent or SID") }
             let content = p.win.contentRect(forFrameRect: p.win.frame)
-            let rect = NSRect(x: content.minX + CGFloat(x), y: content.maxY - CGFloat(y+h), width: size.width, height: size.height)
+            let rect = NSRect(x: content.minX + CGFloat(x), y: content.maxY - CGFloat(y) - size.height, width: size.width, height: size.height)
             let windowType: NSWindow.Type = input ? MenuInputPopup.self : NSWindow.self
             win = windowType.init(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
             win.isReleasedWhenClosed = false
@@ -951,6 +1237,8 @@ private final class MenuTree: NSObject, NSWindowDelegate {
         } else {
             win = openWindow(view, inputDelegate: input ? self : nil)
             if let inputView = view as? MenuInputView {
+                knownSize = size
+                if let root = win as? MenuInputRoot { applyLimits(root) }
                 // AppKit can consume Command chord releases before NSResponder.keyUp.
                 keyUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyUp) { [weak win, weak inputView] event in
                     guard let win, let inputView, win.isKeyWindow, win.firstResponder === inputView,
@@ -969,12 +1257,52 @@ private final class MenuTree: NSObject, NSWindowDelegate {
         report(parent == nil ? "PARENT_OK" : "TREE_POPUP_OK \(sid)")
     }
 
-    func update(_ sid: Int, w: Int, h: Int, data: Data) {
-        guard let node = nodes[sid], let view = node.win.contentView as? MenuInputView,
-              view.bounds.size == NSSize(width: w, height: h) else { fail("invalid TREE_FRAME geometry") }
+    func update(_ sid: Int, w: Int, h: Int, content: CGRect, generation: Int?, data: Data) {
+        guard let node = nodes[sid], let view = node.win.contentView as? MenuInputView else { fail("unknown TREE_FRAME target") }
+        let size = NSSize(width: content.width / CGFloat(bufferScale), height: content.height / CGFloat(bufferScale))
+        if sid == 0 {
+            // A configure ACK is not proof the next repaint is the final size.
+            // After the drag stops, accept a repeatedly painted, settled answer
+            // for this exact request. Never turn that answer into a persistent hint.
+            if let pendingSize, pendingSize != size, generation == resizeGeneration,
+               !resizeTick, !view.inLiveResize, let root = node.win as? MenuInputRoot, root.bounded(size) == size {
+                let now = ProcessInfo.processInfo.systemUptime
+                if mismatch?.size != size { mismatch = (size, now) }
+                else if let mismatch, now - mismatch.since >= 0.5 { self.pendingSize = nil }
+            }
+            if (generation.map { $0 < resizeGeneration } ?? false) ||
+                (pendingSize != nil && (resizeTick || pendingSize != size)) {
+                // Consume and acknowledge the submission, but don't display a
+                // stale image or shrink the native window back underneath input.
+                report("TREE_FRAME_OK \(sid)")
+                return
+            }
+            // DAX capacity is for the entire decorated
+            // buffer, whereas AppKit limits the visible content rectangle.
+            mismatch = nil
+            frameCapacity = NSSize(width: (capacity.width - CGFloat(w)) / CGFloat(bufferScale) + size.width,
+                                             height: (capacity.height - CGFloat(h)) / CGFloat(bufferScale) + size.height)
+            if let root = node.win as? MenuInputRoot { applyLimits(root) }
+            pendingSize = nil
+            if let root = node.win as? MenuInputRoot, root.bounded(size) != size {
+                // An old attachment can follow a limits-only commit. Never let it
+                // undo the newly committed bounds, even without a pending drag.
+                nativeResize(root.bounded(size))
+                report("TREE_FRAME_OK \(sid)"); return
+            }
+            if view.bounds.size != size {
+                // Record the guest size before AppKit delivers resize callbacks.
+                knownSize = size
+                node.win.setContentSize(size)
+                placeRootChildren(node.win)
+            }
+        } else if view.bounds.size != size { fail("invalid popup TREE_FRAME geometry") }
         // Keep the same view so repainting does not disturb AppKit first responder.
-        view.image = makeImage(data, width: w, height: h)
-        nodes[sid]?.pixels = data
+        let image = makeImage(data, width: w, height: h)
+        if content.size == NSSize(width: w, height: h) { view.image = image }
+        else if let cropped = image.cropping(to: content) { view.image = cropped }
+        else { fail("cannot crop root content") }
+        if sid != 0 { nodes[sid]?.pixels = data }
         view.needsDisplay = true
         view.displayIfNeeded()
         CATransaction.flush()
@@ -985,7 +1313,7 @@ private final class MenuTree: NSObject, NSWindowDelegate {
         verify()
         guard let node = nodes[sid], let view = node.win.contentView as? MenuFrameView else { fail("unknown TREE_CLICK target") }
         let point = NSPoint(x: CGFloat(x)+0.5, y: CGFloat(y)+0.5)
-        guard view.bounds.contains(point), sid == 0 || node.pixels[(y*Int(view.bounds.width)+x)*4+3] != 0 else { fail("TREE_CLICK outside visible content") }
+        guard view.bounds.contains(point), sid == 0 || node.pixels[(y*bufferScale*Int(view.bounds.width)+x)*bufferScale*4+3] != 0 else { fail("TREE_CLICK outside visible content") }
         let events: [NSEvent.EventType]
         if action == "MOVE" { events = [.mouseMoved] }
         else if let button = MenuButton(rawValue: action) { events = button.events }
@@ -1027,22 +1355,87 @@ private final class MenuTree: NSObject, NSWindowDelegate {
 
 private func receiveMenuTree(input: Bool = false) {
     let host = MenuTree(input: input)
+    var privateBoard: NSPasteboard?, importedCount: Int?
     while let f = popupHeader() {
         func number(_ i: Int, _ range: ClosedRange<Int>) -> Int {
             guard let v = Int(f[i]), range.contains(v) else { fail("invalid tree argument \(f[i])") }
             return v
         }
         switch (f.first, f.count) {
+        case ("BOARD_IMPORT", 2) where input, ("BOARD_NATIVE", 2) where input:
+            guard let data = Data(base64Encoded: String(f[1])), data.count <= 96,
+                  let text = String(data:data, encoding:.utf8), !text.contains("\0") else { fail("invalid private clipboard") }
+            DispatchQueue.main.sync {
+                if privateBoard == nil { privateBoard = NSPasteboard.withUniqueName() }
+                guard let board = privateBoard else { fail("private clipboard unavailable") }
+                board.clearContents()
+                guard board.setString(text,forType:.string), board.string(forType:.string)==text else { fail("private clipboard write") }
+                if f[0] == "BOARD_IMPORT" { importedCount = board.changeCount }
+                report("BOARD_WRITE_OK")
+            }
+        case ("BOARD_POLL", 1) where input:
+            DispatchQueue.main.sync {
+                guard let board = privateBoard else { fail("private clipboard missing") }
+                if board.changeCount == importedCount { report("BOARD_UNCHANGED"); return }
+                guard let text=board.string(forType:.string), text.utf8.count<=96 else { fail("private clipboard read") }
+                importedCount=board.changeCount; report("BOARD_TEXT " + Data(text.utf8).base64EncodedString())
+            }
+        case ("EDGE", 1) where !input: DispatchQueue.main.sync { host.edge() }
+        case ("TREE_LIMITS", 5) where input:
+            let v = (1...4).map { number($0, 0...Int(Int32.max)) }
+            DispatchQueue.main.sync { host.limits(NSSize(width:v[0], height:v[1]), NSSize(width:v[2], height:v[3])) }
+            report("TREE_LIMITS_OK")
+        case ("TREE_CAPACITY", 4) where input:
+            let w = number(1, 1...2048), h = number(2, 1...2048), scale = number(3, 1...2)
+            DispatchQueue.main.sync {
+                guard window == nil else { fail("late tree capacity") }
+                host.capacity = NSSize(width: w, height: h)
+                host.bufferScale = scale
+            }
+            report("TREE_CAPACITY_OK")
         case ("PARENT", 3), ("TREE_POPUP", 7):
             let root = f.first == "PARENT", w = number(f.count-2, 1...2048), h = number(f.count-1, 1...2048)
             let sid = root ? 0 : number(1, 1...Int.max), parent = root ? nil : number(2, 0...Int.max)
             let x = root ? 0 : number(3, -8192...8192), y = root ? 0 : number(4, -8192...8192)
             guard let data = readFrame(width: w, height: h, opaque: false) else { fail("missing tree frame") }
             DispatchQueue.main.sync { autoreleasepool { host.submit(sid, parent: parent, x: x, y: y, w: w, h: h, data: data) } }
-        case ("TREE_FRAME", 4) where input:
+        case ("TREE_FRAME", 4) where input, ("TREE_FRAME", 8) where input, ("TREE_FRAME", 9) where input:
             let sid = number(1, 0...Int.max), w = number(2, 1...2048), h = number(3, 1...2048)
+            // Content rectangles index the full top-row-first BGRA buffer in pixels.
+            // Popup offsets and INPUT positions are already visible-content local.
+            var content = CGRect(x: 0, y: 0, width: w, height: h)
+            if f.count >= 8 {
+                guard sid == 0 else { fail("only root frames carry content geometry") }
+                let x = number(4, 0...(w-1)), y = number(5, 0...(h-1))
+                content = CGRect(x: x, y: y, width: number(6, 1...(w-x)), height: number(7, 1...(h-y)))
+            }
             guard let data = readFrame(width: w, height: h, opaque: false) else { fail("missing tree repaint") }
-            DispatchQueue.main.sync { autoreleasepool { host.update(sid, w: w, h: h, data: data) } }
+            DispatchQueue.main.sync { autoreleasepool { host.update(sid, w: w, h: h, content: content, generation: f.count == 9 ? number(8, 0...Int.max) : nil, data: data) } }
+        // Post from the reader thread: AppKit must be able to service its
+        // live-resize tracking loop while the drag and mouse-up are in flight.
+        case ("DESKTOP_CLICK", 3) where input, ("DESKTOP_RESIZE", 3) where input:
+            let resize = f[0] == "DESKTOP_RESIZE", x = number(1, 1...2047), y = number(2, 1...2047)
+            let (start, end, number): (CGPoint, CGPoint, Int) = DispatchQueue.main.sync {
+                guard let w = window else { fail("missing desktop root") }
+                let deadline = ProcessInfo.processInfo.systemUptime + 1
+                while !(NSApp.isActive && w.isKeyWindow && w.firstResponder === w.contentView) {
+                    NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
+                    guard ProcessInfo.processInfo.systemUptime < deadline else { fail("desktop target not active/key") }
+                    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.02))
+                }
+                if resize, x > 800, let area = w.screen?.visibleFrame { w.setFrameTopLeftPoint(NSPoint(x:area.minX+80, y:area.maxY-80)) }
+                guard onScreen(w.windowNumber), let v = w.contentView,
+                      let top = NSScreen.screens.first?.frame.maxY else { fail("desktop target unavailable") }
+                guard resize || (CGFloat(x) < v.bounds.width && CGFloat(y) < v.bounds.height) else { fail("click outside content") }
+                let a = resize ? NSPoint(x: w.frame.maxX-2, y: w.frame.minY+2) :
+                    w.convertPoint(toScreen: v.convert(NSPoint(x: CGFloat(x)+0.5, y: CGFloat(y)+0.5), to: nil))
+                guard w.frame.contains(a), w.contentView?.window === w else { fail("point outside fixture") }
+                let p = CGPoint(x: a.x, y: top-a.y)
+                let q = resize ? CGPoint(x: p.x+CGFloat(x)-v.bounds.width, y: p.y+CGFloat(y)-v.bounds.height) : p
+                guard w.screen?.visibleFrame.contains(NSPoint(x: q.x,y: top-q.y)) == true else { fail("desktop destination off screen") }
+                return (p,q,w.windowNumber)
+            }
+            report("DESKTOP_TARGET \(getpid()) \(number) \(start.x) \(start.y) \(end.x) \(end.y)")
         case ("TREE_CLICK", 5):
             let sid = number(1, 0...Int.max), x = number(3, 0...2047), y = number(4, 0...2047)
             DispatchQueue.main.sync { host.click(sid, action: String(f[2]), x: x, y: y) }
@@ -1052,6 +1445,30 @@ private func receiveMenuTree(input: Bool = false) {
         case ("TREE_BEGIN_MOVE", 2) where input:
             let id = number(1, 1...Int(Int32.max))
             DispatchQueue.main.sync { host.beginMove(id); report("TREE_BEGIN_MOVE_OK \(id)") }
+        case ("TREE_SIZE", 1) where input:
+            DispatchQueue.main.sync {
+                guard let size = window?.contentView?.bounds.size else { fail("missing root") }
+                report("TREE_SIZE_OK \(Int(size.width)) \(Int(size.height))")
+            }
+        case ("TREE_RESIZE", 3) where input:
+            let w = number(1, 0...2048), h = number(2, 0...2048)
+            DispatchQueue.main.sync { host.nativeResize(NSSize(width: w, height: h)) }
+            DispatchQueue.main.sync { report("TREE_RESIZE_OK \(w) \(h)") }
+        case ("TREE_RESIZE_BURST", _) where input && f.count >= 3 && !f.count.isMultiple(of: 2):
+            let sizes = stride(from: 1, to: f.count, by: 2).map {
+                NSSize(width: number($0, 1...2048), height: number($0+1, 1...2048))
+            }
+            DispatchQueue.main.sync { host.resizeBatch(sizes) }
+            DispatchQueue.main.sync { report("TREE_RESIZE_BURST_OK") }
+        case ("TREE_ZOOM", 1) where input, ("TREE_MINIMIZE", 1) where input, ("TREE_DEMINIMIZE", 1) where input:
+            DispatchQueue.main.sync { host.windowControl(f[0]) }
+            if f[0] == "TREE_ZOOM" { DispatchQueue.main.sync { report("TREE_ZOOM_OK") } }
+        case ("TREE_PULSE", 2) where input:
+            DispatchQueue.main.sync { host.inspectRoot(pulseY: number(1, 0...2047)) }
+        case ("TREE_INSPECT", 1) where input:
+            DispatchQueue.main.sync { autoreleasepool { host.inspectRoot() } }
+        case ("TREE_ROOT_STYLE", 1) where input:
+            DispatchQueue.main.sync { host.inspectRootStyle(); report("TREE_ROOT_STYLE_OK") }
         case ("TREE_BLUR", 1) where input:
             DispatchQueue.main.sync { host.syntheticBlur(); report("TREE_BLUR_OK") }
         case ("TREE_CLOSE", 2):
@@ -1061,6 +1478,7 @@ private func receiveMenuTree(input: Bool = false) {
         }
     }
     DispatchQueue.main.sync {
+        privateBoard?.releaseGlobally()
         host.stopMonitoringKeyUp()
         host.close(nil)
         if window != nil { cleanup() }
@@ -1112,7 +1530,10 @@ if CommandLine.arguments.dropFirst().elementsEqual(["--backing-scale"]) {
     report(String(Int(factor)))
     exit(0)
 }
-app.setActivationPolicy(.accessory)
+// A Dock-restorable input root needs a regular application (including when
+// macOS is configured to minimize windows into the application icon).
+let policy: NSApplication.ActivationPolicy = CommandLine.arguments.last == "--menu-input-host" ? .regular : .accessory
+guard app.setActivationPolicy(policy) else { fail("cannot set activation policy") }
 let streamSize: (Int, Int)?
 let xdg = CommandLine.arguments.dropFirst().elementsEqual(["--weston"])
 switch Array(CommandLine.arguments.dropFirst()) {

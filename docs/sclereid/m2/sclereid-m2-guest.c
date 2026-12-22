@@ -21,6 +21,7 @@
 #include <wayland-client.h>
 #include <wayland-server.h>
 #include "sclereid-m2-xdg.h"
+#include "session/wire.h"
 
 #ifndef STATX_ATTR_DAX
 #define STATX_ATTR_DAX 0x00200000
@@ -28,15 +29,15 @@
 
 enum { PREFIX = 32, FPS = 60, MAX_SLOTS = 4 };
 static int slots = 1, ticks = 3 * FPS, lane;
-static int shared_output_scale;
+static int shared_output_scale, gtk_surface_v6;
 static int retina, buffer_scale = 1;
 static int animate, width = 64, height = 48;
 #define STRIDE (width * 4)
 #define PIXELS (STRIDE * height)
 #define RANGE ((PREFIX + PIXELS + 4095) & ~4095)
 
-static void fail(const char *why) { fprintf(stderr, "%s\n", why); exit(1); }
-static void sysfail(const char *what) { perror(what); exit(1); }
+static void fail(const char *why) { fprintf(stderr, "%s\n", why); m2_fault(M2(Fault_INVALID_STATE)); exit(1); }
+static void sysfail(const char *what) { perror(what); m2_fault(M2(Fault_IO_FAILURE)); exit(1); }
 
 static struct wl_display *display;
 static unsigned char *frame;
@@ -49,8 +50,7 @@ static struct {
     unsigned tick;
 } held[MAX_SLOTS];
 static int last_tick = -1;
-static char ack_line[80]; /* W carries a surface ID and four 32-bit coordinates/sizes. */
-static size_t ack_len;
+static Record command;
 
 enum { XDG_WIDTH = 640, XDG_HEIGHT = 480 };
 static int xdg, configured, slot_busy, closing, disconnected, host_lost;
@@ -67,13 +67,14 @@ static void send_configure(int w, int h) {
     wl_resource_post_event(role, 0, configure_serial);
 }
 
-static int shared, popup_mode, menu_mode, tree_mode, keyboard_mode;
+static int shared, popup_mode, menu_mode, tree_mode, keyboard_mode, root_geometry_mode;
 static void shared_command(void);
 
 static void xdg_command(void) {
-    int w, h, end = 0;
-    if (sscanf(ack_line, "XDG_SIZE %3d %3d%n", &w, &h, &end) == 2 &&
-        end > 0 && (size_t)end + 1 == ack_len && ack_line[end] == '\n') {
+    if (command.which_payload == TAG(xdgSize)) {
+        uint32_t requested_w=command.payload.xdgSize.width, requested_h=command.payload.xdgSize.height;
+        if(requested_w>XDG_WIDTH || requested_h>XDG_HEIGHT) fail("XDG size overflow");
+        int w=requested_w, h=requested_h;
         if (!toplevel || !configured || closing ||
             w < 1 || w > XDG_WIDTH || h < 1 || h > XDG_HEIGHT)
             fail("invalid XDG resize");
@@ -89,16 +90,13 @@ static void xdg_command(void) {
         }
         return;
     }
-    if (ack_len == sizeof("XDG_CLOSE\n") - 1 && !memcmp(ack_line, "XDG_CLOSE\n", ack_len)) {
+    if (command.which_payload == TAG(xdgClose)) {
         if (!toplevel || closing) fail("no active XDG toplevel to close");
         closing = 1;
         wl_resource_post_event(toplevel, 1); /* xdg_toplevel.close */
         return;
     }
-    char expected[sizeof ack_line];
-    int n = snprintf(expected, sizeof expected, "XDG_ACK %d\n", published - 1);
-    if (!slot_busy || (size_t)n != ack_len || memcmp(expected, ack_line, ack_len))
-        fail("unexpected XDG ACK");
+    if (command.which_payload!=TAG(xdgAck) || !slot_busy || command.payload.xdgAck.sequence!=(unsigned)(published-1)) fail("unexpected XDG ACK");
     slot_busy = 0;
     if (callback && !closing) {
         wl_callback_send_done(callback, (uint32_t)(monotonic_ns() / 1000000));
@@ -115,16 +113,14 @@ static void held_gone(struct wl_listener *listener, void *data) {
 static void acknowledge(void) {
     for (int i = 0; i < slots; ++i) {
         if (!held[i].buffer) continue;
-        char expected[sizeof ack_line];
-        int n = snprintf(expected, sizeof expected, "ACK %u %d\n", held[i].tick, i);
-        if ((size_t)n != ack_len || memcmp(expected, ack_line, ack_len)) continue;
+        if(command.which_payload!=TAG(animationAck) || command.payload.animationAck.tick!=held[i].tick || command.payload.animationAck.slot!=(unsigned)i) continue;
         wl_list_remove(&held[i].destroy.link);
         wl_buffer_send_release(held[i].buffer);
         wl_client_flush(wl_resource_get_client(held[i].buffer));
         held[i].buffer = NULL;
         return;
     }
-    fail("unexpected ACK line");
+    fail("unexpected animation ACK");
 }
 
 static void lose_host(void) {
@@ -134,22 +130,21 @@ static void lose_host(void) {
 
 static int host_ready(int fd, uint32_t mask, void *data) {
     (void)data;
-    if (mask & (WL_EVENT_ERROR | WL_EVENT_HANGUP)) goto lost;
+    /* Drain readable bytes before treating HUP as EOF. */
     char buf[256];
     ssize_t n = read(fd, buf, sizeof buf);
-    if (n < 0 && (errno == EINTR || errno == EAGAIN)) return 0;
+    if (n < 0 && (errno == EINTR || (errno == EAGAIN && !(mask & (WL_EVENT_HANGUP|WL_EVENT_ERROR))))) return 0;
     if (n <= 0) goto lost;
     for (ssize_t i = 0; i < n; ++i) {
-        if (ack_len == sizeof ack_line - 1) fail("overlong ACK line");
-        ack_line[ack_len++] = buf[i];
-        if (buf[i] == '\n') {
-            ack_line[ack_len] = '\0';
-            if (shared) shared_command(); else if (xdg) xdg_command(); else acknowledge();
-            ack_len = 0;
+        int rc=m2_feed((unsigned char)buf[i],&command);
+        if(rc<0) { m2_fault(M2(Fault_INVALID_RECORD)); fputs("invalid protobuf command\n",stderr); goto lost; }
+        if(rc) {
+            if(shared) shared_command(); else if(xdg) xdg_command(); else acknowledge();
         }
     }
     return 0;
 lost:
+    if(n<=0 && m2_partial()) { m2_fault(M2(Fault_TRUNCATED_RECORD)); fputs("partial protobuf command at EOF\n",stderr); }
     lose_host();
     return 0;
 }
@@ -214,7 +209,7 @@ static void xdg_commit(void) {
         mark_slot(frame, 0);
         atomic_thread_fence(memory_order_release);
         slot_busy = 1;
-        if (printf("XDG_FRAME %d %d %d\n", w, h, published++) < 0 || fflush(stdout)) sysfail("stdout");
+        if (EMIT(xdgFrame,XdgFrame,w,h,published++)) sysfail("stdout");
     }
     /* SHM may be reused after copying; only the DAX slot is held until ACK. */
     wl_buffer_send_release(pending);
@@ -253,7 +248,7 @@ static void commit(struct wl_client *c, struct wl_resource *s) {
         held[slot].destroy.notify = held_gone;
         wl_resource_add_destroy_listener(pending, &held[slot].destroy);
         atomic_thread_fence(memory_order_release);
-        if (printf("FRAME %d %d %u %u\n", width, height, tick, slot) < 0 || fflush(stdout))
+        if (EMIT(animationFrame,AnimationFrame,width,height,tick,slot))
             sysfail("stdout");
         wl_list_remove(&watch_buffer.link);
         pending = NULL;
@@ -265,9 +260,9 @@ static void commit(struct wl_client *c, struct wl_resource *s) {
     wl_buffer_send_release(pending);
     wl_client_flush(c);
     published = 1;
-    if (printf("FRAME 64 48 %d\n", buffer_scale) < 0 || fflush(stdout)) sysfail("stdout");
-    char line[16];
-    if (!fgets(line, sizeof line, stdin) || strcmp(line, "ACK\n")) fail("expected ACK line");
+    if (EMIT(singleFrame,SingleFrame,64,48,buffer_scale)) sysfail("stdout");
+    int rc; do { int byte=getchar(); if(byte==EOF) fail("EOF awaiting single ACK"); rc=m2_feed(byte,&command); } while(!rc);
+    if(rc<0 || command.which_payload!=TAG(singleAck)) fail("expected single ACK");
     wl_display_terminate(display);
 }
 
@@ -412,7 +407,7 @@ static void client_gone(struct wl_listener *listener, void *data) {
         if (!slot_busy) wl_display_terminate(display);
         return;
     }
-    if (ack_len || pending) fail("disconnect with unfinished frame/ACK");
+    if (m2_partial() || pending) fail("disconnect with unfinished frame/ACK");
     for (int i = 0; i < slots; ++i)
         if (held[i].buffer) fail("disconnect with occupied slot");
     wl_display_terminate(display);
@@ -423,9 +418,50 @@ static void client_created(struct wl_listener *listener, void *data) {
     wl_client_add_destroy_listener(data, &gone);
 }
 
+static int setting(const char *, int, int);
+
+/* KDE server-decoration v1, only on the dedicated GTK input display.
+ * This is a preference: an explicit client headerbar may request CLIENT. */
+enum { KDE_SERVER_MODE = 2 };
+static const struct wl_message kde_mode_event = {"mode", "u", NULL};
+static const struct wl_message kde_requests[] = {{"release", "", NULL}, {"request_mode", "u", NULL}};
+static const struct wl_interface kde_decoration = {"org_kde_kwin_server_decoration", 1,
+    2, kde_requests, 1, &kde_mode_event};
+static const struct wl_interface *kde_create_types[] = {&kde_decoration, &wl_surface_interface};
+static const struct wl_message kde_create_request = {"create", "no", kde_create_types};
+static const struct wl_message kde_default_event = {"default_mode", "u", NULL};
+static const struct wl_interface kde_manager = {"org_kde_kwin_server_decoration_manager", 1,
+    1, &kde_create_request, 1, &kde_default_event};
+
+static int kde_dispatch(const void *iface, void *target, uint32_t op,
+                        const struct wl_message *msg, union wl_argument *a) {
+    (void)msg;
+    struct wl_resource *r = target;
+    if (iface == &kde_manager) {
+        struct wl_client *c = wl_resource_get_client(r);
+        struct wl_resource *dec = wl_resource_create(c, &kde_decoration, 1, a[0].n);
+        if (!dec) { wl_client_post_no_memory(c); return 0; }
+        wl_resource_set_dispatcher(dec, kde_dispatch, &kde_decoration, NULL, NULL);
+        wl_resource_post_event(dec, 0, KDE_SERVER_MODE);
+    } else if (op == 0) {
+        wl_resource_destroy(r);
+    } else if (a[0].u <= KDE_SERVER_MODE) {
+        wl_resource_post_event(r, 0, a[0].u);
+    }
+    return 0;
+}
+
+static void bind_kde_manager(struct wl_client *c, void *data, uint32_t v, uint32_t id) {
+    (void)data;
+    struct wl_resource *r = wl_resource_create(c, &kde_manager, v, id);
+    if (!r) { wl_client_post_no_memory(c); return; }
+    wl_resource_set_dispatcher(r, kde_dispatch, &kde_manager, NULL, NULL);
+    wl_resource_post_event(r, 0, KDE_SERVER_MODE);
+}
+
 static int server(const char *socket_name) {
     /* Let a frame-port write failure reach the normal host-loss teardown. */
-    if (shared && signal(SIGPIPE, SIG_IGN) == SIG_ERR) sysfail("ignore SIGPIPE");
+    if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) sysfail("ignore SIGPIPE");
     char path[48];
     snprintf(path, sizeof path, "/mnt/frame%d", lane);
     int fd = open(path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0600);
@@ -441,17 +477,24 @@ static int server(const char *socket_name) {
     close(fd);
     display = wl_display_create();
     if (!display || wl_display_init_shm(display) < 0 ||
-        !wl_global_create(display, &wl_compositor_interface, (retina || shared) ? 3 : 1, NULL, bind_compositor))
+        !wl_global_create(display, &wl_compositor_interface, gtk_surface_v6 ? 6 : (retina || shared) ? 3 : 1, NULL, bind_compositor))
         fail("initializing Wayland server");
+    if (keyboard_mode && getenv("M2_GTK_SSD") && !strcmp(getenv("M2_GTK_SSD"), "1") &&
+        !wl_global_create(display, &kde_manager, 1, NULL, bind_kde_manager)) fail("creating GTK decoration manager");
     if (shared && getenv("M2_DMABUF") && !strcmp(getenv("M2_DMABUF"),"1")) dma_init();
-    wl_list_init(&devices);
+    wl_list_init(&devices); wl_list_init(&selection_devices);
     if(shared && !wl_global_create(display,&wl_output_interface,2,NULL,bind_output)) fail("creating output");
-    if(shared && !wl_global_create(display,&wl_data_device_manager_interface,1,NULL,bind_data_manager)) fail("creating data device manager");
+    if(shared && !wl_global_create(display,&wl_data_device_manager_interface,keyboard_mode ? 3 : 1,NULL,bind_data_manager)) fail("creating data device manager");
     if(shared && !popup_mode && !wl_global_create(display,&wl_subcompositor_interface,1,NULL,bind_sub)) fail("creating subcompositor");
     if(shared && !wl_global_create(display,&wl_seat_interface,keyboard_mode ? 5 : 2,NULL,bind_seat)) fail("creating seat");
     struct wl_listener created = { .notify = client_created };
     struct wl_event_source *acks = NULL;
     if (xdg && !wl_global_create(display, &shell_base, 1, NULL, bind_shell)) fail("creating xdg_wm_base");
+    alarm(10);
+    unsigned generation=setting("M2_SESSION",1,65535);
+    if(m2_session_start(generation,shared ? (keyboard_mode ? LANE(KEYBOARD) : popup_mode ? LANE(POPUP) : LANE(SHARED)) : animate ? LANE(ANIMATION) : xdg ? LANE(WESTON) : LANE(ONESHOT))) fail("invalid protobuf Ready");
+    alarm(0);
+    if(root_geometry_mode && getenv("M2_REPORT_CAPACITY") && EMIT(capacity,Capacity,width,height,shared_output_scale)) fail("capacity send failed");
     if (animate || xdg) {
         if (!shared) wl_display_add_client_created_listener(display, &created);
         int flags = fcntl(STDIN_FILENO, F_GETFL);
@@ -468,6 +511,8 @@ static int server(const char *socket_name) {
             if (held[i].buffer) wl_list_remove(&held[i].destroy.link);
         if (pending) wl_list_remove(&watch_buffer.link);
     }
+    if(shared) clear_selection(0);
+    if(shared) shared_frame_shutdown();
     wl_display_destroy_clients(display);
     wl_display_destroy(display);
     if (dma_table>=0) close(dma_table);
@@ -476,7 +521,7 @@ static int server(const char *socket_name) {
     if (host_lost) return shared ? 2 : 1;
     if (shared) return 0;
     if (xdg && !closing) {
-        if (fputs("XDG_GONE\n", stdout) == EOF || fflush(stdout)) sysfail("stdout");
+        if (EMIT(xdgGone,XdgGone,0)) sysfail("stdout");
         return 1;
     }
     return published ? 0 : 1;
@@ -612,6 +657,61 @@ static void popup_geometry(void *data, struct wl_proxy *role_proxy, int x, int y
 }
 static void fixture_destroy_proxy(struct wl_proxy *proxy) {
     wl_proxy_marshal(proxy,0); wl_proxy_destroy(proxy);
+}
+/* Drive the zoom ordering without relying on Chromium timing. */
+static int resize_fixture(void) {
+    struct fixture_role state={0};
+    static void (*configure[])(void)={(void(*)(void))fixture_configure};
+    static void (*top_events[])(void)={(void(*)(void))fixture_size,(void(*)(void))fixture_close};
+    static const struct wl_callback_listener callbacks={fixture_done};
+    struct wl_surface *s=wl_compositor_create_surface(compositor);
+    struct wl_proxy *xd=wl_proxy_marshal_constructor(fixture_base,2,&shell_surface,NULL,s);
+    struct wl_proxy *top=wl_proxy_marshal_constructor(xd,1,&shell_top,NULL);
+    wl_proxy_add_listener(xd,configure,&state); wl_proxy_add_listener(top,top_events,&state);
+    wl_proxy_marshal(top,8,100,0);  /* superseded before commit: never publish */
+    wl_proxy_marshal(top,8,120,0);
+    wl_proxy_marshal(top,7,0,676);
+    wl_surface_commit(s);
+    while (!state.ready) if (wl_display_dispatch(display)<0) fail("initial configure");
+    struct wl_buffer *old=fixture_buffer(344,290), *large=fixture_buffer(896,720);
+    wl_proxy_marshal(xd,3,22,19,300,246);
+    wl_surface_attach(s,old,0,0); wl_surface_commit(s);
+    while (state.ready<2) if (wl_display_dispatch(display)<0) fail("zoom configure");
+    if (state.w!=852 || state.h!=676) fail("zoom request");
+    wl_proxy_marshal(xd,3,22,19,state.w,state.h);
+    wl_proxy_marshal(top,8,0,90);
+    wl_proxy_marshal(top,7,852,0);
+    wl_surface_commit(s);  /* No attach: old pixels, effective geometry 322x271. */
+    int done=0, redraw_done=0;
+    wl_callback_add_listener(wl_surface_frame(s),&callbacks,&redraw_done);
+    wl_surface_attach(s,old,0,0); wl_surface_commit(s);
+    wl_callback_add_listener(wl_surface_frame(s),&callbacks,&done);
+    wl_surface_attach(s,large,0,0); wl_surface_commit(s);
+    if (wl_display_roundtrip(display)<0 || done || redraw_done) fail("deferred zoom frame not held");
+    fprintf(stderr,"ZOOM_REDRAW_QUEUED\n");
+    while (!done || !redraw_done) if (wl_display_dispatch(display)<0) fail("zoom frame ACK");
+    /* Reject one unadvertised size but keep drawing. A later request is accepted. */
+    while (state.ready<3) if (wl_display_dispatch(display)<0) fail("missing small configure");
+    if (state.w!=210 || state.h!=150) fail("unexpected small configure");
+    for (int i=0;i<2;i++) {
+        done=0; wl_proxy_marshal(xd,3,22,19,300,246);
+        wl_callback_add_listener(wl_surface_frame(s),&callbacks,&done);
+        wl_surface_attach(s,old,0,0); wl_surface_commit(s);
+        while (!done) if (wl_display_dispatch(display)<0) fail("rejected-size repaint");
+        if (!i) usleep(650000);
+    }
+    while (state.ready<4) if (wl_display_dispatch(display)<0) fail("missing reverse configure");
+    if (state.w!=410 || state.h!=330) fail("unexpected reverse configure");
+    struct wl_buffer *reverse=fixture_buffer(454,374);
+    done=0; wl_proxy_marshal(xd,3,22,19,state.w,state.h);
+    wl_callback_add_listener(wl_surface_frame(s),&callbacks,&done);
+    wl_surface_attach(s,reverse,0,0); wl_surface_commit(s);
+    while (!done) if (wl_display_dispatch(display)<0) fail("reverse frame ACK");
+    wl_buffer_destroy(reverse); wl_buffer_destroy(old); wl_buffer_destroy(large);
+    fixture_destroy_proxy(top); fixture_destroy_proxy(xd); wl_surface_destroy(s);
+    fixture_destroy_proxy(fixture_base);
+    if (wl_display_roundtrip(display)<0) fail("zoom teardown");
+    wl_display_disconnect(display); return 0;
 }
 static int popup_fixture(void) {
     struct fixture_role state[2]={0};
@@ -878,7 +978,7 @@ static int client(const char *socket_name) {
     struct wl_registry *r = wl_display_get_registry(display);
     if (!r || wl_registry_add_listener(r, &registry_ops, NULL) || wl_display_roundtrip(display) < 0 ||
         !shm || !compositor) fail("missing Wayland globals");
-    if (popup_mode) return popup_fixture();
+    if (popup_mode) return getenv("M2_RESIZE_FIXTURE") ? resize_fixture() : popup_fixture();
     int fd = memfd_create("sclereid-shm", MFD_CLOEXEC);
     if (fd < 0 || ftruncate(fd, slots * PIXELS)) sysfail("create SHM pool");
     uint32_t *pixels = mmap(NULL, slots * PIXELS, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
@@ -928,8 +1028,11 @@ int main(int argc, char **argv) {
         fail("set XDG_RUNTIME_DIR and a private WAYLAND_DISPLAY socket name");
     popup_mode = argc==2 && (!strcmp(argv[1],"shared-popup") || !strcmp(argv[1],"client-popup"));
     keyboard_mode = popup_mode && getenv("M2_GTK_KEYBOARD") && !strcmp(getenv("M2_GTK_KEYBOARD"), "1");
+    gtk_surface_v6 = keyboard_mode && getenv("M2_GTK_SURFACE_V6") && !strcmp(getenv("M2_GTK_SURFACE_V6"), "1");
     tree_mode = keyboard_mode || (popup_mode && getenv("M2_GTK_MENU_TREE") && !strcmp(getenv("M2_GTK_MENU_TREE"), "1"));
     menu_mode = tree_mode || (popup_mode && getenv("M2_GTK_MENU") && !strcmp(getenv("M2_GTK_MENU"), "1"));
+    const char *geometry_mode=getenv("M2_ROOT_GEOMETRY");
+    root_geometry_mode=keyboard_mode && geometry_mode && !strcmp(geometry_mode,"1");
     shared = popup_mode || getenv("M2_SHARED") != NULL;
     retina = getenv("M2_RETINA") != NULL;
     const char *mode = getenv("M2_ANIMATE");
@@ -952,10 +1055,13 @@ int main(int argc, char **argv) {
         }
         if (xdg) {
             if (animate) fail("choose M2_XDG or M2_ANIMATE");
-            width = XDG_WIDTH; height = XDG_HEIGHT; /* capacity, not configured size */
+            /* Eight 896x720 BGRA slots (with markers) fit the 32 MiB DAX filesystem.
+             * Reserve room for decorated input roots, including client setSize. */
+            width = root_geometry_mode ? 896 : XDG_WIDTH;
+            height = root_geometry_mode ? 720 : XDG_HEIGHT;
         }
         int rc = server(socket_name);
-        if ((animate || xdg) && !rc && (fputs("DONE\n", stdout) == EOF || fflush(stdout))) sysfail("stdout");
+        if ((animate || xdg) && !rc && (EMIT(done,Done,0))) sysfail("stdout");
         return rc;
     }
     if (argc == 2 && (!strcmp(argv[1], "client") || !strcmp(argv[1], "client-popup"))) return client(socket_name);

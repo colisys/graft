@@ -8,8 +8,10 @@ static struct shared_surface {
     /* shared-popup uses top + parent_id for a popup; the legacy wire uses popup + parent. */
     unsigned id, seq, serial, parent_id;
     int popup_x, popup_y, popup_w, popup_h, dismissed;
-    int scale, pending_scale, attached, configured, busy, mapped_w, mapped_h;
-    int resize_w, resize_h;
+    int scale, pending_scale, attached, configured, busy, ack_pending, mapped_w, mapped_h;
+    int resize_w, resize_h, margin_w, margin_h;
+    int limits[4], pending_limits[4]; /* min W/H, max W/H; window geometry points */
+    unsigned requested_gen, configure_gen, acked_gen, committed_gen;
     int geometry[4], pending_geometry[4];
     struct shared_surface *parent, *sub_parent;
     struct wl_resource *sub;
@@ -18,11 +20,12 @@ static struct shared_surface {
     unsigned char *base;
     int base_w, base_h, repaint, deferred, deferred_scale, frame_scale;
     struct wl_resource *deferred_cb;
+    struct wl_list next_callbacks, frame_callbacks; /* geometry roots, per DAX submission */
     int cached_w, cached_h, dirty;
 
     int64_t work_x, work_y;
     int work_w, work_h; /* parent-content points, Y down; zero width disables */
-    int geom_x, geom_y, geom_w, geom_h, input_x, input_y;
+    int input_x, input_y;
     int cursor_role, drag_icon_role, xdg_role, close_pending;
     int keyboard_grab, frame_slot; /* one-based, zero until first frame */
     uint32_t grab_serial, button_serial;
@@ -32,22 +35,24 @@ static struct shared_surface {
     unsigned input_cursor;
 } windows[NSURF];
 static unsigned next_id, session_base;
-__attribute__((format(printf, 1, 2)))
-static void shared_write(const char *format, ...) {
-    if (host_lost) return;
-    va_list args;
-    va_start(args, format);
-    int written = vprintf(format, args);
-    va_end(args);
-    if (written < 0 || fflush(stdout) == EOF) lose_host();
-}
-static void shared_event(const char *kind, unsigned id) {
-    shared_write("%s %u\n", kind, id);
-}
+#define SHARED_SEND(name, Type, ...) do { if(!host_lost && EMIT(name,Type,__VA_ARGS__)) lose_host(); } while(0)
 static struct wl_list devices;
+/* Single virtual output in the GTK input profile. Only send client-local IDs. */
+static struct wl_list gtk_outputs = { &gtk_outputs, &gtk_outputs };
+static void gtk_output_membership(struct shared_surface *p, int enter) {
+    if (!gtk_surface_v6) return;
+    struct wl_resource *out;
+    wl_resource_for_each(out,&gtk_outputs) {
+        if (wl_resource_get_client(out)!=wl_resource_get_client(p->s)) continue;
+        if (enter) wl_surface_send_enter(p->s,out);
+        else wl_surface_send_leave(p->s,out);
+    }
+}
 static struct shared_surface *pointer_focus, *key_focus;
 static int pressed, right_down, swallow_release; /* swallow_release is an evdev button */
 static struct shared_surface *grab, *trigger;
+struct retired_frame { unsigned id, seq; int slot; };
+static struct retired_frame retired_frames[NSURF];
 static uint32_t trigger_serial;
 #include <linux/input-event-codes.h>
 static unsigned char held_keys[KEY_CNT];
@@ -132,33 +137,13 @@ static void bind_seat(struct wl_client *c,void *data,uint32_t v,uint32_t id) {
     if (v >= 2) wl_seat_send_name(r, "m2");
     wl_seat_send_capabilities(r,WL_SEAT_CAPABILITY_POINTER|WL_SEAT_CAPABILITY_KEYBOARD);
 }
-/* GTK 3 needs a data device to initialize its seat. Keep v1 only: no
- * selection ownership, offers or transfers, and cancel on attempted use. */
+#include "sclereid-m2-selection.h"
+#include "sclereid-m2-drag.h"
 #define DATA_DIAG(event, disposition) \
     fprintf(stderr, "%s:%d event=" event " disposition=" disposition "\n", __FILE__, __LINE__)
-static void data_offer_type(struct wl_client *c, struct wl_resource *r, const char *mime) {
-    (void)c; (void)r; (void)mime;
-}
-static void create_data_source(struct wl_client *c, struct wl_resource *r, uint32_t id) {
-    (void)r;
-    static const struct wl_data_source_interface ops = {.offer=data_offer_type, .destroy=destroy_resource};
-    struct wl_resource *source = wl_resource_create(c, &wl_data_source_interface, 1, id);
-    if (!source) { wl_client_post_no_memory(c); return; }
-    wl_resource_set_implementation(source, &ops, NULL, NULL);
-    DATA_DIAG("wl_data_device_manager.create_data_source", "inert-source");
-}
-static void set_selection(struct wl_client *c, struct wl_resource *r, struct wl_resource *source, uint32_t serial) {
-    (void)c; (void)r; (void)serial;
-    if (source) {
-        wl_data_source_send_cancelled(source);
-        DATA_DIAG("wl_data_device.set_selection", "cancelled");
-    } else {
-        DATA_DIAG("wl_data_device.set_selection", "already-empty");
-    }
-}
 static void start_drag(struct wl_client *c, struct wl_resource *r, struct wl_resource *source,
                        struct wl_resource *origin, struct wl_resource *icon, uint32_t serial) {
-    (void)c; (void)serial;
+    (void)c;
     if (icon) {
         struct shared_surface *p = wl_resource_instance_of(icon,&wl_surface_interface,&shared_ops)
             ? wl_resource_get_user_data(icon) : NULL;
@@ -171,6 +156,7 @@ static void start_drag(struct wl_client *c, struct wl_resource *r, struct wl_res
         p->drag_icon_role=1;
         DATA_DIAG("wl_data_device.start_drag", "discard-icon");
     }
+    if(drag_begin(source,origin,serial)) return;
     if (source) {
         wl_data_source_send_cancelled(source);
         DATA_DIAG("wl_data_device.start_drag", "cancelled");
@@ -179,12 +165,18 @@ static void start_drag(struct wl_client *c, struct wl_resource *r, struct wl_res
     }
 }
 #undef DATA_DIAG
+static void data_device_gone(struct wl_resource *r) {
+    if(r==drag.target_device) { drag.target_device=NULL; drag_end(1); }
+    device_gone(r);
+}
 static void data_device(struct wl_client *c, struct wl_resource *r, uint32_t id, struct wl_resource *seat) {
     (void)r; (void)seat;
-    struct wl_resource *device = wl_resource_create(c, &wl_data_device_interface, 1, id);
+    struct wl_resource *device = wl_resource_create(c, &wl_data_device_interface, wl_resource_get_version(r), id);
     if (!device) { wl_client_post_no_memory(c); return; }
-    static const struct wl_data_device_interface ops = {.start_drag=start_drag, .set_selection=set_selection};
-    wl_resource_set_implementation(device, &ops, NULL, NULL);
+    static const struct wl_data_device_interface ops = {.start_drag=start_drag, .set_selection=set_selection, .release=destroy_resource};
+    wl_resource_set_implementation(device, &ops, NULL, data_device_gone);
+    wl_list_insert(&selection_devices,wl_resource_get_link(device));
+    publish_selection(device);
 }
 static void bind_data_manager(struct wl_client *c, void *data, uint32_t v, uint32_t id) {
     (void)data;
@@ -298,6 +290,7 @@ static void focus_keyboard(struct shared_surface *next) {
     if (domain && domain!=input_domain(next)) clear_input_serials(domain);
     key_focus=next;
     deliver(next,'F',0,0);
+    ++selection_epoch; selection_notify();
 }
 static struct shared_surface *mapped_parent(struct shared_surface *p) {
     while ((p=parent_of(p)))
@@ -328,6 +321,7 @@ static void end_grab(struct shared_surface *p) {
     if (!p->parent_id) clear_input_serials(p);
 }
 static void blur(struct shared_surface *p) {
+    if(p && (p==drag.target || p==drag.origin)) drag_end(1);
     if (!popup_mode && grab==p) grab=NULL;
     if(trigger==p) { trigger=NULL; trigger_serial=0; }
     if(pointer_focus==p) { release_buttons(); deliver(p,'V',0,0); pointer_focus=NULL; }
@@ -343,7 +337,7 @@ static void dismiss_children(struct shared_surface *parent) {
         blur(p);
         if (!host_lost) {
             wl_resource_post_event(p->popup, 1);
-            if (p->mapped_w) shared_event("CLOSED", p->id);
+            if (p->mapped_w) SHARED_SEND(closed,Closed, p->id);
         }
         p->mapped_w = p->mapped_h = 0;
         cancel_repaint(p);
@@ -392,8 +386,19 @@ static void shared_configure(struct shared_surface *p, int w, int h) {
 static void shared_resize(struct shared_surface *p) {
     /* A final frame ACK may outlive the client and its XDG resources. */
     if (!p->s || !p->top || !p->xd || p->busy || p->serial || !p->resize_w) return;
+    /* Recheck committed hints at dispatch: a newer commit can precede a slot ACK. */
+    int *v=p->limits;
+    int cap_w=width/p->scale-(root_geometry_mode?p->margin_w:0);
+    int cap_h=height/p->scale-(root_geometry_mode?p->margin_h:0);
+    if (p->resize_w<v[0]) p->resize_w=v[0];
+    if (p->resize_h<v[1]) p->resize_h=v[1];
+    if (v[2] && p->resize_w>v[2]) p->resize_w=v[2];
+    if (v[3] && p->resize_h>v[3]) p->resize_h=v[3];
+    if (p->resize_w>cap_w) p->resize_w=cap_w;
+    if (p->resize_h>cap_h) p->resize_h=cap_h;
     if (getenv("M2_GTK_RESIZE_TRACE"))
         fprintf(stderr, "GTK_BURST configure %u %u %d %d\n", p->id, p->seq, p->resize_w, p->resize_h);
+    p->configure_gen=p->requested_gen;
     shared_configure(p, p->resize_w, p->resize_h);
     p->resize_w = p->resize_h = 0;
 }
@@ -427,6 +432,11 @@ static void seat_input(unsigned id,char op,int x,int y) {
     }
     int button=op=='B' ? BTN_LEFT : strchr("DQU",op) ? BTN_RIGHT : op=='P' ? x : 0;
     int down=op=='B' ? x : op=='P' ? y : op=='D' || op=='Q';
+    if(drag.source && !drag.dropped) {
+        if(op=='M') { drag_motion(id,x,y); return; }
+        if(button==BTN_LEFT && !down) drag_release();
+        if(op=='L') drag_end(1);
+    }
     if (swallow_release && button && (!keyboard_mode || button==swallow_release)) {
         if (button==swallow_release && !down) {
             swallow_release=0;
@@ -499,8 +509,14 @@ static void seat_input(unsigned id,char op,int x,int y) {
             }
         }
         else if(op=='R' && !p->parent_id && x>0 && y>0) {
-            p->resize_w = x <= width/p->scale ? x : width/p->scale;
-            p->resize_h = y <= height/p->scale ? y : height/p->scale;
+            /* Configure window geometry, not buffer dimensions. Reserve the
+             * decoration extents from a complete, unclipped buffer commit. */
+            int max_w=width/p->scale - p->margin_w;
+            int max_h=height/p->scale - p->margin_h;
+            if (!root_geometry_mode) { max_w=width/p->scale; max_h=height/p->scale; }
+            if (root_geometry_mode && !++p->requested_gen) fail("resize generation exhausted");
+            p->resize_w = x < max_w ? x : max_w;
+            p->resize_h = y < max_h ? y : max_h;
             if (getenv("M2_GTK_RESIZE_TRACE"))
                 fprintf(stderr, "GTK_BURST resize %u %u %d %d busy=%d\n", p->id, p->seq, x, y, p->busy);
             if (p->busy && !getenv("XKB_CONFIG_ROOT"))
@@ -592,6 +608,10 @@ static void bind_sub(struct wl_client *c, void *data, uint32_t v, uint32_t id) {
 static void cancel_repaint(struct shared_surface *p) {
     p->repaint=p->deferred=0;
     if (p->deferred_cb) wl_resource_destroy(p->deferred_cb);
+    while (!wl_list_empty(&p->next_callbacks))
+        wl_resource_destroy(wl_resource_from_link(p->next_callbacks.next));
+    while (!wl_list_empty(&p->frame_callbacks))
+        wl_resource_destroy(wl_resource_from_link(p->frame_callbacks.next));
 }
 /* Disconnect may destroy role resources in arbitrary order. Keep the slot
  * until CLOSED has been published for all its children and its frame is ACKed. */
@@ -599,7 +619,7 @@ static void publish_closed(struct shared_surface *p) {
     if (!p->close_pending || popup_child(p->id)) return;
     p->close_pending=0;
     if (!p->busy) p->frame_slot=0;
-    shared_event("CLOSED",p->id);
+    SHARED_SEND(closed,Closed,p->id);
     for (int i=0;i<NSURF;i++)
         if (windows[i].close_pending && windows[i].id==p->parent_id) publish_closed(&windows[i]);
 }
@@ -624,18 +644,31 @@ static void shared_clear(struct wl_resource *r) {
         if (!p->busy) p->frame_slot=0;
         free(p->base); p->base=NULL;
         cancel_repaint(p);
-        if (p->mapped_w && !host_lost) shared_event("CLOSED",p->id);
+        if (p->mapped_w && !host_lost) SHARED_SEND(closed,Closed,p->id);
         p->mapped_w = p->mapped_h = 0;
         p->parent = NULL;
         p->popup = NULL;
         if (p->cb) wl_resource_destroy(p->cb);
         if (p->submitted_cb) wl_resource_destroy(p->submitted_cb);
     }
+    if (!strcmp(wl_resource_get_class(r),"wl_callback")) wl_list_remove(wl_resource_get_link(r));
     if (p->deferred_cb == r) p->deferred_cb = NULL;
     if (p->cb == r) p->cb = NULL;
     if (p->submitted_cb == r) p->submitted_cb = NULL;
     if (p->xd == r) p->xd = NULL;
-    if (p->top == r) { p->top = NULL; p->close_pending=1; publish_closed(p); }
+    if (p->top == r && p->s && p->mapped_w && gtk_surface_v6) {
+        gtk_output_membership(p,0); p->mapped_w=p->mapped_h=0;
+    }
+    if (p->top == r) {
+        p->top = NULL;
+        p->close_pending=1;
+        publish_closed(p);
+        if (p->parent_id && !p->seq) {
+            p->configured=p->serial=0;
+            memset(p->geometry,0,sizeof p->geometry);
+            memset(p->pending_geometry,0,sizeof p->pending_geometry);
+        }
+    }
     if (p->s == r) {
         p->s = NULL;
         if (p->buf) { wl_list_remove(&p->gone.link); p->buf = NULL; }
@@ -650,6 +683,7 @@ static void shared_buffer_gone(struct wl_listener *l, void *unused) {
 static void shared_attach(struct wl_client *c, struct wl_resource *r, struct wl_resource *b, int x, int y) {
     (void)c;
     struct shared_surface *p = wl_resource_get_user_data(r);
+    if ((x || y) && wl_resource_get_version(r)>=5) { wl_resource_post_error(r,WL_SURFACE_ERROR_INVALID_OFFSET,"use wl_surface.offset"); return; }
     if ((x || y) && !p->drag_icon_role) { wl_resource_post_error(r, 0, "offset unsupported"); return; }
     if (p->buf) wl_list_remove(&p->gone.link);
     p->attached = 1;
@@ -661,6 +695,7 @@ static void shared_callback(struct wl_client *c, struct wl_resource *r, uint32_t
     if (p->cb) { wl_resource_post_error(r, 0, "one callback per frame"); return; }
     p->cb = wl_resource_create(c, &wl_callback_interface, 1, id);
     if (!p->cb) { wl_client_post_no_memory(c); return; }
+    wl_list_init(wl_resource_get_link(p->cb));
     wl_resource_set_implementation(p->cb, NULL, p, shared_clear);
 }
 static void sub_commit(struct shared_surface *p) {
@@ -729,21 +764,34 @@ static void shared_publish(struct shared_surface *p, int scale, struct wl_resour
     int w=p->base_w, h=p->base_h;
     unsigned slot=(unsigned)(p->frame_slot-1);
     unsigned char *dst=frame+slot*RANGE;
-    if (!popup_mode) {
+    if (p->base) {
         memcpy(dst+PREFIX,p->base,(size_t)w*h*4);
         p->repaint=0;
         sub_draw(p,dst+PREFIX,w,h,scale);
     }
     mark_slot(dst, slot); atomic_thread_fence(memory_order_release);
     p->submitted_cb = cb;
+    wl_list_insert_list(&p->frame_callbacks,&p->next_callbacks);
+    wl_list_init(&p->next_callbacks);
     if (p->popup && !p->mapped_w) {
-        shared_write("POPUP %u %u %d %d %d %d\n",p->id,p->parent->id,p->popup_x,p->popup_y,
+        SHARED_SEND(popupOffset,PopupOffset,p->id,p->parent->id,p->popup_x,p->popup_y,
                p->parent->geometry[0]-p->geometry[0],p->parent->geometry[1]-p->geometry[1]);
     }
     if (!p->mapped_w && p->keyboard_grab && p==grab) focus_keyboard(p);
+    if (!p->mapped_w) gtk_output_membership(p,1);
     p->frame_scale=scale;
     p->mapped_w=w/scale; p->mapped_h=h/scale; p->busy=1;
-    shared_write("PIXELS %u %u %u %d %d %d\n", p->id, ++p->seq, slot,w,h,scale);
+    if (root_geometry_mode && !p->parent_id) {
+        /* Keep the DAX payload intact; all host coordinates use the visible rect. */
+        p->input_x=p->geometry[0]; p->input_y=p->geometry[1];
+        if (p->geometry[2]) {
+            p->mapped_w=p->geometry[2]; p->mapped_h=p->geometry[3];
+        }
+        SHARED_SEND(rootPixels,RootPixels, p->id, ++p->seq, slot,w,h,scale,
+                     p->input_x,p->input_y,p->mapped_w,p->mapped_h,p->committed_gen);
+        return;
+    }
+    SHARED_SEND(pixels,Pixels, p->id, ++p->seq, slot,w,h,scale);
 }
 static void shared_release_buffer(struct shared_surface *p) {
     wl_buffer_send_release(p->buf);
@@ -754,11 +802,41 @@ static void shared_finish_callback(struct wl_resource *cb) {
     wl_callback_send_done(cb,(uint32_t)(monotonic_ns()/1000000));
     wl_resource_destroy(cb);
 }
+static int geometry_fits(struct shared_surface *p, int w, int h) {
+    int *g=p->geometry;
+    return !g[2] || (g[0]>=0 && g[1]>=0 && g[0]<=w/p->scale-g[2] && g[1]<=h/p->scale-g[3]);
+}
+/* xdg_surface window geometry is double buffered. Its effective rectangle
+ * is the intersection with the surface bounds, not a promise that a new
+ * buffer was attached by the commit. Keep the request for later buffers. */
+static int root_geometry(struct shared_surface *p, int w, int h) {
+    int *g=p->pending_geometry;
+    if (!g[2]) { memset(p->geometry,0,sizeof p->geometry); return 1; }
+    int x=g[0]>0 ? g[0] : 0, y=g[1]>0 ? g[1] : 0;
+    int64_t right=(int64_t)g[0]+g[2], bottom=(int64_t)g[1]+g[3];
+    if (right>w/p->scale) right=w/p->scale;
+    if (bottom>h/p->scale) bottom=h/p->scale;
+    if (right<=x || bottom<=y) return 0;
+    int effective[]={x,y,(int)(right-x),(int)(bottom-y)};
+    memcpy(p->geometry,effective,sizeof effective);
+    return geometry_fits(p,w,h);
+}
+static void submit_root(struct shared_surface *p) {
+    p->committed_gen=p->acked_gen;
+    if (p->cb) {
+        wl_list_insert(p->next_callbacks.prev,wl_resource_get_link(p->cb));
+        p->cb=NULL;
+    }
+    if (p->busy) {
+        p->deferred=1; p->deferred_scale=p->scale;
+    } else shared_publish(p,p->scale,NULL);
+}
 static void shared_commit(struct wl_client *c, struct wl_resource *r) {
     (void)c;
     struct shared_surface *p = wl_resource_get_user_data(r);
     if (p->sub_role) { sub_commit(p); return; }
-    if (p->cursor_role || p->drag_icon_role) {
+    if (p->cursor_role || p->drag_icon_role || (gtk_surface_v6 && !p->xd && !p->top)) {
+        /* GTK 4 commits its cursor before assigning the role with set_cursor. */
         /* Discard the image locally; never allocate a host frame or await an ACK. */
         p->scale=p->pending_scale;
         if (p->attached && p->buf) shared_release_buffer(p);
@@ -767,6 +845,7 @@ static void shared_commit(struct wl_client *c, struct wl_resource *r) {
         return;
     }
     if (!popup_mode && ((!p->top && !p->popup) || p->dismissed)) return;
+    int w=p->base_w, h=p->base_h;
     if (popup_mode && !p->top) {
         /* Chromium commits a NULL attachment before assigning the popup role. */
         if (p->buf) goto invalid;
@@ -774,19 +853,37 @@ static void shared_commit(struct wl_client *c, struct wl_resource *r) {
         p->scale=p->pending_scale;
         return;
     }
-    memcpy(p->geometry, p->pending_geometry, sizeof p->geometry);
+    int visible_root=root_geometry_mode && !p->parent_id;
+    if (p->top && !p->parent_id) {
+        int *v=p->pending_limits;
+        if (p->attached && !p->buf) memset(v,0,sizeof p->pending_limits); /* unmap discards role state */
+        if ((v[2] && v[0]>v[2]) || (v[3] && v[1]>v[3])) {
+            wl_resource_post_error(p->top,2,"inconsistent committed size limits"); return;
+        }
+        if (memcmp(v,p->limits,sizeof p->limits)) {
+            memcpy(p->limits,v,sizeof p->limits);
+            if (visible_root && keyboard_mode) SHARED_SEND(sizeLimits,SizeLimits,p->id,v[0],v[1],v[2],v[3]);
+        }
+    }
+    int previous[4];
+    memcpy(previous,p->geometry,sizeof previous);
+    if (!visible_root) memcpy(p->geometry,p->pending_geometry,sizeof p->geometry);
     p->scale = p->pending_scale;
-    int w=p->base_w, h=p->base_h;
     if (!p->attached) {
+        if (visible_root && p->mapped_w && !root_geometry(p,w,h)) goto invalid;
+        int geometry_changed=visible_root && memcmp(previous,p->geometry,sizeof previous);
         int changed=p->repaint || p->cb || (p->base && p->scale!=(p->deferred ? p->deferred_scale : p->frame_scale));
         for (int i=0;i<NSURF;i++) {
             struct shared_surface *q=&windows[i];
             if (q->sub_parent==p && (q->dirty || q->x!=q->next_x || q->y!=q->next_y)) changed=1;
         }
-        if (!popup_mode && p->base && changed) {
-            if (w%p->scale || h%p->scale || (p->deferred_cb && p->cb)) goto invalid;
+        /* No attach retains the last committed buffer, not necessarily the DAX slot. */
+        if ((!popup_mode && p->base && changed) || (visible_root && p->mapped_w &&
+                (geometry_changed || changed || p->scale!=(p->deferred ? p->deferred_scale : p->frame_scale)))) {
+            if ((visible_root && !geometry_fits(p,w,h)) || w%p->scale || h%p->scale || (p->deferred_cb && p->cb)) goto invalid;
             sub_apply(p);
-            if (p->busy) {
+            if (visible_root) submit_root(p);
+            else if (p->busy) {
                 p->deferred=1;
                 p->deferred_scale=p->scale;
                 if (p->cb) { p->deferred_cb=p->cb; p->cb=NULL; }
@@ -813,34 +910,37 @@ static void shared_commit(struct wl_client *c, struct wl_resource *r) {
                 p->parent = NULL;
                 wl_resource_post_event(p->popup,1);
             }
+            gtk_output_membership(p,0);
             p->mapped_w = p->mapped_h = p->work_w = 0;
             p->resize_w = p->resize_h = 0;
             p->serial = p->configured = 0;
             if (p->cb) wl_resource_destroy(p->cb);
             if (p->submitted_cb) wl_resource_destroy(p->submitted_cb);
-            shared_event(p->popup ? "CLOSED" : "UNMAP", p->id);
+            { if(p->popup) SHARED_SEND(closed,Closed,p->id); else SHARED_SEND(unmap,Unmap,p->id); }
         } else if (!p->configured && !p->serial) shared_configure(p, 0, 0);
         return;
     }
     struct wl_shm_buffer *b = wl_shm_buffer_get(p->buf);
     struct dma_plane *dma = dma_buffer(p->buf);
-    if (!p->configured || p->busy || (!b && !dma)) goto invalid;
+    if (!p->configured || (p->busy && !visible_root) || (!b && !dma)) goto invalid;
     w = dma ? dma->w : wl_shm_buffer_get_width(b); h = dma ? dma->h : wl_shm_buffer_get_height(b);
     int64_t stride = dma ? (int64_t)dma->stride : wl_shm_buffer_get_stride(b);
-    unsigned format = dma ? WL_SHM_FORMAT_XRGB8888 : wl_shm_buffer_get_format(b);
+    unsigned format = dma ? (dma->format==DRM_FORMAT_ARGB8888 ? WL_SHM_FORMAT_ARGB8888 : WL_SHM_FORMAT_XRGB8888) : wl_shm_buffer_get_format(b);
     if ((format != WL_SHM_FORMAT_XRGB8888 && format != WL_SHM_FORMAT_ARGB8888) || w%p->scale || h%p->scale || w<1 || h<1 || w>width || h>height || stride<w*4) goto invalid;
-    if (p->geometry[2] && (p->geometry[0]<0 || p->geometry[1]<0 ||
-        p->geometry[2]>w/p->scale || p->geometry[3]>h/p->scale ||
-        p->geometry[0]>w/p->scale-p->geometry[2] || p->geometry[1]>h/p->scale-p->geometry[3])) goto invalid;
+    if (visible_root) {
+        if (!root_geometry(p,w,h)) goto invalid;
+        /* A clipped transition does not describe the decoration extents. */
+        if (!memcmp(p->geometry,p->pending_geometry,sizeof p->geometry)) {
+            p->margin_w=p->geometry[2] ? w/p->scale-p->geometry[2] : 0;
+            p->margin_h=p->geometry[3] ? h/p->scale-p->geometry[3] : 0;
+        }
+    } else if (!geometry_fits(p,w,h)) goto invalid;
     if (p->popup && ((p->geometry[2] ?: w/p->scale)!=p->popup_w || (p->geometry[3] ?: h/p->scale)!=p->popup_h)) goto invalid;
     int crop_x=0, crop_y=0;
-    if (menu_mode && p->parent_id && p->geom_w) {
-        if (p->geom_w!=p->popup_w || p->geom_h!=p->popup_h ||
-            p->geom_x<0 || p->geom_x>w/p->scale-p->geom_w ||
-            p->geom_y<0 || p->geom_y>h/p->scale-p->geom_h) goto invalid;
-        p->input_x=p->geom_x; p->input_y=p->geom_y;
-        crop_x=p->geom_x*p->scale; crop_y=p->geom_y*p->scale;
-        w=p->geom_w*p->scale; h=p->geom_h*p->scale;
+    if (menu_mode && p->parent_id && p->geometry[2]) {
+        p->input_x=p->geometry[0]; p->input_y=p->geometry[1];
+        crop_x=p->input_x*p->scale; crop_y=p->input_y*p->scale;
+        w=p->geometry[2]*p->scale; h=p->geometry[3]*p->scale;
     }
     if (p->parent_id && (w/p->scale != p->popup_w || h/p->scale != p->popup_h)) goto invalid;
     /* Legacy sessions reserve a DAX slot by surface index across reconnects. */
@@ -850,14 +950,15 @@ static void shared_commit(struct wl_client *c, struct wl_resource *r) {
         for (int i=0;i<NSURF;i++) {
             struct shared_surface *q=&windows[i];
             if (q->frame_slot) used |= 1u<<(q->frame_slot-1);
+            if (retired_frames[i].slot) used |= 1u<<(retired_frames[i].slot-1);
         }
         for (int i=0;i<DAX_SLOTS;i++) if (!(used & (1u<<i))) { p->frame_slot=i+1; break; }
         if (!p->frame_slot) { wl_resource_post_error(r,0,"shared frame slots exhausted"); return; }
     }
     unsigned slot=(unsigned)(p->frame_slot-1);
-    /* Only the legacy subcompositor needs a retained, uncomposited frame. */
+    /* Root commits can replace pixels while the host still owns DAX. */
     unsigned char *pixels=frame+slot*RANGE+PREFIX;
-    if (!popup_mode) {
+    if (!popup_mode || visible_root) {
         pixels=realloc(p->base,(size_t)w*h*4);
         if (!pixels) { wl_resource_post_no_memory(r); return; }
         p->base=pixels;
@@ -875,7 +976,7 @@ static void shared_commit(struct wl_client *c, struct wl_resource *r) {
         unsigned char *row=pixels+y*w*4;
         memcpy(row,src+(size_t)(crop_y+y)*stride+crop_x*4,w*4);
         /* XRGB's unused byte becomes alpha in the AppKit BGRA image. */
-        if (dma) for (int x=0; x<w; x++) row[x*4+3]=255;
+        if (format==WL_SHM_FORMAT_XRGB8888) for (int x=0; x<w; x++) row[x*4+3]=255;
     }
     if (dma) {
         if (dma_sync(dma,DMA_BUF_SYNC_END)<0) goto sync_failed;
@@ -883,12 +984,13 @@ static void shared_commit(struct wl_client *c, struct wl_resource *r) {
     shared_release_buffer(p);
     if (dma) fprintf(stderr,"M2_DMABUF DAX_RELEASE surface=%u seq=%u slot=%u %dx%d SYNC_START_END_READ\n",p->id,p->seq+1,slot,w,h);
     sub_apply(p);
-    shared_publish(p,p->scale,p->cb);
-    p->cb=NULL;
+    if (visible_root) submit_root(p);
+    else { shared_publish(p,p->scale,p->cb); p->cb=NULL; }
     return;
 sync_failed:
     wl_resource_post_error(r,0,"DMA-BUF CPU read synchronization failed"); return;
-invalid: wl_resource_post_error(r, 0, "invalid or unpaced shared commit");
+invalid: wl_resource_post_error(r, 0, "invalid shared commit: configured=%d busy=%d pixels=%dx%d capacity=%dx%d scale=%d geometry=%d,%d %dx%d",
+        p->configured,p->busy,w,h,width,height,p->scale,p->geometry[0],p->geometry[1],p->geometry[2],p->geometry[3]);
 }
 static void shared_scale(struct wl_client *c,struct wl_resource *r,int scale) {
     (void)c;
@@ -900,16 +1002,30 @@ static void bind_output(struct wl_client *c,void *data,uint32_t v,uint32_t id) {
     (void)data;
     struct wl_resource *r=wl_resource_create(c,&wl_output_interface,v,id);
     if(!r) { wl_client_post_no_memory(c); return; }
+    if (gtk_surface_v6) {
+        wl_resource_set_implementation(r,NULL,NULL,device_gone);
+        wl_list_insert(&gtk_outputs,wl_resource_get_link(r));
+    }
     wl_output_send_geometry(r,0,0,300,200,0,"M2","virtual",0);
     wl_output_send_mode(r,WL_OUTPUT_MODE_CURRENT,1280,960,60000);
     if(v>=2) { wl_output_send_scale(r,shared_output_scale); wl_output_send_done(r); }
+    if (gtk_surface_v6) for (int i=0;i<NSURF;i++) {
+        struct shared_surface *p=&windows[i];
+        if (p->s && p->top && p->mapped_w && wl_resource_get_client(p->s)==c) wl_surface_send_enter(p->s,r);
+    }
 }
 static void shared_transform(struct wl_client *c, struct wl_resource *r, int32_t transform) {
     (void)c;
     if (transform != WL_OUTPUT_TRANSFORM_NORMAL)
         wl_resource_post_error(r, WL_SURFACE_ERROR_INVALID_TRANSFORM, "only normal buffer transform is supported");
 }
+static void shared_offset(struct wl_client *c,struct wl_resource *r,int x,int y) {
+    (void)c;
+    struct shared_surface *p=wl_resource_get_user_data(r);
+    if ((x || y) && (p->xd || p->top)) wl_resource_post_error(r,0,"nonzero content offsets unsupported");
+}
 static const struct wl_surface_interface shared_ops = {
+    .damage_buffer=damage, .offset=shared_offset,
     .set_buffer_transform=shared_transform,
     .destroy=destroy_resource, .set_buffer_scale=shared_scale, .attach=shared_attach, .commit=shared_commit, .frame=shared_callback,
     .damage=damage, .set_input_region=ignore_region, .set_opaque_region=ignore_region
@@ -923,9 +1039,13 @@ static void shared_create(struct wl_client *c, struct wl_resource *r, uint32_t i
         struct shared_surface *p=&windows[i];
         if (p->s || p->sub || p->xd || p->top || p->popup || p->cb || p->submitted_cb || p->busy || p->close_pending) continue;
         *p=(struct shared_surface){.scale=1, .pending_scale=1, .id=++next_id, .gone.notify=shared_buffer_gone};
+        wl_list_init(&p->next_callbacks); wl_list_init(&p->frame_callbacks);
         p->s=wl_resource_create(c,&wl_surface_interface,wl_resource_get_version(r),id);
         if (!p->s) { wl_client_post_no_memory(c); return; }
-        wl_resource_set_implementation(p->s,&shared_ops,p,shared_clear); return;
+        wl_resource_set_implementation(p->s,&shared_ops,p,shared_clear);
+        if (wl_resource_get_version(p->s)>=WL_SURFACE_PREFERRED_BUFFER_SCALE_SINCE_VERSION)
+            wl_surface_send_preferred_buffer_scale(p->s,shared_output_scale);
+        return;
     }
     wl_resource_post_error(r,0,"surface capacity exceeded");
 }
@@ -968,8 +1088,8 @@ static int place_popup(struct shared_surface *p, struct shared_surface *parent, 
     /* A grabbed popup's window geometry is fixed at placement, before its first buffer. */
     int pw=parent->parent_id ? parent->popup_w : (parent->geometry[2] ?: parent->mapped_w);
     int ph=parent->parent_id ? parent->popup_h : (parent->geometry[3] ?: parent->mapped_h);
-    int origin_x=parent->parent_id ? 0 : parent->geometry[0];
-    int origin_y=parent->parent_id ? 0 : parent->geometry[1];
+    int origin_x=(parent->parent_id || root_geometry_mode) ? 0 : parent->geometry[0];
+    int origin_y=(parent->parent_id || root_geometry_mode) ? 0 : parent->geometry[1];
     if ((!parent->parent_id && !parent->mapped_w) || !pw || !pos->rw || !pos->w ||
         pos->w>width || pos->h>height || pos->x<0 || pos->y<0 ||
         pos->rw>pw-pos->x || pos->rh>ph-pos->y) return 0;
@@ -1036,11 +1156,39 @@ static int shared_dispatch(const void *iface, void *target, uint32_t op, const s
         trigger=NULL; grab=p; blur(p->parent);
         fprintf(stderr,"M2_MENU_GRAB %u\n",p->id);
         return 0;
-    } else if (popup_mode && iface==&shell_surface && op==2 && !p->top && a[1].o &&
-               place_popup(p,wl_resource_get_user_data((void *)a[1].o),wl_resource_get_user_data((void *)a[2].o))) {
+    } else if (popup_mode && iface==&shell_surface && op==2 && !p->top && a[1].o) {
+        int recreate=p->parent_id != 0;
+        if (!place_popup(p,wl_resource_get_user_data((void *)a[1].o),wl_resource_get_user_data((void *)a[2].o))) goto invalid;
+        if (recreate) {
+            if ((next_id & 0xffff) == 0xffff) {
+                wl_resource_post_error(r,0,"session surface IDs exhausted");
+                return 0;
+            }
+            if (p->busy) {
+                if (p->ack_pending) {
+                    p->ack_pending=0;
+                } else if (p->frame_slot) {
+                    int saved=0;
+                    for (int i=0;i<NSURF;i++) if (!retired_frames[i].slot) {
+                        retired_frames[i]=(struct retired_frame){p->id,p->seq,p->frame_slot};
+                        saved=1; break;
+                    }
+                    if (!saved) fail("shared retired frames exhausted");
+                }
+                p->busy=0;
+                p->frame_slot=0;
+            }
+            p->id=++next_id;
+            p->seq=p->serial=p->configured=p->acked_gen=0;
+            p->dismissed=0;
+            p->mapped_w=p->mapped_h=0;
+            memset(p->geometry,0,sizeof p->geometry);
+            memset(p->pending_geometry,0,sizeof p->pending_geometry);
+        }
         out=&p->top; type=&shell_popup;
     } else if (menu_mode && iface==&shell_popup && op==1 && !p->configured && !p->serial && !p->dismissed && a[1].u &&
-               ((!grab && trigger && trigger->id==p->parent_id && trigger_serial==a[1].u) ||
+               ((!grab && ((trigger && trigger->id==p->parent_id && trigger_serial==a[1].u) ||
+                           branch_grab_serial(p,a[1].u))) ||
                 (tree_mode && grab && !grab->dismissed && grab->id==p->parent_id &&
                  (grab->button_serial==a[1].u || (trigger==grab && trigger_serial==a[1].u) || branch_grab_serial(grab,a[1].u))))) {
         /* One advertised seat; Wayland checks the argument's client and type. */
@@ -1054,37 +1202,37 @@ static int shared_dispatch(const void *iface, void *target, uint32_t op, const s
         if (!tree_mode) fprintf(stderr,"GTK_GRAB begin %u %u\n",p->id,a[1].u);
         return 0;
     } else if (iface==&shell_surface && op==4 && p->serial && p->serial==a[0].u) {
-        p->serial=0; p->configured=1; shared_resize(p); return 0;
+        p->acked_gen=p->configure_gen; p->serial=0; p->configured=1; shared_resize(p); return 0;
     } else if (iface==&shell_surface && op==3) {
-            if (!popup_mode || (menu_mode && !p->parent_id)) {
-                if (a[2].i<=0 || a[3].i<=0) goto invalid;
-                for (int i=0;i<4;i++) p->pending_geometry[i]=a[i].i;
-            } else if (menu_mode && p->parent_id) {
-                if (a[2].i<=0 || a[3].i<=0) goto invalid;
-                p->geom_x=a[0].i; p->geom_y=a[1].i; p->geom_w=a[2].i; p->geom_h=a[3].i;
-            }
-            return 0;
+        if (!popup_mode || menu_mode) {
+            if (a[2].i<=0 || a[3].i<=0) goto invalid;
+            for (int i=0;i<4;i++) p->pending_geometry[i]=a[i].i;
         }
-    else if (iface==&shell_top && op==5) {
+        return 0;
+    } else if (iface==&shell_top && op==5) {
         if (keyboard_mode && !grab && pointer_focus==p && pressed && p->move_press>0 &&
             a[1].u && a[1].u==p->button_serial) {
-            shared_write("MOVE %u %d\n",p->id,p->move_press);
+            SHARED_SEND(move,Move,p->id,p->move_press);
             p->move_press=0;
         }
         return 0;
-    } else if (iface==&shell_top && (op==2 || op==3 || op==7 || op==8 || (op==1 && !a[0].o))) return 0;
+    } else if (iface==&shell_top && (op==7 || op==8)) {
+        if (a[0].i<0 || a[1].i<0) wl_resource_post_error(r,2,"negative toplevel size limit");
+        else { int axis=op==8 ? 0 : 2; p->pending_limits[axis]=a[0].i; p->pending_limits[axis+1]=a[1].i; }
+        return 0;
+    } else if (iface==&shell_top && (op==2 || op==3 || (op==1 && !a[0].o))) return 0;
     else goto invalid;
     *out=wl_resource_create(c,type,1,a[0].n);
     if (!*out) { p->parent=NULL; wl_client_post_no_memory(c); return 0; }
     wl_resource_set_dispatcher(*out,shared_dispatch,type,p,shared_clear);
     if (type==&shell_top || type==&shell_popup) p->xdg_role=1;
-    if (type==&shell_top) shared_event("OPEN",p->id);
+    if (type==&shell_top) SHARED_SEND(open,Open,p->id);
     else if (popup_mode && type==&shell_popup) {
         struct shared_surface *parent=parent_of(p);
-        /* The host uses the displayed buffer origin. XDG uses window geometry. */
-        int x=p->popup_x+(parent->parent_id ? 0 : parent->geometry[0]);
-        int y=p->popup_y+(parent->parent_id ? 0 : parent->geometry[1]);
-        shared_write("POPUP %u %u %d %d %d %d\n",p->id,p->parent_id,x,y,p->popup_w,p->popup_h);
+        /* Only uncropped legacy roots need the buffer-to-content offset. */
+        int x=p->popup_x+((parent->parent_id || root_geometry_mode) ? 0 : parent->geometry[0]);
+        int y=p->popup_y+((parent->parent_id || root_geometry_mode) ? 0 : parent->geometry[1]);
+        SHARED_SEND(popupPlacement,PopupPlacement,p->id,p->parent_id,x,y,p->popup_w,p->popup_h);
     }
     return 0;
 invalid:
@@ -1102,6 +1250,7 @@ static void shared_reset(void) {
         abandoned += p->busy;
         *p = (struct shared_surface){0};
     }
+    memset(retired_frames, 0, sizeof retired_frames);
     if (!wl_list_empty(&devices) || grab || trigger || pointer_focus || key_focus || pressed || right_down || extra_down)
         fail("live seat state after teardown");
     for (size_t i = 0; i < sizeof held_keys; ++i)
@@ -1114,31 +1263,91 @@ static void shared_reset(void) {
     if (host_lost) fprintf(stderr, "SHARED_HOST_LOST abandoned=%d\n", abandoned);
 }
 static int stale_surface(unsigned id, const char *kind) {
-    if (id >> 16 >= session_base >> 16) return 0;
+    if (!id || !(id & 65535) || (id >> 16) > (session_base >> 16)) fail("invalid surface generation");
+    if ((id >> 16) == (session_base >> 16)) return 0;
     fprintf(stderr, "SHARED_STALE_%s %u\n", kind, id);
     return 1;
 }
+#define SHARED_FRAME_INTERVAL_NS 16666667LL
+static struct wl_event_source *shared_frame_timer;
+static int64_t shared_frame_tick_ns;
+static void shared_ack_finish(struct shared_surface *p) {
+    p->busy=0;
+    if (!p->popup && !p->top && !p->close_pending) p->frame_slot=0;
+    if (p->resize_w && getenv("M2_GTK_RESIZE_TRACE"))
+        fprintf(stderr, "GTK_BURST release %u %u callback=%d\n", p->id, p->seq, p->submitted_cb != NULL);
+    if (p->submitted_cb) shared_finish_callback(p->submitted_cb);
+    while (!wl_list_empty(&p->frame_callbacks))
+        shared_finish_callback(wl_resource_from_link(p->frame_callbacks.next));
+    if (root_geometry_mode) shared_resize(p);
+    if (p->deferred) {
+        p->deferred=0;
+        struct wl_resource *cb=p->deferred_cb;
+        p->deferred_cb=NULL;
+        shared_publish(p,p->deferred_scale,cb);
+    }
+    if (!root_geometry_mode) shared_resize(p);
+}
+static int shared_frame_timer_fire(void *data) {
+    (void)data;
+    shared_frame_tick_ns=0;
+    for (int i=0;i<NSURF;i++) {
+        struct shared_surface *p=&windows[i];
+        if (!p->ack_pending) continue;
+        p->ack_pending=0;
+        shared_ack_finish(p);
+    }
+    return 0;
+}
+static void shared_schedule_ack(struct shared_surface *p) {
+    p->ack_pending=1;
+    if (!shared_frame_timer) {
+        shared_frame_timer=wl_event_loop_add_timer(wl_display_get_event_loop(display),shared_frame_timer_fire,NULL);
+        if (!shared_frame_timer) fail("shared frame timer");
+    }
+    int64_t now=monotonic_ns();
+    if (!shared_frame_tick_ns) {
+        shared_frame_tick_ns=(now/SHARED_FRAME_INTERVAL_NS+1)*SHARED_FRAME_INTERVAL_NS;
+        int64_t wait_ms=(shared_frame_tick_ns-now+999999)/1000000;
+        if (wait_ms<1) wait_ms=1;
+        if (wl_event_source_timer_update(shared_frame_timer,(int)wait_ms)<0) fail("shared frame timer update");
+    }
+}
+static void shared_frame_shutdown(void) {
+    if (shared_frame_timer) { wl_event_source_remove(shared_frame_timer); shared_frame_timer=NULL; }
+    shared_frame_tick_ns=0;
+}
 static void shared_command(void) {
-    unsigned id,seq; int end=0;
-    char op; int x=0,y=0;
-    /* W <parent_sid> <x> <y> <w> <h>\n: mapped GTK parent, before menu input. */
-    if (menu_mode && ack_line[0]=='W') {
-        const char *s=ack_line+1;
-        long long v[5];
-        for (int i=0;i<5;i++) {
-            if (*s++!=' ' || !((*s>='0' && *s<='9') || (i && *s=='-'))) fail("bad work area");
-            char *next;
-            errno=0; v[i]=strtoll(s,&next,10);
-            if (next==s || errno || (i ? v[i]<INT32_MIN || v[i]>INT32_MAX : v[i]<=0 || v[i]>UINT32_MAX)) fail("bad work area number");
-            s=next;
+    unsigned id,seq;
+    if(command.which_payload==TAG(clipboardRead) || command.which_payload==TAG(clipboardImport)) {
+        if(!keyboard_mode || !getenv("M2_PRIVATE_CLIPBOARD")) fail("private clipboard not enabled");
+        int importing=command.which_payload==TAG(clipboardImport);
+        id=importing ? command.payload.clipboardImport.surface : command.payload.clipboardRead.surface;
+        if(stale_surface(id,"CLIPBOARD") || !key_focus || key_focus->id!=id) return;
+        if(importing) {
+            M2(ClipboardText) v=command.payload.clipboardImport;
+            if(!valid_text(v.text.bytes,v.text.size)) fail("invalid clipboard UTF-8");
+            clear_selection(1);
+            memcpy(selection_bytes,v.text.bytes,v.text.size); selection_len=v.text.size;
+            selection_mime=utf8_text; selection_ready=1; selection_notify();
+        } else {
+            Record out={.which_payload=TAG(clipboardExport)};
+            M2(ClipboardText) *v=&out.payload.clipboardExport;
+            if(!selection_ready || selection_len>sizeof(v->text.bytes)) return;
+            v->surface=id; v->text.size=selection_len; memcpy(v->text.bytes,selection_bytes,selection_len);
+            if(m2_write(out)) lose_host();
         }
-        if (s!=ack_line+ack_len-1 || *s!='\n' || v[3]<=0 || v[4]<=0) fail("bad work area");
-        id=(unsigned)v[0];
+        return;
+    }
+    if(menu_mode && command.which_payload==TAG(workArea)) {
+        M2(WorkArea) area=command.payload.workArea;
+        id=area.surface;
+        if(!area.width || !area.height || area.width>INT32_MAX || area.height>INT32_MAX) fail("bad work area");
         if (stale_surface(id,"WORKAREA")) return;
         for (int i=0;i<NSURF;i++) {
             struct shared_surface *p=&windows[i];
             if (p->id!=id || !p->s || !p->top || p->parent_id || !p->mapped_w) continue;
-            p->work_x=v[1]; p->work_y=v[2]; p->work_w=v[3]; p->work_h=v[4];
+            p->work_x=area.x; p->work_y=area.y; p->work_w=area.width; p->work_h=area.height;
             return;
         }
         fail("work area requires mapped parent");
@@ -1147,32 +1356,45 @@ static void shared_command(void) {
      * Bare F is an explicit keyboard-probe focus request, not an AppKit event.
      * P <evdev BTN_MOUSE code> <0|1> and S <dx120> <dy120> use pointer focus;
      * S is signed logical points times 120, positive right/down, not wheel clicks. */
-    int fields=sscanf(ack_line,"I %u %c %d %d",&id,&op,&x,&y);
-    if ((fields>=3 || (fields==2 && keyboard_mode && op=='F')) && ((op!='K' && op!='P' && op!='S') || fields==4)) {
-        if (op!='Q' && op!='V' && !stale_surface(id, "INPUT")) seat_input(id,op,x,y);
-        return;
+    int x=0,y=0; char op=0;
+    switch(command.which_payload) {
+    case TAG(motion): id=command.payload.motion.surface; op='M'; x=command.payload.motion.x; y=command.payload.motion.y; break;
+    case TAG(blur): id=command.payload.blur.surface; op='L'; break;
+    case TAG(focus): id=command.payload.focus.surface; op='F'; if(!keyboard_mode) fail("keyboard lane required"); break;
+    case TAG(key): id=command.payload.key.surface; op='K'; x=command.payload.key.code; y=command.payload.key.down; break;
+    case TAG(legacyButton): id=command.payload.legacyButton.surface; op='B'; x=command.payload.legacyButton.down; y=command.payload.legacyButton.button; if(keyboard_mode) fail("legacy seat lane required"); break;
+    case TAG(leftButton): id=command.payload.leftButton.surface; op='B'; x=command.payload.leftButton.down; y=command.payload.leftButton.press_id; if(!keyboard_mode) fail("keyboard lane required"); break;
+    case TAG(pointerButton): id=command.payload.pointerButton.surface; op='P'; x=command.payload.pointerButton.code; y=command.payload.pointerButton.down; if(!keyboard_mode) fail("keyboard lane required"); break;
+    case TAG(rightDown): id=command.payload.rightDown.surface; op='D'; x=command.payload.rightDown.x; y=command.payload.rightDown.y; break;
+    case TAG(rightUp): id=command.payload.rightUp.surface; op='U'; x=command.payload.rightUp.x; y=command.payload.rightUp.y; break;
+    case TAG(axis): id=command.payload.axis.surface; op='W'; x=command.payload.axis.axis; y=command.payload.axis.value; if(keyboard_mode) fail("legacy seat lane required"); break;
+    case TAG(scroll): id=command.payload.scroll.surface; op='S'; x=command.payload.scroll.dx120; y=command.payload.scroll.dy120; if(!keyboard_mode) fail("keyboard lane required"); break;
+    case TAG(resize): id=command.payload.resize.surface; op='R'; x=command.payload.resize.width; y=command.payload.resize.height; break;
+    case TAG(close): id=command.payload.close.surface; op='C'; break;
+    default: break;
     }
-    if (!strcmp(ack_line,"STOP\n")) {
+    if(op) { if(!stale_surface(id,"INPUT")) seat_input(id,op,x,y); return; }
+    if(command.which_payload==TAG(stop)) {
+        for(int i=0;i<NSURF;i++) if(windows[i].ack_pending) {
+            windows[i].ack_pending=0;
+            shared_ack_finish(&windows[i]);
+        }
         for(int i=0;i<NSURF;i++) if(windows[i].s || windows[i].sub || windows[i].busy || windows[i].deferred) fail("STOP with live surface");
         wl_display_terminate(display); return;
     }
-    if(sscanf(ack_line,"ACK %u %u%n",&id,&seq,&end)!=2 || strcmp(ack_line+end,"\n")) fail("bad shared ACK");
+    if(command.which_payload!=TAG(surfaceAck)) fail("invalid shared command");
+    id=command.payload.surfaceAck.surface; seq=command.payload.surfaceAck.sequence;
     if (stale_surface(id, "ACK")) return;
     for(int i=0;i<NSURF;i++) {
-        struct shared_surface *p=&windows[i];
-        if(p->id!=id || !p->busy || p->seq!=seq) continue;
-        p->busy=0;
-        if (!p->popup && !p->top && !p->close_pending) p->frame_slot=0;
-        if (p->resize_w && getenv("M2_GTK_RESIZE_TRACE"))
-            fprintf(stderr, "GTK_BURST release %u %u callback=%d\n", p->id, p->seq, p->submitted_cb != NULL);
-        if (p->submitted_cb) shared_finish_callback(p->submitted_cb);
-        if (p->deferred) {
-            p->deferred=0;
-            struct wl_resource *cb=p->deferred_cb;
-            p->deferred_cb=NULL;
-            shared_publish(p,p->deferred_scale,cb);
+        if (retired_frames[i].slot && retired_frames[i].id==id && retired_frames[i].seq==seq) {
+            retired_frames[i]=(struct retired_frame){0};
+            return;
         }
-        shared_resize(p);
+    }
+    for(int i=0;i<NSURF;i++) {
+        struct shared_surface *p=&windows[i];
+        if(p->id!=id || !p->busy || p->ack_pending || p->seq!=seq) continue;
+        shared_schedule_ack(p);
         return;
     }
     fail("unknown shared ACK");

@@ -1,0 +1,503 @@
+QEMU_CMD /private/tmp/g1-qemu-build2/qemu-system-x86_64 -machine q35,accel=hvf -cpu host -m 1024M,slots=1,maxmem=2G -nic none -display egl-headless -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initramfs -cdrom /private/tmp/commandcode-501/-Users-apple-graft/3feed89f-dadd-42a6-858b-8ffe54687713/scratchpad/downloads/alpine-standard-3.22.2-x86_64.iso -append console=ttyS0,115200 modules=loop,squashfs,sd-mod,sr-mod -object memory-backend-file,id=r,size=32M,mem-path=region,share=on -device virtio-pmem-pci,memdev=r -device virtio-serial-pci,id=v -chardev socket,id=f0,path=./frames,server=on,wait=off -device virtserialport,bus=v.0,nr=1,chardev=f0,name=frames -vga none -device virtio-gpu-gl-pci,venus=on,blob=on,hostmem=256M,max_hostmem=512M -drive if=virtio,format=raw,readonly=on,file=guest_venus.tar
+STEP MOD_OK
+DIAG: ===DRI===
+DIAG: total 0
+DIAG: crw-rw----    1 root     video     226,   0 Dec 21 12:19 [1;35mcard0[m
+DIAG: crw-rw----    1 root     video     226, 128 Dec 21 12:19 [1;35mrenderD128[m
+DIAG: ===FEATURES===
+DIAG: ===DMESG===
+DIAG: [    0.357355] ACPI: bus type drm_connector registered
+DIAG: [    1.286705] [drm] pci: virtio-gpu-pci detected at 0000:00:03.0
+DIAG: [    1.287398] [drm] Host memory window: 0xe0000000 +0x10000000
+DIAG: [    1.287832] [drm] features: +virgl +edid +resource_blob +host_visible
+DIAG: [    1.287833] [drm] features: +context_init
+DIAG: [    1.289833] [drm] number of scanouts: 1
+DIAG: [    1.290243] [drm] number of cap sets: 3
+DIAG: [    1.298266] [drm] cap set 0: id 1, max-version 1, max-size 308
+DIAG: [    1.298847] [drm] cap set 1: id 2, max-version 2, max-size 1408
+DIAG: [    1.299400] [drm] cap set 2: id 4, max-version 0, max-size 160
+DIAG: [    1.300194] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:03.0 on minor 0
+DIAG: [    1.322789] virtio-pci 0000:00:03.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+DIAG: DIAG_DONE
+STEP EXTRACT_OK
+OUT: ===VULKANINFO===
+[mvk-info] MoltenVK version 1.4.2, supporting Vulkan version 1.4.334.
+	The following 155 Vulkan extensions are supported:
+	VK_KHR_16bit_storage v1
+	VK_KHR_8bit_storage v1
+	VK_KHR_bind_memory2 v1
+	VK_KHR_buffer_device_address v1
+	VK_KHR_calibrated_timestamps v1
+	VK_KHR_copy_commands2 v1
+	VK_KHR_create_renderpass2 v1
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_deferred_host_operations v4
+	VK_KHR_depth_stencil_resolve v1
+	VK_KHR_descriptor_update_template v1
+	VK_KHR_device_group v4
+	VK_KHR_device_group_creation v1
+	VK_KHR_driver_properties v1
+	VK_KHR_dynamic_rendering v1
+	VK_KHR_dynamic_rendering_local_read v1
+	VK_KHR_external_fence v1
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_external_semaphore_fd v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_format_feature_flags2 v2
+	VK_KHR_fragment_shader_barycentric v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_get_surface_capabilities2 v1
+	VK_KHR_global_priority v1
+	VK_KHR_image_format_list v1
+	VK_KHR_imageless_framebuffer v1
+	VK_KHR_incremental_present v2
+	VK_KHR_index_type_uint8 v1
+	VK_KHR_line_rasterization v1
+	VK_KHR_load_store_op_none v1
+	VK_KHR_maintenance1 v2
+	VK_KHR_maintenance2 v1
+	VK_KHR_maintenance3 v1
+	VK_KHR_maintenance4 v2
+	VK_KHR_maintenance5 v1
+	VK_KHR_maintenance6 v1
+	VK_KHR_maintenance7 v1
+	VK_KHR_maintenance8 v1
+	VK_KHR_maintenance9 v1
+	VK_KHR_map_memory2 v1
+	VK_KHR_multiview v1
+	VK_KHR_portability_subset v1
+	VK_KHR_present_id v1
+	VK_KHR_present_id2 v1
+	VK_KHR_present_wait v1
+	VK_KHR_present_wait2 v1
+	VK_KHR_push_descriptor v2
+	VK_KHR_relaxed_block_layout v1
+	VK_KHR_robustness2 v1
+	VK_KHR_sampler_mirror_clamp_to_edge v3
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_separate_depth_stencil_layouts v1
+	VK_KHR_shader_draw_parameters v1
+	VK_KHR_shader_expect_assume v1
+	VK_KHR_shader_float_controls v4
+	VK_KHR_shader_float_controls2 v1
+	VK_KHR_shader_float16_int8 v1
+	VK_KHR_shader_fma v1
+	VK_KHR_shader_integer_dot_product v1
+	VK_KHR_shader_maximal_reconvergence v1
+	VK_KHR_shader_non_semantic_info v1
+	VK_KHR_shader_quad_control v1
+	VK_KHR_shader_relaxed_extended_instruction v1
+	VK_KHR_shader_subgroup_extended_types v1
+	VK_KHR_shader_subgroup_rotate v2
+	VK_KHR_shader_subgroup_uniform_control_flow v1
+	VK_KHR_shader_terminate_invocation v1
+	VK_KHR_spirv_1_4 v1
+	VK_KHR_storage_buffer_storage_class v1
+	VK_KHR_surface v25
+	VK_KHR_surface_maintenance1 v1
+	VK_KHR_surface_protected_capabilities v1
+	VK_KHR_swapchain v70
+	VK_KHR_swapchain_maintenance1 v1
+	VK_KHR_swapchain_mutable_format v1
+	VK_KHR_synchronization2 v1
+	VK_KHR_timeline_semaphore v2
+	VK_KHR_uniform_buffer_standard_layout v1
+	VK_KHR_variable_pointers v1
+	VK_KHR_vertex_attribute_divisor v1
+	VK_KHR_vulkan_memory_model v3
+	VK_KHR_zero_initialize_workgroup_memory v1
+	VK_EXT_4444_formats v1
+	VK_EXT_buffer_device_address v2
+	VK_EXT_calibrated_timestamps v2
+	VK_EXT_debug_marker v4
+	VK_EXT_debug_report v10
+	VK_EXT_debug_utils v2
+	VK_EXT_depth_clip_control v1
+	VK_EXT_descriptor_indexing v2
+	VK_EXT_extended_dynamic_state v1
+	VK_EXT_extended_dynamic_state2 v1
+	VK_EXT_extended_dynamic_state3 v2
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_fragment_shader_interlock v1
+	VK_EXT_global_priority v2
+	VK_EXT_global_priority_query v1
+	VK_EXT_hdr_metadata v3
+	VK_EXT_headless_surface v1
+	VK_EXT_host_image_copy v1
+	VK_EXT_host_query_reset v1
+	VK_EXT_image_2d_view_of_3d v1
+	VK_EXT_image_robustness v1
+	VK_EXT_index_type_uint8 v1
+	VK_EXT_inline_uniform_block v1
+	VK_EXT_layer_settings v2
+	VK_EXT_legacy_dithering v2
+	VK_EXT_line_rasterization v1
+	VK_EXT_load_store_op_none v1
+	VK_EXT_memory_budget v1
+	VK_EXT_metal_objects v2
+	VK_EXT_metal_surface v1
+	VK_EXT_non_seamless_cube_map v1
+	VK_EXT_pipeline_creation_cache_control v3
+	VK_EXT_pipeline_creation_feedback v1
+	VK_EXT_pipeline_robustness v1
+	VK_EXT_post_depth_coverage v1
+	VK_EXT_primitive_topology_list_restart v1
+	VK_EXT_private_data v1
+	VK_EXT_provoking_vertex v1
+	VK_EXT_robustness2 v1
+	VK_EXT_sample_locations v1
+	VK_EXT_scalar_block_layout v1
+	VK_EXT_separate_stencil_usage v1
+	VK_EXT_shader_atomic_float v1
+	VK_EXT_shader_demote_to_helper_invocation v1
+	VK_EXT_shader_stencil_export v1
+	VK_EXT_shader_subgroup_ballot v1
+	VK_EXT_shader_subgroup_vote v1
+	VK_EXT_shader_viewport_index_layer v1
+	VK_EXT_subgroup_size_control v2
+	VK_EXT_surface_maintenance1 v1
+	VK_EXT_swapchain_colorspace v5
+	VK_EXT_swapchain_maintenance1 v1
+	VK_EXT_texel_buffer_alignment v1
+	VK_EXT_texture_compression_astc_hdr v1
+	VK_EXT_tooling_info v1
+	VK_EXT_vertex_attribute_divisor v3
+	VK_EXT_transform_feedback v1
+	VK_AMD_gpu_shader_half_float v2
+	VK_AMD_negative_viewport_height v1
+	VK_AMD_shader_image_load_store_lod v1
+	VK_AMD_shader_trinary_minmax v1
+	VK_GOOGLE_display_timing v1
+	VK_IMG_format_pvrtc v1
+	VK_INTEL_shader_integer_functions2 v1
+	VK_MVK_macos_surface v3
+	VK_MVK_moltenvk v37
+	VK_NV_fragment_shader_barycentric v1
+[mvk-info] GPU device:
+	model: AMD Radeon Pro 5500M
+	type: Discrete
+	vendorID: 0x1002
+	deviceID: 0x7340
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 4080 MB
+	GPU memory used: 0 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 2
+[mvk-info] GPU device:
+	model: Intel(R) UHD Graphics 630
+	type: Integrated
+	vendorID: 0x8086
+	deviceID: 0x3e9b
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 1536 MB
+	GPU memory used: 8 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 1
+[mvk-info] Created VkInstance for Vulkan version 1.4.334, as requested by app, with the following 0 Vulkan extensions enabled:
+OUT: libGL: Can't open configuration file /etc/drirc: No such file or directory.
+OUT: libGL: Can't open configuration file /root/.drirc: No such file or directory.
+OUT: 'DISPLAY' environment variable not set... skipping surface info
+OUT: error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+[mvk-info] Vulkan semaphores using MTLEvent.
+[mvk-info] Descriptor sets binding resources using Metal3 argument buffers.
+[mvk-info] Created VkDevice to run on GPU AMD Radeon Pro 5500M with the following 2 Vulkan extensions enabled:
+	VK_KHR_portability_subset v1
+	VK_EXT_external_memory_host v1
+[mvk-info] Vulkan semaphores using MTLEvent.
+[mvk-info] Descriptor sets binding resources using Metal3 argument buffers.
+[mvk-info] Created VkDevice to run on GPU Intel(R) UHD Graphics 630 with the following 2 Vulkan extensions enabled:
+	VK_KHR_portability_subset v1
+	VK_EXT_external_memory_host v1
+OUT: ==========
+OUT: VULKANINFO
+OUT: ==========
+OUT: Vulkan Instance Version: 1.4.372
+OUT: Instance Extensions: count = 25
+OUT: -------------------------------
+OUT: VK_EXT_acquire_drm_display             : extension revision 1
+OUT: VK_EXT_acquire_xlib_display            : extension revision 1
+OUT: VK_EXT_debug_report                    : extension revision 10
+OUT: VK_EXT_debug_utils                     : extension revision 2
+OUT: VK_EXT_direct_mode_display             : extension revision 1
+OUT: VK_EXT_display_surface_counter         : extension revision 1
+OUT: VK_EXT_headless_surface                : extension revision 1
+OUT: VK_EXT_surface_maintenance1            : extension revision 1
+OUT: VK_EXT_swapchain_colorspace            : extension revision 5
+OUT: VK_KHR_device_group_creation           : extension revision 1
+OUT: VK_KHR_display                         : extension revision 23
+OUT: VK_KHR_external_fence_capabilities     : extension revision 1
+OUT: VK_KHR_external_memory_capabilities    : extension revision 1
+OUT: VK_KHR_external_semaphore_capabilities : extension revision 1
+OUT: VK_KHR_get_display_properties2         : extension revision 1
+OUT: VK_KHR_get_physical_device_properties2 : extension revision 2
+OUT: VK_KHR_get_surface_capabilities2       : extension revision 1
+OUT: VK_KHR_portability_enumeration         : extension revision 1
+OUT: VK_KHR_surface                         : extension revision 25
+OUT: VK_KHR_surface_maintenance1            : extension revision 1
+OUT: VK_KHR_surface_protected_capabilities  : extension revision 1
+OUT: VK_KHR_wayland_surface                 : extension revision 6
+OUT: VK_KHR_xcb_surface                     : extension revision 6
+OUT: VK_KHR_xlib_surface                    : extension revision 6
+OUT: VK_LUNARG_direct_driver_loading        : extension revision 1
+OUT: Instance Layers:
+OUT: ----------------
+OUT: Devices:
+OUT: ========
+OUT: GPU0:
+OUT: 	apiVersion         = 1.4.334
+OUT: 	driverVersion      = 26.3.2
+OUT: 	vendorID           = 0x1002
+OUT: 	deviceID           = 0x7340
+OUT: 	deviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+OUT: 	deviceName         = Virtio-GPU Venus (AMD Radeon Pro 5500M)
+OUT: 	driverID           = DRIVER_ID_MESA_VENUS
+OUT: 	driverName         = venus
+OUT: 	driverInfo         = Mesa 26.3.2
+OUT: 	conformanceVersion = 1.4.0.0
+OUT: 	deviceUUID         = 99a43851-4dfa-289d-c2bc-b88438c451f5
+OUT: 	driverUUID         = b7750560-1736-804d-fe87-15e29e5fc34e
+OUT: GPU1:
+OUT: 	apiVersion         = 1.4.334
+OUT: 	driverVersion      = 26.3.2
+OUT: 	vendorID           = 0x8086
+OUT: 	deviceID           = 0x3e9b
+OUT: 	deviceType         = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU
+OUT: 	deviceName         = Virtio-GPU Venus (Intel(R) UHD Graphics 630)
+OUT: 	driverID           = DRIVER_ID_MESA_VENUS
+OUT: 	driverName         = venus
+OUT: 	driverInfo         = Mesa 26.3.2
+OUT: 	conformanceVersion = 1.4.0.0
+OUT: 	deviceUUID         = 95bda2e3-8269-2bc3-c69f-91391e432f54
+OUT: 	driverUUID         = b7750560-1736-804d-fe87-15e29e5fc34e
+[mvk-info] Destroyed VkDevice on GPU AMD Radeon Pro 5500M with 2 Vulkan extensions enabled.
+[mvk-info] Destroyed VkDevice on GPU Intel(R) UHD Graphics 630 with 2 Vulkan extensions enabled.
+[mvk-info] Destroyed VkPhysicalDevice for GPU AMD Radeon Pro 5500M with 0 MB of GPU memory still allocated.
+[mvk-info] Destroyed VkPhysicalDevice for GPU Intel(R) UHD Graphics 630 with 8 MB of GPU memory still allocated.
+[mvk-info] Destroying VkInstance for Vulkan version 1.4.334 with 0 Vulkan extensions enabled.
+OUT: VKINFO_RC=0
+OUT: ===VENUS_PROBE===
+OUT: VENUS instver r=0 ver=1.4.372
+[mvk-info] MoltenVK version 1.4.2, supporting Vulkan version 1.4.334.
+	The following 155 Vulkan extensions are supported:
+	VK_KHR_16bit_storage v1
+	VK_KHR_8bit_storage v1
+	VK_KHR_bind_memory2 v1
+	VK_KHR_buffer_device_address v1
+	VK_KHR_calibrated_timestamps v1
+	VK_KHR_copy_commands2 v1
+	VK_KHR_create_renderpass2 v1
+	VK_KHR_dedicated_allocation v3
+	VK_KHR_deferred_host_operations v4
+	VK_KHR_depth_stencil_resolve v1
+	VK_KHR_descriptor_update_template v1
+	VK_KHR_device_group v4
+	VK_KHR_device_group_creation v1
+	VK_KHR_driver_properties v1
+	VK_KHR_dynamic_rendering v1
+	VK_KHR_dynamic_rendering_local_read v1
+	VK_KHR_external_fence v1
+	VK_KHR_external_fence_capabilities v1
+	VK_KHR_external_memory v1
+	VK_KHR_external_memory_capabilities v1
+	VK_KHR_external_semaphore v1
+	VK_KHR_external_semaphore_fd v1
+	VK_KHR_external_semaphore_capabilities v1
+	VK_KHR_format_feature_flags2 v2
+	VK_KHR_fragment_shader_barycentric v1
+	VK_KHR_get_memory_requirements2 v1
+	VK_KHR_get_physical_device_properties2 v2
+	VK_KHR_get_surface_capabilities2 v1
+	VK_KHR_global_priority v1
+	VK_KHR_image_format_list v1
+	VK_KHR_imageless_framebuffer v1
+	VK_KHR_incremental_present v2
+	VK_KHR_index_type_uint8 v1
+	VK_KHR_line_rasterization v1
+	VK_KHR_load_store_op_none v1
+	VK_KHR_maintenance1 v2
+	VK_KHR_maintenance2 v1
+	VK_KHR_maintenance3 v1
+	VK_KHR_maintenance4 v2
+	VK_KHR_maintenance5 v1
+	VK_KHR_maintenance6 v1
+	VK_KHR_maintenance7 v1
+	VK_KHR_maintenance8 v1
+	VK_KHR_maintenance9 v1
+	VK_KHR_map_memory2 v1
+	VK_KHR_multiview v1
+	VK_KHR_portability_subset v1
+	VK_KHR_present_id v1
+	VK_KHR_present_id2 v1
+	VK_KHR_present_wait v1
+	VK_KHR_present_wait2 v1
+	VK_KHR_push_descriptor v2
+	VK_KHR_relaxed_block_layout v1
+	VK_KHR_robustness2 v1
+	VK_KHR_sampler_mirror_clamp_to_edge v3
+	VK_KHR_sampler_ycbcr_conversion v14
+	VK_KHR_separate_depth_stencil_layouts v1
+	VK_KHR_shader_draw_parameters v1
+	VK_KHR_shader_expect_assume v1
+	VK_KHR_shader_float_controls v4
+	VK_KHR_shader_float_controls2 v1
+	VK_KHR_shader_float16_int8 v1
+	VK_KHR_shader_fma v1
+	VK_KHR_shader_integer_dot_product v1
+	VK_KHR_shader_maximal_reconvergence v1
+	VK_KHR_shader_non_semantic_info v1
+	VK_KHR_shader_quad_control v1
+	VK_KHR_shader_relaxed_extended_instruction v1
+	VK_KHR_shader_subgroup_extended_types v1
+	VK_KHR_shader_subgroup_rotate v2
+	VK_KHR_shader_subgroup_uniform_control_flow v1
+	VK_KHR_shader_terminate_invocation v1
+	VK_KHR_spirv_1_4 v1
+	VK_KHR_storage_buffer_storage_class v1
+	VK_KHR_surface v25
+	VK_KHR_surface_maintenance1 v1
+	VK_KHR_surface_protected_capabilities v1
+	VK_KHR_swapchain v70
+	VK_KHR_swapchain_maintenance1 v1
+	VK_KHR_swapchain_mutable_format v1
+	VK_KHR_synchronization2 v1
+	VK_KHR_timeline_semaphore v2
+	VK_KHR_uniform_buffer_standard_layout v1
+	VK_KHR_variable_pointers v1
+	VK_KHR_vertex_attribute_divisor v1
+	VK_KHR_vulkan_memory_model v3
+	VK_KHR_zero_initialize_workgroup_memory v1
+	VK_EXT_4444_formats v1
+	VK_EXT_buffer_device_address v2
+	VK_EXT_calibrated_timestamps v2
+	VK_EXT_debug_marker v4
+	VK_EXT_debug_report v10
+	VK_EXT_debug_utils v2
+	VK_EXT_depth_clip_control v1
+	VK_EXT_descriptor_indexing v2
+	VK_EXT_extended_dynamic_state v1
+	VK_EXT_extended_dynamic_state2 v1
+	VK_EXT_extended_dynamic_state3 v2
+	VK_EXT_external_memory_host v1
+	VK_EXT_external_memory_metal v1
+	VK_EXT_fragment_shader_interlock v1
+	VK_EXT_global_priority v2
+	VK_EXT_global_priority_query v1
+	VK_EXT_hdr_metadata v3
+	VK_EXT_headless_surface v1
+	VK_EXT_host_image_copy v1
+	VK_EXT_host_query_reset v1
+	VK_EXT_image_2d_view_of_3d v1
+	VK_EXT_image_robustness v1
+	VK_EXT_index_type_uint8 v1
+	VK_EXT_inline_uniform_block v1
+	VK_EXT_layer_settings v2
+	VK_EXT_legacy_dithering v2
+	VK_EXT_line_rasterization v1
+	VK_EXT_load_store_op_none v1
+	VK_EXT_memory_budget v1
+	VK_EXT_metal_objects v2
+	VK_EXT_metal_surface v1
+	VK_EXT_non_seamless_cube_map v1
+	VK_EXT_pipeline_creation_cache_control v3
+	VK_EXT_pipeline_creation_feedback v1
+	VK_EXT_pipeline_robustness v1
+	VK_EXT_post_depth_coverage v1
+	VK_EXT_primitive_topology_list_restart v1
+	VK_EXT_private_data v1
+	VK_EXT_provoking_vertex v1
+	VK_EXT_robustness2 v1
+	VK_EXT_sample_locations v1
+	VK_EXT_scalar_block_layout v1
+	VK_EXT_separate_stencil_usage v1
+	VK_EXT_shader_atomic_float v1
+	VK_EXT_shader_demote_to_helper_invocation v1
+	VK_EXT_shader_stencil_export v1
+	VK_EXT_shader_subgroup_ballot v1
+	VK_EXT_shader_subgroup_vote v1
+	VK_EXT_shader_viewport_index_layer v1
+	VK_EXT_subgroup_size_control v2
+	VK_EXT_surface_maintenance1 v1
+	VK_EXT_swapchain_colorspace v5
+	VK_EXT_swapchain_maintenance1 v1
+	VK_EXT_texel_buffer_alignment v1
+	VK_EXT_texture_compression_astc_hdr v1
+	VK_EXT_tooling_info v1
+	VK_EXT_vertex_attribute_divisor v3
+	VK_EXT_transform_feedback v1
+	VK_AMD_gpu_shader_half_float v2
+	VK_AMD_negative_viewport_height v1
+	VK_AMD_shader_image_load_store_lod v1
+	VK_AMD_shader_trinary_minmax v1
+	VK_GOOGLE_display_timing v1
+	VK_IMG_format_pvrtc v1
+	VK_INTEL_shader_integer_functions2 v1
+	VK_MVK_macos_surface v3
+	VK_MVK_moltenvk v37
+	VK_NV_fragment_shader_barycentric v1
+[mvk-info] GPU device:
+	model: AMD Radeon Pro 5500M
+	type: Discrete
+	vendorID: 0x1002
+	deviceID: 0x7340
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 4080 MB
+	GPU memory used: 0 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 2
+[mvk-info] GPU device:
+	model: Intel(R) UHD Graphics 630
+	type: Integrated
+	vendorID: 0x8086
+	deviceID: 0x3e9b
+	pipelineCacheUUID: 0790EFD5-0E08-0200-0000-000100000000
+	GPU memory available: 1536 MB
+	GPU memory used: 8 MB
+	Metal Shading Language 3.1
+	supports the following GPU Features:
+		GPU Family Metal 3
+		GPU Family Mac 2
+		Read-Write Texture Tier 1
+[mvk-info] Created VkInstance for Vulkan version 1.1.334, as requested by app, with the following 0 Vulkan extensions enabled:
+OUT: libGL: Can't open configuration file /etc/drirc: No such file or directory.
+OUT: libGL: Can't open configuration file /root/.drirc: No such file or directory.
+OUT: VENUS createInstance r=0 inst=0x7f0ad5c64020
+OUT: VENUS enumDevices r=0 n=2
+OUT: VENUS dev 0 name=Virtio-GPU Venus (AMD Radeon Pro 5500M) api=1.1.334 type=2 vendor=0x1002 device=0x7340
+OUT: VENUS dev 1 name=Virtio-GPU Venus (Intel(R) UHD Graphics 630) api=1.1.334 type=1 vendor=0x8086 device=0x3e9b
+[mvk-info] Vulkan semaphores using MTLEvent.
+[mvk-info] Descriptor sets binding resources using Metal3 argument buffers.
+[mvk-info] Created VkDevice to run on GPU AMD Radeon Pro 5500M with the following 2 Vulkan extensions enabled:
+	VK_KHR_portability_subset v1
+	VK_EXT_external_memory_host v1
+OUT: VENUS createDevice r=0 dev=0x7f0ad5720240 qf=0
+OUT: VENUS createBuffer r=0
+OUT: VENUS allocateMemory r=0 type=1 size=4096
+OUT: VENUS bindBufferMemory r=0
+OUT: VENUS mapMemory r=0 ptr=0x7f0ad571e000
+OUT: VENUS memcheck 5a5a5a5a
+OUT: VENUS createCommandPool r=0
+OUT: VENUS queueSubmit r=0
+OUT: VENUS queueWaitIdle r=0
+[mvk-info] Destroyed VkDevice on GPU AMD Radeon Pro 5500M with 2 Vulkan extensions enabled.
+[mvk-info] Destroyed VkPhysicalDevice for GPU AMD Radeon Pro 5500M with 0 MB of GPU memory still allocated.
+[mvk-info] Destroyed VkPhysicalDevice for GPU Intel(R) UHD Graphics 630 with 8 MB of GPU memory still allocated.
+[mvk-info] Destroying VkInstance for Vulkan version 1.1.334 with 0 Vulkan extensions enabled.
+OUT: VENUS_PROBE_OK
+OUT: VENUS_RC=0
+OUT: VENUS_DONE
+qemu-system-x86_64: GLib: g_close(fd:0) failed with EBADF. The tracking of file descriptors got messed up
+Dec 21 20:19:16  virgl_render_server[38670] <Debug>: socket disconnected

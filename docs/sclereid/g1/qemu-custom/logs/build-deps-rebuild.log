@@ -1,0 +1,19 @@
+G1 dependency stack rebuild (2026-12-22)
+Command: G1_SKIP_GUEST_ICD=1 JOBS=6 sh build-deps.sh
+Result: BUILD_DEPS_REBUILD_RC=0
+Built/installed into /private/tmp/g1-gfx-prefix:
+  libepoxy (utmapp/libepoxy bf98587), patched virglrenderer (dd0652b), patched
+  gfxstream host backend (d13e5bf, decoders=gles,vulkan,composer),
+  librutabaga_gfx_ffi (magic-gpu/rutabaga_gfx 481477d, gfxstream feature),
+  libgbm shim, MoltenVK_icd.json.
+  Guest gfxstream ICD build skipped (guest/icd prebuilt from build-guest-gfxstream.sh).
+Then source-built frameworks were installed via:
+  G1_REFRESH_FRAMEWORKS=1 G1_SKIP_GUEST_ICD=1 JOBS=10 sh build-deps.sh
+Result: RC=0 (ninja reported no work to do; prefix Frameworks refreshed from
+  frameworks/; dependencies installed under /private/tmp/g1-gfx-prefix)
+Verification:
+  host Vulkan loader+MoltenVK probe (logs/framework-source-vulkan.log): G1_VULKAN_OK devices=2 ok=2
+  host gfxstream init probe (logs/framework-source-gfxstream-host.log): GFXSTREAM_INIT_RC=0
+  host ANGLE EGL/GLES2 probe (logs/framework-source-egl.log): EGL_SOURCE_OK
+  QEMU gfxstream/rutabaga device init log: /private/tmp/g1-qemu-rutabaga-init.log
+    loads vulkan.1, EGL, GLESv2, MoltenVK from /private/tmp/g1-gfx-prefix/Frameworks

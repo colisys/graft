@@ -1,0 +1,113 @@
+syntax = "proto3";
+package sclereid.probe.v2;
+
+// Version 2. Raw pixels are never serialized.
+enum PixelFormat {
+  PIXEL_FORMAT_UNSPECIFIED = 0;
+  BGRA8888 = 1;
+}
+message Hello {
+  uint32 major = 1;
+  uint32 generation = 2;
+  uint32 required_capabilities = 3;
+  PixelFormat format = 4;
+  uint32 max_message_bytes = 5;
+  Lane lane = 6;
+}
+message Ready {
+  uint32 major = 1;
+  uint32 generation = 2;
+  uint32 selected_capabilities = 3;
+  PixelFormat format = 4;
+  uint32 max_message_bytes = 5;
+  Lane lane = 6;
+}
+enum Lane { UNKNOWN = 0; SHARED = 1; KEYBOARD = 2; ONESHOT = 3; ANIMATION = 4; WESTON = 5; POPUP = 6; }
+message Open { uint32 surface = 1; }
+message Closed { uint32 surface = 1; }
+message Unmap { uint32 surface = 1; }
+message PopupPlacement { uint32 surface = 1; uint32 parent = 2; sint32 x = 3; sint32 y = 4; uint32 width = 5; uint32 height = 6; }
+message PopupOffset { uint32 surface = 1; uint32 parent = 2; sint32 x = 3; sint32 y = 4; sint32 delta_x = 5; sint32 delta_y = 6; }
+message Pixels { uint32 surface = 1; uint32 sequence = 2; uint32 slot = 3; uint32 width = 4; uint32 height = 5; uint32 scale = 6; }
+message RootPixels { uint32 surface = 1; uint32 sequence = 2; uint32 slot = 3; uint32 width = 4; uint32 height = 5; uint32 scale = 6; sint32 x = 7; sint32 y = 8; uint32 content_width = 9; uint32 content_height = 10; uint32 configure_generation = 11; }
+message SizeLimits { uint32 surface = 1; uint32 min_width = 2; uint32 min_height = 3; uint32 max_width = 4; uint32 max_height = 5; }
+message Move { uint32 surface = 1; uint32 press_id = 2; }
+message Capacity { uint32 width = 1; uint32 height = 2; uint32 scale = 3; }
+message SingleFrame { uint32 width = 1; uint32 height = 2; uint32 scale = 3; }
+message AnimationFrame { uint32 width = 1; uint32 height = 2; uint32 tick = 3; uint32 slot = 4; }
+message XdgFrame { uint32 width = 1; uint32 height = 2; uint32 sequence = 3; }
+message XdgGone {  }
+message Done {  }
+message Stop {  }
+message SurfaceAck { uint32 surface = 1; uint32 sequence = 2; }
+message SingleAck {  }
+message AnimationAck { uint32 tick = 1; uint32 slot = 2; }
+message XdgAck { uint32 sequence = 1; }
+message XdgSize { uint32 width = 1; uint32 height = 2; }
+message XdgClose {  }
+message WorkArea { uint32 surface = 1; sint32 x = 2; sint32 y = 3; uint32 width = 4; uint32 height = 5; }
+message Motion { uint32 surface = 1; sint32 x = 2; sint32 y = 3; }
+message Focus { uint32 surface = 1; }
+message Blur { uint32 surface = 1; }
+message Key { uint32 surface = 1; uint32 code = 2; uint32 down = 3; }
+message LegacyButton { uint32 surface = 1; uint32 down = 2; uint32 button = 3; }
+message LeftButton { uint32 surface = 1; uint32 down = 2; uint32 press_id = 3; }
+message PointerButton { uint32 surface = 1; uint32 code = 2; uint32 down = 3; }
+message RightDown { uint32 surface = 1; sint32 x = 2; sint32 y = 3; }
+message RightUp { uint32 surface = 1; sint32 x = 2; sint32 y = 3; }
+message Axis { uint32 surface = 1; uint32 axis = 2; sint32 value = 3; }
+message Scroll { uint32 surface = 1; sint32 dx120 = 2; sint32 dy120 = 3; }
+message Resize { uint32 surface = 1; uint32 width = 2; uint32 height = 3; }
+message Close { uint32 surface = 1; }
+enum Fault { UNSPECIFIED = 0; INVALID_STATE = 1; INVALID_RECORD = 2; TRUNCATED_RECORD = 3; IO_FAILURE = 4; }
+message Error { Fault reason = 1; }
+// Opt-in private pasteboard probe: 96 UTF-8 bytes fit the minimum frame.
+message ClipboardText { uint32 surface = 1; bytes text = 2; }
+message ClipboardRead { uint32 surface = 1; }
+message Session {
+  uint32 generation = 3; // Required on every post-Ready record.
+  oneof payload {
+    Hello hello = 1;
+    Ready ready = 2;
+    Open open = 4;
+    Closed closed = 5;
+    Unmap unmap = 6;
+    PopupPlacement popupPlacement = 7;
+    PopupOffset popupOffset = 8;
+    Pixels pixels = 9;
+    RootPixels rootPixels = 10;
+    Move move = 11;
+    Capacity capacity = 12;
+    SingleFrame singleFrame = 13;
+    AnimationFrame animationFrame = 14;
+    XdgFrame xdgFrame = 15;
+    XdgGone xdgGone = 16;
+    Done done = 17;
+    Stop stop = 18;
+    SurfaceAck surfaceAck = 19;
+    SingleAck singleAck = 20;
+    AnimationAck animationAck = 21;
+    XdgAck xdgAck = 22;
+    XdgSize xdgSize = 23;
+    XdgClose xdgClose = 24;
+    WorkArea workArea = 25;
+    Motion motion = 26;
+    Focus focus = 27;
+    Blur blur = 28;
+    Key key = 29;
+    LegacyButton legacyButton = 30;
+    LeftButton leftButton = 31;
+    PointerButton pointerButton = 32;
+    RightDown rightDown = 33;
+    RightUp rightUp = 34;
+    Axis axis = 35;
+    Scroll scroll = 36;
+    Resize resize = 37;
+    Close close = 38;
+    Error error = 39;  // Guest to host only. Terminal; no ACK.
+    SizeLimits sizeLimits = 43;
+    ClipboardRead clipboardRead = 40;
+    ClipboardText clipboardImport = 41;
+    ClipboardText clipboardExport = 42;
+  }
+}

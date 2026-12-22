@@ -1,0 +1,36 @@
+Host Vulkan/MoltenVK probe (docs/sclereid/g1/g1-vulkan.c), 2026-12-20
+
+Compile:
+  clang -O2 -Wall -Wextra -Werror \
+    -I/Users/apple/blender-4.5/lib/macos_x64/vulkan/include \
+    docs/sclereid/g1/g1-vulkan.c \
+    /private/tmp/g1-gfx-prefix/Frameworks/vulkan.1.framework/Versions/A/vulkan.1 \
+    -Wl,-rpath,/private/tmp/g1-gfx-prefix/Frameworks \
+    -o /tmp/g1-vulkan
+
+Run:
+  VK_ICD_FILENAMES=/private/tmp/g1-gfx-prefix/share/vulkan/icd.d/MoltenVK_icd.json \
+  MVK_CONFIG_LOG_LEVEL=1 /tmp/g1-vulkan
+
+Output:
+G1_VULKAN instance_version=1.4.337
+G1_VULKAN devices=2 portability=yes
+G1_VULKAN_DEVICE index=0 name=AMD Radeon Pro 5500M type=2 api=1.1.334 vendor=0x1002 device=0x7340 queue=0 ext=125 memory_fd=no memory_metal=yes semaphore_fd=yes fence_fd=no
+G1_VULKAN_DEVICE_OK index=0 name=AMD Radeon Pro 5500M pixel=64,128,192,255 internal=discrete external_memory_fd=no external_memory_metal=yes
+G1_VULKAN_DEVICE index=1 name=Intel(R) UHD Graphics 630 type=1 api=1.1.334 vendor=0x8086 device=0x3e9b queue=0 ext=124 memory_fd=no memory_metal=yes semaphore_fd=yes fence_fd=no
+G1_VULKAN_DEVICE_OK index=1 name=Intel(R) UHD Graphics 630 pixel=64,128,191,255 internal=integrated external_memory_fd=no external_memory_metal=yes
+G1_VULKAN_OK devices=2 ok=2
+G1_VULKAN_RC=0
+
+Source: docs/sclereid/g1/g1-vulkan.c
+sha256: b2fd2a9f91a1e2c826f744344d879af3d550217fb021d643526e5c3edddf7374
+
+Notes:
+- Both physical devices create a logical device with queue family 0, clear a 64x64
+  VK_FORMAT_R8G8B8A8_UNORM image and copy it to a host-visible buffer; expected
+  clear pixel is (64, 128, 191, 255), accepted within +/-1.
+- VK_KHR_portability_enumeration is enabled because the loader/ICD reports
+  portability. VK_KHR_portability_subset is enabled when advertised.
+- Runtime device-extension checks confirm neither GPU exposes
+  VK_KHR_external_memory_fd or VK_KHR_external_fence_fd through this MoltenVK;
+  VK_EXT_external_memory_metal and VK_KHR_external_semaphore_fd are present.

@@ -8,6 +8,9 @@ import hashlib
 import json
 import mmap
 import os
+
+def _qemu():
+    return os.environ.get('SCLEREID_QEMU') or os.environ.get('GRAFT_QEMU') or 'qemu-system-x86_64'
 from pathlib import Path
 from select import PIPE_BUF
 import selectors
@@ -21,6 +24,7 @@ import subprocess as sp
 import sys
 import tempfile
 import time
+from session.host import Channel, pb
 
 HERE = Path(__file__).resolve().parent
 SIDECAR = HERE.parents[2] / '.agents/skills/protocol-diagnostics/sidecar.py'
@@ -32,7 +36,7 @@ PACKAGES = {
     'wayland-dev-1.23.1-r3.apk': 'f1c36a2b5293f9cfac82e43b7f8379b26bec3261b97b34796e35be82832d45a0',
     'wayland-libs-client-1.23.1-r3.apk': '1772469c9f58e9ae06c03905a42844fb87cc060c16555c6182c4015fd19c46fa',
     'wayland-libs-server-1.23.1-r3.apk': '4e799eaec00a74f5a268e36b8985353fbb6be17442d5fecf825b2e7fb0ac2e4a',
-    'libffi-3.8.1-r0.apk': '331f557dc1836cd92b1874d49c0f02b2ba24573e75e1d56a758a7d2bfc7ac9dc',
+    'libffi-3.8.3-r0.apk': '07432867f650c9b5b39120175f1713be372d5cd3887cf0e3f007d61068068b63',
 }
 MARKER = b'SCLEREID-M2-DAX-FRAME-REGION-V1!'
 FRAME_BYTES = 64 * 48 * 4
@@ -68,9 +72,14 @@ def build(work, packages, weston, gtk=False):
     bundle = work / 'bundle'
     bundle.mkdir()
     libs = [lib / name for name in ('libwayland-client.so.0', 'libwayland-server.so.0', 'libffi.so.8', 'libxkbcommon.so.0')]
+    src = HERE / 'session'
+    runtime = src / 'nanopb'
+    session_sources = ['-I', runtime, src / 'guest.c',
+                       src / 'session.pb.c', *(runtime / f'pb_{name}.c'
+                       for name in ('common', 'encode', 'decode'))]
     sp.run(['zig', 'cc', '-target', 'x86_64-linux-musl', '-dynamic', '-std=c11', '-O2',
             '-Wall', '-Wextra', '-Werror', '-I', headers / 'usr/include',
-            HERE / 'sclereid-m2-guest.c', *libs, '-o', bundle / 'bridge'],
+            HERE / 'sclereid-m2-guest.c', *session_sources, *libs, '-o', bundle / 'bridge'],
            cwd=work, check=True, timeout=120)
     for library in libs:
         (bundle / library.name).write_bytes(library.read_bytes())
@@ -85,6 +94,9 @@ def build(work, packages, weston, gtk=False):
             digest, repo, name = entry.split()
             sp.run(['bsdtar', '-xf', fetch(name, digest, repo), '-C', runtime], check=True)
         shutil.copytree(runtime / 'usr/share/X11/xkb', bundle / 'xkb')
+        # Extracting APKs does not execute Alpine's shared-mime-info trigger.
+        shutil.copytree(runtime / 'usr/share/mime', bundle / 'share/mime')
+        shutil.copy2(runtime / 'usr/bin/update-mime-database', bundle)
         for library in (runtime / 'usr/lib').glob('*.so.*'):
             if library.is_file() and not (bundle / library.name).exists():
                 (bundle / library.name).write_bytes(library.read_bytes())
@@ -318,7 +330,7 @@ def extract(region):
     return frame
 
 
-def play_animation(port, stream, region, window, report, slots, seconds, lane=0):
+def play_animation(stream, region, window, report, slots, seconds, lane=0):
     last_tick = -1
     start = None
     previous = None
@@ -381,7 +393,7 @@ def play_animation(port, stream, region, window, report, slots, seconds, lane=0)
                            ('verify', (verified - now) * 1000), ('image', image), ('apply', apply)):
             samples[key].append(value)
         count += 1
-        port.sendall(f'ACK {tick} {slot}\n'.encode('ascii'))
+        stream.send('animationAck', tick=tick, slot=slot)
     if start is None:
         raise ValueError('animation did not submit any frames')
     print(f'ANIMATION_OK slots={slots} submitted={count}/{seconds * 60} '
@@ -394,7 +406,7 @@ def play_animation(port, stream, region, window, report, slots, seconds, lane=0)
     return count
 
 
-def play_weston(port, stream, region, window, report, abort_vm=None):
+def play_weston(stream, region, window, report, abort_vm=None):
     offset = None
     frames = set()
     resized = False
@@ -440,13 +452,14 @@ def play_weston(port, stream, region, window, report, abort_vm=None):
             remaining = remaining[written:]
         while not (event := report.until(b'\n', 15)).startswith(b'FRAME_OK '):
             if event == b'CLOSE':
-                port.sendall(b'XDG_CLOSE\n')
-                port.sendall(f'XDG_ACK {tick}\n'.encode('ascii'))
+                stream.send('xdgClose')
+                stream.send('xdgAck', sequence=tick)
                 if stream.until(b'\n', 15) != b'DONE':
                     raise ValueError('expected client exit after close request')
                 return
             if re.fullmatch(rb'SIZE [0-9]{1,3} [0-9]{1,3}', event):
-                port.sendall(b'XDG_' + event + b'\n')
+                _, w, h = event.split()
+                stream.send('xdgSize', width=w, height=h)
             else:
                 raise ValueError(f'unexpected AppKit event: {event!r}')
         if tick == 0 and abort_vm is not None:
@@ -459,12 +472,12 @@ def play_weston(port, stream, region, window, report, abort_vm=None):
         if tick == 0:
             if b'SIZE 320 280' not in command(1):
                 raise ValueError('native resize did not emit a size event')
-            port.sendall(b'XDG_SIZE 320 280\n')
+            stream.send('xdgSize', width=320, height=280)
         if tick == 11:
             if b'CLOSE' not in command(2):
                 raise ValueError('native close did not emit a close request')
-            port.sendall(b'XDG_CLOSE\n')
-        port.sendall(f'XDG_ACK {tick}\n'.encode('ascii'))
+            stream.send('xdgClose')
+        stream.send('xdgAck', sequence=tick)
     if not resized:
         raise ValueError('client did not submit a 320×280 frame after resize')
     if len(frames) < 2 or stream.until(b'\n', 15) != b'DONE':
@@ -473,7 +486,6 @@ def play_weston(port, stream, region, window, report, abort_vm=None):
 
 
 def shared_smoke(work, vm, port, region, console, override, poweroff=True, session=1, abrupt=False, previous_frames=None, gtk=False):
-    stream = Reader(port.fileno())
     def line():
         return stream.until(b'\n', 20).decode().split()
     native = int(sp.check_output([work / 'window', '--backing-scale'], timeout=10))
@@ -490,6 +502,7 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
                    b'for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; ' +
                    (gtk_client + b' 3>&- & victim=$!\n' if gtk else
                     b'M2_VICTIM=1 /tmp/bridge/bridge client & victim=$!\n'))
+    stream = Channel(port, session, pb.SHARED)
     with ExitStack() as stack:
         windows, frames = {}, {}
         dropping = threading.Event()
@@ -519,7 +532,7 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
                         if dropping.is_set():
                             return
                         try:
-                            port.sendall(b'I ' + sid.encode() + b' ' + event)
+                            stream.send_commands(b'I ' + sid.encode() + b' ' + event)
                         except OSError:
                             if dropping.is_set():
                                 return
@@ -606,7 +619,7 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
                 if report.until(b'\n', 10) != b'COMMAND_OK': raise ValueError(('GTK command', sid, code))
 
             def gtk_ack(sid):
-                port.sendall(f'ACK {sid} {seq[sid]}\n'.encode())
+                stream.send('surfaceAck', surface=sid, sequence=seq[sid])
 
             def burst_trace(expected):
                 console.until(b'GTK_BURST ', 10)
@@ -676,11 +689,10 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
                     print('GTK_INPUT_OK', label, sid, flush=True)
 
                 def gtk_popup(parent):
-                    port.sendall(f'I {parent} M 11 8\nI {parent} B 1 1\n'.encode())
-                    console.until(b'M2_MENU_GRAB ', 10)
-                    sid = console.until(b'\r\n', 10).decode()
-                    op, popup, owner, x, y, dx, dy = line()
-                    if (op, popup, owner) != ('POPUP', sid, parent): raise ValueError((op, popup, owner))
+                    stream.send_commands(f'I {parent} M 11 8\nI {parent} B 1 1\n'.encode())
+                    op, sid, owner, x, y, dx, dy = line()
+                    if (op, owner) != ('POPUP', parent): raise ValueError((op, sid, owner))
+                    console.until(f'M2_MENU_GRAB {sid}\r\n'.encode(), 10)  # independent fixture observation
                     op, owner, n, slot, pw, ph, scale = line()
                     slot, pw, ph, scale = map(int, (slot, pw, ph, scale))
                     if (op, owner, n) != ('PIXELS', sid, '1') or scale not in (1, 2) or pw % scale or ph % scale:
@@ -712,10 +724,10 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
                         actual = report.until(b'\n', 10).decode()
                         if actual != expected: raise ValueError(actual)
                     if not report.until(b'\n', 10).startswith(b'FRAME_OK '): raise ValueError('menu submission')
-                    port.sendall(f'I {parent} B 0 1\nI {parent} M 2 2\nI {parent} B 1 0\nI {parent} B 0 0\n'.encode())
+                    stream.send_commands(f'I {parent} B 0 1\nI {parent} M 2 2\nI {parent} B 1 0\nI {parent} B 0 0\n'.encode())
                     closed({sid})
                     console.until(b'GTK_MENU_HIDDEN\r\n', 10)
-                    port.sendall(f'ACK {sid} 1\n'.encode())
+                    stream.send('surfaceAck', surface=sid, sequence=1)
                     print('GTK_MENU_DONE', sid, pw, ph, flush=True)
 
                 if menu:
@@ -741,7 +753,7 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
                 for sid, w, h in burst:
                     # Command 6 is input injection in --weston; send the same R
                     # record that native resize forwards rather than overloading it.
-                    port.sendall(f'I {sid} R {w} {h}\n'.encode())
+                    stream.send('resize', surface=sid, width=w, height=h)
                     burst_trace(f'resize {sid} {seq[sid]} {w} {h} busy=1')
 
                 def held(snapshot):
@@ -795,12 +807,12 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
                     native_close(b, 'B')
                     vm.stdin.write(b'wait "$victim"; test -f /tmp/gtk-ok && echo GTK_EXIT_OK\n')
                     console.until(b'GTK_EXIT_OK\r\n', 10)
-                port.sendall(b'STOP\n')
+                stream.send('stop')
                 if line() != ['DONE']: raise ValueError('GTK server exit')
                 vm.stdin.write(b'wait "$server"; test -f /tmp/server-ok && test ! -e /tmp/m2/m2 && test ! -e /tmp/m2/m2.lock && echo GTK_CLEAN\n')
                 console.until(b'GTK_CLEAN\r\n', 10)
                 vm.stdin.write(b'exec 3>&-; poweroff\n')
-                if port.recv(1) or vm.wait(timeout=20): raise ValueError('VM cleanup')
+                if stream.expect_eof() or vm.wait(timeout=20): raise ValueError('VM cleanup')
             except (TimeoutError, EOFError, ValueError) as error:
                 vm.stdin.write(b'echo GTK_DIAGNOSTICS\n')
                 error.add_note(console.until(b'GTK_DIAGNOSTICS\r\n', 5)[-6000:].decode(errors='replace'))
@@ -822,8 +834,13 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
         if previous_frames is not None:
             if set(frames) & set(previous_frames) or set(frames.values()) != set(previous_frames.values()):
                 raise ValueError('fresh session did not reuse the same DAX slots and offsets with fresh IDs')
+            from session.host import frame
+            # A frame tagged with yesterday's generation must not release today's
+            # slot, even if its surface and sequence would otherwise match.
+            port.sendall(frame(pb.Session(generation=session-1,
+                surfaceAck=pb.SurfaceAck(surface=int(c),sequence=1)), stream.limit))
             for sid in previous_frames:
-                port.sendall(f'ACK {sid} 1\nI {sid} M 11 8\n'.encode())
+                stream.send_commands(f'ACK {sid} 1\nI {sid} M 11 8\n'.encode())
                 console.until(f'SHARED_STALE_ACK {sid}\r\n'.encode(), 10)
                 console.until(f'SHARED_STALE_INPUT {sid}\r\n'.encode(), 10)
             print('STALE_OK: rejected 3 old ACKs and 3 old input messages on reused slots')
@@ -849,9 +866,9 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
         closed({a,b})
         inject(c,"S0")
         print("SEAT_OK: V0 -> S0 -> V1 -> survivor S0")
-        for sid in (a,b,c): port.sendall(f'ACK {sid} 1\n'.encode())
+        for sid in (a,b,c): stream.send('surfaceAck', surface=sid, sequence=1)
         del frames[a], frames[b]
-        pixels(c,2); port.sendall(f'ACK {c} 2\n'.encode())
+        pixels(c,2); stream.send('surfaceAck', surface=c, sequence=2)
         def command(code):
             win, report = windows[c]
             win.stdin.write(struct.pack('<HH', 0, code))
@@ -862,10 +879,10 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
         command(7)
         for w, h in ((170, 130), (180, 140), (192, 144)):
             console.until(f'M2_RESIZE_PENDING {c} {w} {h}\r\n'.encode(), 10)
-        port.sendall(f'ACK {c} 3\n'.encode())
+        stream.send('surfaceAck', surface=c, sequence=3)
         pixels(c,4,192*advertised,144*advertised)
         print(f'RESIZE_BURST_OK: surface {c} coalesced 3 events to 192x144', flush=True)
-        port.sendall(f'ACK {c} 4\n'.encode())
+        stream.send('surfaceAck', surface=c, sequence=4)
         def held_slot(frame_bytes):
             _, off = frames[c]
             return region[off:off + len(MARKER) + frame_bytes]
@@ -875,11 +892,11 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
         held = held_slot(repaint_bytes)
         console.until(b'FIXTURE_REPAINT_QUEUED\r\n',10)
         if held_slot(repaint_bytes) != held: raise ValueError('retained repaint modified unacknowledged DAX slot')
-        port.sendall(f'ACK {c} 5\n'.encode())
+        stream.send('surfaceAck', surface=c, sequence=5)
         pixels(c,6,192*advertised,144*advertised,overlay=(-2,8,6,4))
-        port.sendall(f'ACK {c} 6\n'.encode())
+        stream.send('surfaceAck', surface=c, sequence=6)
         pixels(c,7,192*advertised,144*advertised)
-        port.sendall(f'ACK {c} 7\n'.encode())
+        stream.send('surfaceAck', surface=c, sequence=7)
         print('SUBSURFACE_OK: held slot unchanged; two commits coalesced; unlatched child state excluded; removal exact', flush=True)
         packet = line()
         if len(packet) != 7 or packet[0] != 'POPUP' or packet[2:] != [c, '9', '7', '2', '3']:
@@ -894,7 +911,7 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
         pixels(popup, 1, 16*advertised, 12*advertised, origin=origin)
         command(2)
         closed({popup})
-        port.sendall(f'ACK {popup} 1\n'.encode())
+        stream.send('surfaceAck', surface=popup, sequence=1)
         console.until(b'FIXTURE_POPUP_DONE\r\n', 10)
         print(f'POPUP_OK: {popup} parent={c} relative=9,7 size=16x12 native_origin={origin}; parent unmap dismissed unacked popup', flush=True)
         if line() != ['UNMAP', c]: raise ValueError('expected explicit unmap')
@@ -909,22 +926,21 @@ def shared_smoke(work, vm, port, region, console, override, poweroff=True, sessi
         closed({c})
         console.until(b'FIXTURE_PARENT_FIRST_DONE\r\n',10)
         if held_slot(FRAME_BYTES) != held: raise ValueError('parent teardown modified unacknowledged DAX slot')
-        port.sendall(f'ACK {c} 8\n'.encode())
+        stream.send('surfaceAck', surface=c, sequence=8)
         print('PARENT_FIRST_OK: live subsurface outlived parent; deferred repaint cancelled before ACK', flush=True)
         print(f'CLOSE_OK: AppKit performClose -> xdg_toplevel.close -> client destroyed surface {c}')
-        port.sendall(b'STOP\n')
+        stream.send('stop')
         if line()!=['DONE']: raise ValueError('shared server exit')
         vm.stdin.write(b'wait "$server"; wait "$survivor"; test -f /tmp/server-ok && test -f /tmp/client-ok && test ! -e /tmp/m2/m2 && echo SHARED_CLEAN\n')
         console.until(b'SHARED_CLEAN\r\n',10)
         vm.stdin.write(b'exec 3>&-\n')
         if poweroff:
             vm.stdin.write(b'poweroff\n')
-            if port.recv(1) or vm.wait(timeout=20): raise ValueError('VM cleanup')
+            if stream.expect_eof() or vm.wait(timeout=20): raise ValueError('VM cleanup')
         print('SHARED_OK: 2 clients, 3 AppKit toplevels; SIGKILL with 2 unacked slots; survivor submitted again')
 
 
 def popup_smoke(work, vm, port, region, console):
-    stream = Reader(port.fileno())
 
     def event():
         packet = stream.until(b'\n', 20).decode('ascii').split()
@@ -932,13 +948,14 @@ def popup_smoke(work, vm, port, region, console):
         return packet
 
     def send(command):
-        port.sendall((command + '\n').encode('ascii'))
+        stream.send_commands((command + '\n').encode('ascii'))
 
     vm.stdin.write(
         b'(export M2_OUTPUT_SCALE=1 XDG_RUNTIME_DIR=/tmp/m2 WAYLAND_DISPLAY=m2 LD_LIBRARY_PATH=/tmp/bridge; '
         b'set -- /dev/vport*p1; exec 3<>"$1"; /tmp/bridge/bridge shared-popup <&3 >&3 & server=$!; '
         b'for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; '
         b'/tmp/bridge/bridge client-popup 3>&- && wait "$server" && test ! -e /tmp/m2/m2 && echo POPUP_GUEST_CLEAN)\n')
+    stream = Channel(port, 1, pb.POPUP)
     with child([work / 'window', '--popup-host'], work, host_diagnostics=console.diagnostics) as win:
         report = Reader(win.stdout.fileno(), console.diagnostics, 'host')
         slots = set()
@@ -999,33 +1016,78 @@ def popup_smoke(work, vm, port, region, console):
         if win.wait(timeout=10): raise ValueError('popup-host exit status')
     console.until(b'POPUP_GUEST_CLEAN\r\n', 15)
     vm.stdin.write(b'poweroff\n')
-    if stream.buffer or port.recv(1) or vm.wait(timeout=20): raise ValueError('popup VM cleanup')
+    if stream.expect_eof() or vm.wait(timeout=20): raise ValueError('popup VM cleanup')
     print('POPUP_SMOKE_OK: scale=1 DAX patterns verified, guest socket removed, VM exited', flush=True)
 
 
-def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hover=False, menu_input=False, manual=False, menu_depth=2, hover_from=None, wayland_trace=False):
-    stream = Reader(port.fileno())
+def root_content_rect(w, h, fields):
+    """Scale-one tree input host: full BGRA payload, logical visible rect."""
+    rect = tuple(map(int, fields)) if fields else (0, 0, w, h)
+    x, y, cw, ch = rect
+    if not (0 < cw <= w <= 2048 and 0 < ch <= h <= 2048 and 0 <= x <= w-cw and 0 <= y <= h-ch):
+        raise ValueError(f'invalid root content {rect} in {w}x{h}')
+    return rect
+
+
+def initial_root_pixels(frame, w, h, rect):
+    # PARENT is unchanged: initialize the native window at the visible size.
+    x, y, cw, ch = rect
+    if rect == (0, 0, w, h):
+        return frame
+    return b''.join(frame[4*(row*w+x):4*(row*w+x+cw)] for row in range(y, y+ch))
+
+
+def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hover=False, menu_input=False, manual=False, menu_depth=2, hover_from=None, wayland_trace=False, output_scale=1):
     left_hover_reopen = menu_input and not manual and menu_depth == 7 and hover_from == 2
     client_trace = b'WAYLAND_DEBUG=client ' if wayland_trace or left_hover_reopen else b''
+    resize_probe = menu_input and os.environ.get('M2_GTK_RESIZE_TEST') == '1'
+    gtk_ssd = menu_input and os.environ.get('M2_GTK_SSD', '1') == '1'
+    decorated = menu_input and os.environ.get('M2_GTK_DECORATED', '1' if gtk_ssd else '0') == '1'
+    headerbar = decorated and os.environ.get('M2_GTK_HEADERBAR') == '1'
     move_probe = menu_input and manual and os.environ.get('M2_GTK_MOVE') == '1'
     vm.stdin.write(
-        b'(export ' + (f'M2_GTK_KEYBOARD=1 M2_GTK_MENU_DEPTH={menu_depth} '.encode() if menu_input else b'') + (b'M2_GTK_MENU_TREE=1 ' if tree else b'') + (b'M2_GTK_MENU_HOVER=1 ' if hover or hover_from is not None else b'') +
+        b'(export ' + (f'M2_GTK_KEYBOARD=1 M2_ROOT_GEOMETRY=1 M2_REPORT_CAPACITY=1 M2_GTK_MENU_DEPTH={menu_depth} '.encode() if menu_input else b'') + (b'M2_GTK_MENU_TREE=1 ' if tree else b'') + (b'M2_GTK_MENU_HOVER=1 ' if hover or hover_from is not None else b'') +
         (b'M2_GTK_MOVE=1 ' if move_probe else b'') +
-        b'M2_GTK_MENU=1 M2_OUTPUT_SCALE=1 XDG_RUNTIME_DIR=/tmp/m2 WAYLAND_DISPLAY=m2 '
-        b'LD_LIBRARY_PATH=/tmp/bridge XKB_CONFIG_ROOT=/tmp/bridge/xkb; '
+        (b'M2_GTK_DECORATED=1 ' if decorated else b'') +
+        (b'M2_GTK_HEADERBAR=1 ' if headerbar else b'') +
+        f'M2_GTK_MENU=1 M2_OUTPUT_SCALE={output_scale} XDG_RUNTIME_DIR=/tmp/m2 WAYLAND_DISPLAY=m2 '.encode() +
+        b'LD_LIBRARY_PATH=/tmp/bridge XKB_CONFIG_ROOT=/tmp/bridge/xkb XDG_DATA_DIRS=/tmp/bridge/share; '
+        b'/tmp/bridge/update-mime-database /tmp/bridge/share/mime || exit 1; '
         b'set -- /dev/vport*p1; test -c "$1" || exit 1; exec 3<>"$1"; '
-        b'/tmp/bridge/bridge shared-popup <&3 >&3 & server=$!; '
+        + (b'M2_GTK_SURFACE_V6=1 ' if menu_input and os.environ.get('M2_GTK_SURFACE_V6') == '1' else b'')
+        + (b'M2_GTK_SSD=1 ' if gtk_ssd else b'') + b'/tmp/bridge/bridge shared-popup <&3 >&3 & server=$!; '
         b'for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; '
-        + client_trace + b'/tmp/bridge/gtk-client 3>&- && echo GTK_MENU_CLIENT_EXIT_OK && wait "$server" && '
+        + client_trace + b'/tmp/bridge/gtk-client 3>&-; rc=$?; echo GTK_MENU_CLIENT_RC=$rc; '
+        b'test $rc = 0 && echo GTK_MENU_CLIENT_EXIT_OK && wait "$server" && '
         b'test ! -e /tmp/m2/m2 && test ! -e /tmp/m2/m2.lock && echo GTK_MENU_GUEST_CLEAN)\n')
 
-    def event():
-        packet = stream.until(b'\n', 20).decode('ascii').split()
+    stream = Channel(port, 1, pb.KEYBOARD if menu_input else pb.POPUP)
+    def read_event():
+        try:
+            packet = stream.until(b'\n', 20).decode('ascii').split()
+        except (TimeoutError, EOFError):
+            while True:
+                try:
+                    print('serial:', console.until(b'\n', 0).decode(errors='replace').rstrip(), flush=True)
+                except (TimeoutError, EOFError):
+                    break
+            raise
         print('guest:', *packet, flush=True)
         return packet
 
+    def apply_limits(packet):
+        if packet[0] != 'LIMITS': return False
+        if not menu_input or packet[1] != parent: raise ValueError(packet)
+        host('TREE_LIMITS ' + ' '.join(packet[2:]), 'TREE_LIMITS_OK')
+        return True
+
+    def event():
+        while True:
+            packet = read_event()
+            if not apply_limits(packet): return packet
+
     def send(*commands):
-        port.sendall(('\n'.join(commands) + '\n').encode('ascii'))
+        stream.send_commands(('\n'.join(commands) + '\n').encode('ascii'))
 
     host_mode = '--menu-input-host' if menu_input else '--menu-tree-host' if tree else '--menu-host'
     with menu_host([work / 'window', host_mode], work, console.diagnostics) as win:
@@ -1035,10 +1097,12 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
             actual = report.until(b'\n', timeout).decode('ascii')
             print('host:', actual, flush=True)
             if menu_input and actual.startswith('INPUT '):
-                match = re.fullmatch(r'INPUT (0|[1-9]\d*) ([FLKMBDUPS]) (-?\d+) (-?\d+)', actual)
+                match = re.fullmatch(r'INPUT (0|[1-9]\d*) ([FLKMBDUPSRC]) (-?\d+) (-?\d+)', actual)
                 if not match:
                     raise ValueError(f'malformed host input: {actual}')
                 sid, op, x, y = match.groups()
+                if op in ('R', 'C') and sid != '0':
+                    raise ValueError(f'non-root window request: {actual}')
                 sid = parent if sid == '0' else sid
                 if sid in geometry:  # Late events from tearing down a window are not new input.
                     args = '' if op == 'F' else ' 0' if op == 'L' else f' {x} {y}'
@@ -1070,6 +1134,12 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
         def surface_id(sid):
             return re.fullmatch(r'[1-9][0-9]*', sid) is not None
 
+        if menu_input:
+            kind, bw, bh, scale = event()
+            capacity = (int(bw), int(bh))
+            if kind != 'CAPACITY' or int(scale) != output_scale or not all(1 <= v <= 2048 for v in capacity):
+                raise ValueError(f'invalid GTK bridge capacity: {kind} {bw} {bh} {scale}')
+            host(f'TREE_CAPACITY {bw} {bh} {scale}', 'TREE_CAPACITY_OK')
         op, parent = event()
         if op != 'OPEN' or not surface_id(parent):
             raise ValueError((op, parent))
@@ -1081,15 +1151,32 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
             return '0' if sid == parent else sid
         frames = {}
 
+        presented = set()
+        last_generation = initial_margin = None
+
         def submit(packet):
-            op, sid, seq, slot, w, h, scale = packet
+            nonlocal parent_size, last_generation, initial_margin
+            op, sid, seq, slot, w, h, scale, *fields = packet
             x, y, width, height = geometry[sid]
             prev_seq, prev_slot, prev_offset = frames.get(sid, (0, None, None))
             seq, slot, w, h, scale = map(int, (seq, slot, w, h, scale))
-            if (op != 'PIXELS' or seq != prev_seq + 1 or scale != 1 or (w, h) != (width, height)
+            root = menu_input and sid == parent
+            if fields and not root:
+                raise ValueError(f'unexpected content geometry: {packet}')
+            transient = menu_input and sid not in presented and scale == 1 and output_scale == 2
+            if (op != 'PIXELS' or seq != prev_seq + 1 or (scale != output_scale and not transient) or (not root and (w, h) != (width*scale, height*scale))
                     or not 0 <= slot < 8 or (prev_slot is not None and slot != prev_slot)
                     or any(other != sid and slot == used[1] for other, used in frames.items())):
                 raise ValueError(f'invalid menu frame: {packet}')
+            rect = root_content_rect(w//scale, h//scale, fields[:4]) if root else None
+            if root and (len(fields) != 5 or not fields[4].isdigit() or w > capacity[0] or h > capacity[1]):
+                raise ValueError(f'invalid geometry root: {packet}')
+            if root and sid not in presented and decorated:
+                if gtk_ssd and not headerbar:
+                    if (w, h, rect) != (128*scale, 96*scale, (0, 0, 128, 96)):
+                        raise ValueError(f'expected bare content from decorated GtkWindow: {packet}')
+                elif rect[3] <= 96:
+                    raise ValueError(f'expected GTK titlebar above fixture content: {rect}')
             marker = MARKER[:-1] + bytes([MARKER[-1] + slot])
             offset = region.find(marker)
             if (offset < 0 or offset % 4096 or region.find(marker, offset + 1) >= 0
@@ -1097,15 +1184,28 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                 raise ValueError(f'invalid DAX marker for slot {slot}: {offset}')
             start = offset + len(marker)
             frame = region[start:start + w*h*4]
-            if len(frame) != w*h*4 or not any(frame[3::4]):
-                raise ValueError(f'truncated or transparent menu frame: {packet}')
-            if menu_input and prev_seq:
+            if len(frame) != w*h*4:
+                raise ValueError(f'truncated menu frame: {packet}')
+            if transient:
+                # ACK the real low-resolution frame; do not present it as Retina.
+                frames[sid] = seq, slot, offset
+                send(f'ACK {sid} {seq}')
+                return frame
+            pixel_rect = tuple(v*scale for v in rect) if root else None
+            if menu_input and sid in presented:
                 target = host_sid(sid)
-                host(f'TREE_FRAME {target} {w} {h}', f'TREE_FRAME_OK {target}', frame)
-            elif tree and prev_seq:
+                suffix = ' ' + ' '.join([*map(str, pixel_rect), *fields[4:]]) if fields else ''
+                host(f'TREE_FRAME {target} {w} {h}{suffix}', f'TREE_FRAME_OK {target}', frame)
+            elif tree and sid in presented:
                 pass  # The non-input tree fixture only displays initial frames.
             elif sid == parent:
-                host(f'PARENT {w} {h}', 'PARENT_OK', frame)
+                if root:
+                    host(f'PARENT {pixel_rect[2]} {pixel_rect[3]}', 'PARENT_OK', initial_root_pixels(frame, w, h, pixel_rect))
+                    # Apply decoration-aware capacity before the first user resize.
+                    suffix = ' '.join([*map(str, pixel_rect), *fields[4:]])
+                    host(f'TREE_FRAME 0 {w} {h} {suffix}', 'TREE_FRAME_OK 0', frame)
+                else:
+                    host(f'PARENT {w} {h}', 'PARENT_OK', frame)
             elif tree:
                 host(f'TREE_POPUP {sid} {host_sid(owners[sid])} {x} {y} {w} {h}', f'TREE_POPUP_OK {sid}', frame)
             else:
@@ -1113,6 +1213,13 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                 host(f'POPUP {x} {y} {w} {h}', 'POPUP_OK outside=' + outside, frame)
                 if edge:
                     host('CHECK_EDGE', 'EDGE_OK')
+            if root:
+                last_generation = int(fields[-1]) if len(fields) == 5 else None
+                if initial_margin is None:
+                    initial_margin = (w//scale-rect[2], h//scale-rect[3])
+                parent_size = rect[2:]
+                geometry[sid] = (0, 0, *parent_size)
+            presented.add(sid)
             frames[sid] = seq, slot, offset
             send(f'ACK {sid} {seq}')
             return frame
@@ -1144,7 +1251,7 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                 if packet[:1] != ['PIXELS']:
                     raise ValueError(f'expected popup pixels, got {packet}')
                 frame = submit(packet)
-                if packet[1] == sid:
+                if packet[1] == sid and sid in presented:
                     return sid, frame
 
         def announce_popup(packet, expected_owner):
@@ -1156,11 +1263,13 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                 if not (0 < w <= 640 and 0 < h <= 480):
                     raise ValueError(f'invalid tree popup size: {packet}')
                 owners[sid] = owner
-            elif edge:
-                if not (wx <= x < x + w <= wx + ww and wy <= y < y + h <= wy + wh):
+            if edge:
+                ox, oy = (0, 0) if owner == parent else placements[owner][:2]
+                x0, y0 = ox + x, oy + y
+                if not (wx <= x0 < x0 + w <= wx + ww and wy <= y0 < y0 + h <= wy + wh):
                     raise ValueError(f'popup outside {workarea}: {packet}')
-                placements[sid] = x, y, w, h
-            elif not (0 < w <= 640 and 0 < h <= 480 and 0 <= x < parent_size[0] < x + w
+                placements[sid] = x0, y0, w, h
+            elif not tree and not (0 < w <= 640 and 0 < h <= 480 and 0 <= x < parent_size[0] < x + w
                     and 0 <= y < parent_size[1]):
                 raise ValueError(f'expected popup straddling the parent’s right edge: {packet}')
             seen.add(sid)
@@ -1188,12 +1297,13 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                 del owners[sid]
             del geometry[sid]
             # POPUP registers the guest role; only the first PIXELS maps an AppKit window.
-            if sid not in frames:
+            frames.pop(sid, None)
+            if sid not in presented:
                 closed_before_frame.append(sid)
                 return
-            del frames[sid]
+            presented.remove(sid)
             if tree:
-                alive = ','.join(['0', *sorted(owners.keys() & frames.keys(), key=int)])
+                alive = ','.join(['0', *sorted(owners.keys() & presented, key=int)])
                 host(f'TREE_CLOSE {sid}', f'TREE_CLOSE_OK {sid} closed={sid} alive={alive}')
             else:
                 host('CLOSE', 'CLOSE_OK')
@@ -1214,6 +1324,7 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                     for key, _ in sel.select(0 if buffered else remaining):
                         reader = key.data
                         chunk = reader.read()
+                        if chunk is None: continue
                         if not chunk:
                             raise EOFError(f'GTK hover waiting for {pattern!r}: fd {reader.fd} closed')
                         reader.buffer += chunk
@@ -1247,8 +1358,13 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
             print(f'GTK_HOVER_CHECK crossing: target={sid} at {x},{y}, GTK leave then enter', flush=True)
 
         seen = {parent}
-        submit(event())
+        deadline = time.monotonic() + 20
+        while parent not in presented:
+            if time.monotonic() >= deadline: raise TimeoutError("GTK initial output-scale frame")
+            submit(event())
         if menu_input:
+            host('TREE_ROOT_STYLE', 'TREE_ROOT_STYLE_OK')
+
             def serial_line(timeout):
                 line = console.until(b'\n', timeout).decode('ascii', 'replace').rstrip('\r')
                 print('serial:', line, flush=True)
@@ -1277,6 +1393,7 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                         for key, _ in sel.select(0 if buffered else remaining):
                             reader = key.data
                             chunk = reader.read()
+                            if chunk is None: continue
                             if not chunk:
                                 raise EOFError(f'{description}: fd {reader.fd} closed')
                             reader.buffer += chunk
@@ -1284,7 +1401,8 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                             if (reply := host_line(0)) is not None:
                                 raise ValueError(f'unexpected host reply: {reply}')
                         if b'\n' in stream.buffer:
-                            packet = event()
+                            packet = read_event()
+                            if apply_limits(packet): continue
                             if packet[:1] == ['PIXELS']:
                                 submit(packet)
                             elif packet[:1] == ['POPUP'] and len(packet) == 7 and packet[2] in geometry:
@@ -1293,6 +1411,14 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                                 remove_popup(packet[1])
                             elif packet[:2] == ['MOVE', parent] and len(packet) == 3 and surface_id(packet[2]):
                                 host(f'TREE_BEGIN_MOVE {packet[2]}', f'TREE_BEGIN_MOVE_OK {packet[2]}')
+                            elif packet == ['CLOSED', parent]:
+                                # CLOSED alone is not a process status. Preserve the shell's wait result.
+                                deadline = time.monotonic() + 5
+                                while True:
+                                    line = serial_line(max(0, deadline - time.monotonic()))
+                                    if line.startswith('GTK_MENU_CLIENT_RC='):
+                                        break
+                                raise RuntimeError(f'unexpected root close during {description}: {line}')
                             else:
                                 raise ValueError(f'unexpected frame-port event: {packet}')
                         line = serial_line(0) if b'\n' in console.buffer else None
@@ -1307,7 +1433,27 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                 for state in states or (1, 0):
                     host(f'TREE_KEY {code} {state}', f'TREE_KEY_OK {code} {state}')
 
-            if manual:
+            if resize_probe:
+                # Native callbacks in consecutive main-loop turns, without waiting
+                # for GTK between sizes. Only the final configure must be painted.
+                margin = initial_margin
+                maximum = tuple(v//output_scale-m for v, m in zip(capacity, margin))
+                for w, h in [(220, 180), (310, 240), (220, 180), (360, 275), maximum]:
+                    host(f'TREE_RESIZE {w} {h}', f'TREE_RESIZE_OK {w} {h}')
+                pump(lambda _: parent_size == maximum and last_generation == 5, 'GTK resize convergence')
+                host('TREE_INSPECT', fr'TREE_INSPECT_OK {maximum[0]} {maximum[1]} [0-9a-f]{{6}} [0-9a-f]{{6}}')
+                # Verify a real GTK popup can still map, repaint and dismiss.
+                click('0', 'RIGHT', 80, 80)
+                pump(lambda _: bool(presented & owners.keys()), 'post-resize GTK popup')
+                # Keep the mapped child attached throughout a continuous sequence.
+                for i in range(24):
+                    w, h = 250+i*3, 190+i*2
+                    host(f'TREE_RESIZE {w} {h}', f'TREE_RESIZE_OK {w} {h}')
+                pump(lambda _: parent_size == (w, h) and last_generation == 29, 'GTK live-popup resize')
+                host('TREE_PULSE 100', fr'TREE_PULSE_OK {w}x{h} latest=29 pending=none rgb=[0-9a-f]{{6}}')
+                key(53)
+                pump(lambda _: not owners, 'post-resize GTK popup dismissal')
+            elif manual:
                 if move_probe:
                     print('Drag the bottom strip of the GTK content (not the macOS title bar), then release.', flush=True)
                 print('Click the root; try Tab / Shift-Tab. Right-click and press Down once. '
@@ -1315,7 +1461,7 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                       'Press Return on the leaf action to finish.', flush=True)
                 pump(lambda line: line == 'GTK_MENU ACTION', 'manual submenu activation', 600)
             else:
-                click('0', 'LEFT', 10, 10)
+                click('0', 'LEFT', 32, 16)
                 key(48)  # AppKit virtual Tab, not evdev.
                 expect('GTK_FOCUS SECOND')
                 key(56, 1)
@@ -1341,7 +1487,7 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                         click(sid, 'MOVE', x, y)  # Forwarded by host_line, no injected button.
 
                 def expand(click_branch=False, keyboard_only=False):
-                    click('0', 'RIGHT', 120, 48)
+                    click('0', 'RIGHT', 96, 48)
                     chain = [mapped_child(parent)]
                     if keyboard_only or hover_from != 1:
                         key(125)  # Down past the initially selected first row.
@@ -1361,7 +1507,7 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
                     return chain
 
                 chain = expand()
-                click('0', 'LEFT', 11, 8)
+                click('0', 'LEFT', 32, 20)
                 for sid in reversed(chain):
                     expect(f'GTK_GRAB popup_done {sid} outside {parent}')
                 expect(f'GTK_GRAB swallowed up {parent}')
@@ -1448,7 +1594,7 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
             host(None, 'CLEANUP_OK')
             expect_serial('GTK_MENU_GUEST_CLEAN')
             vm.stdin.write(b'poweroff\n')
-            if win.wait(timeout=10) or stream.buffer or port.recv(1) or vm.wait(timeout=20):
+            if win.wait(timeout=10) or stream.expect_eof() or vm.wait(timeout=20):
                 raise ValueError('input session cleanup')
             print('GTK_MENU_INPUT_OK:', 'manual' if manual else 'synthetic', flush=True)
             return
@@ -1546,18 +1692,26 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
         raise ValueError('GTK parent received a button event')
     if edge:
         traces = [line for line in lines if line.startswith('GTK_MENU_EDGE ')]
-        if len(traces) != 2:
-            raise ValueError(f'expected two GTK menu placement traces: {traces}')
-        for sid, trace in zip((first, second), traces):
+        checks = [(sid, owner) for root, leaf in rounds for sid, owner in
+                  ([(root, parent), (leaf, root)] if tree else [(root, parent)])]
+        if len(traces) != len(checks):
+            raise ValueError(f'unexpected placement traces: {traces}')
+        flipped_leaf = False
+        for (sid, owner), trace in zip(checks, traces):
             print('serial:', trace, flush=True)
             x, y, w, h = placements[sid]
-            match = re.fullmatch(fr'GTK_MENU_EDGE parent={parent} popup={sid} raw=(-?\d+),(-?\d+) '
-                                 fr'adjusted={x},{y} size={w},{h} work={wx},{wy},{ww},{wh} flags=\d+', trace)
+            ox, oy = (0, 0) if owner == parent else placements[owner][:2]
+            match = re.fullmatch(fr'GTK_MENU_EDGE parent={owner} popup={sid} raw=(-?\d+),(-?\d+) '
+                                 fr'adjusted={x-ox},{y-oy} size={w},{h} work={wx-ox},{wy-oy},{ww},{wh} flags=\d+', trace)
             if not match:
                 raise ValueError(f'placement trace disagrees with host/guest geometry: {trace}')
             raw_x, raw_y = map(int, match.groups())
-            if raw_x + w <= wx + ww or raw_y + h <= wy + wh:
-                raise ValueError(f'raw popup did not overflow both right and bottom: {trace}')
+            if owner != parent and raw_x + ox + w > wx + ww and raw_x != x-ox:
+                flipped_leaf = True
+            if owner == parent and (raw_x + w <= wx + ww or raw_y + h <= wy + wh):
+                raise ValueError(f'raw popup did not exercise screen-edge adjustment: {trace}')
+        if tree and not flipped_leaf:
+            raise ValueError("neither submenu required horizontal correction")
     grabs = [line for line in evidence if line.startswith('GTK_GRAB ')]
     if tree:
         expected = []
@@ -1574,9 +1728,10 @@ def gtk_menu_smoke(work, vm, port, region, console, edge=False, tree=False, hove
         raise ValueError('unexpected GTK popup grab trace')
 
     vm.stdin.write(b'poweroff\n')
-    if stream.buffer or port.recv(1) or vm.wait(timeout=20):
+    if stream.expect_eof() or vm.wait(timeout=20):
         raise ValueError('GTK menu VM cleanup')
-    selection = ('GTK_MENU_TREE_HOVER_SMOKE_OK: hover without activation, then selected submenu action' if hover else
+    selection = ('GTK_MENU_TREE_EDGE_OK: root and submenu constrained' if edge and tree else
+                 'GTK_MENU_TREE_HOVER_SMOKE_OK: hover without activation, then selected submenu action' if hover else
                  'GTK_MENU_TREE_SMOKE_OK: selected submenu action' if tree else
                  'GTK_MENU_EDGE_SMOKE_OK: selected adjusted popup' if edge else
                  'GTK_MENU_SMOKE_OK: selected outside parent')
@@ -1587,7 +1742,7 @@ def vm_command(work, iso, ports=1, *, block_payload=False):
     for kind in ('vmlinuz', 'initramfs'):
         with (work / kind).open('wb') as out:
             sp.run(['bsdtar', '-xOf', iso, f'boot/{kind}-lts'], stdout=out, check=True)
-    cmd = ['qemu-system-x86_64', '-machine', 'q35,accel=hvf', '-cpu', 'host',
+    cmd = [_qemu(), '-machine', 'q35,accel=hvf', '-cpu', 'host',
            '-m', '512M,slots=1,maxmem=1G', '-nic', 'none', '-display', 'none',
            '-monitor', 'none', '-serial', 'stdio', '-no-reboot', '-kernel', 'vmlinuz',
            '-initrd', 'initramfs', '-cdrom', str(iso), '-append',
@@ -1648,7 +1803,7 @@ def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=Fal
                 if menu:
                     return gtk_menu_smoke(work, vm, port, region, console, edge=gtk_menu_edge,
                                           tree=tree, hover=gtk_menu_tree_hover, menu_input=gtk_menu_input, manual=manual, menu_depth=menu_depth,
-                                                                                    hover_from=hover_from, wayland_trace=wayland_trace)
+                                                                                    hover_from=hover_from, wayland_trace=wayland_trace, output_scale=output_scale or 1)
                 if popup:
                     return popup_smoke(work, vm, port, region, console)
                 if shared or gtk:
@@ -1679,14 +1834,14 @@ def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=Fal
                     b'for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; '
                     + client + b' && wait "$server" && test ! -e /tmp/m2/m2 && '
                     b'echo GUEST_CLEANUP_OK)\n')
-                frame_port = Reader(port.fileno())
+                frame_port = Channel(port, 1, pb.ANIMATION if animate else pb.WESTON if weston else pb.ONESHOT)
                 window_args = ['--animate'] if animate else ['--weston'] if weston else ['--retina'] if retina else []
                 with child([work / 'window', *window_args], work, host_diagnostics=diagnostics) as window:
                     assert window.stdin is not None and window.stdout is not None
                     report = Reader(window.stdout.fileno(), diagnostics, 'host')
                     if weston:
                         try:
-                            play_weston(port, frame_port, region, window, report,
+                            play_weston(frame_port, region, window, report,
                                         vm.kill if disconnect else None)
                         except (EOFError, OSError, ValueError) as error:
                             try:
@@ -1704,7 +1859,7 @@ def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=Fal
                             print('DISCONNECT_OK: VM lost with frame in flight; window closed', flush=True)
                             return
                     elif animate:
-                        count = play_animation(port, frame_port, region, window, report, slots, seconds)
+                        count = play_animation(frame_port, region, window, report, slots, seconds)
                         console.until(b'ANIM_STATS ', 10)
                         stats = console.until(b'\r\n', 10)
                         if not re.fullmatch(rb'[0-9]+( [0-9]+){4}', stats):
@@ -1728,11 +1883,10 @@ def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=Fal
                         if report.until(b'\n', 15) != b'WINDOW_OK':
                             raise ValueError('unexpected window response')
                         print('WINDOW_OK', flush=True)
-                        port.sendall(b'ACK\n')
+                        frame_port.send('singleAck')
                     console.until(b'GUEST_CLEANUP_OK\r\n', 10)
                     vm.stdin.write(b'poweroff\n')
-                    if port.recv(1) != b'':
-                        raise ValueError('expected frame-port EOF')
+                    frame_port.expect_eof()
                     vm_status = vm.wait(timeout=15)
                     window.stdin.close()
                     if report.until(b'\n', 10) != b'CLEANUP_OK' or window.wait(timeout=10):
@@ -1755,6 +1909,7 @@ def main():
     parser.add_argument('--hover-from', type=int, help='with --gtk-menu-input, open children from this level by motion; depth 7 / level 2 also traces and checks hover reopening after Left')
     parser.add_argument('--wayland-trace', action='store_true', help='with --gtk-menu-input, print GTK client Wayland requests and events')
     parser.add_argument('--manual', action='store_true', help='with --gtk-menu-input, use real window input; activate the submenu action to finish')
+    modes.add_argument('--gtk-menu-tree-edge', action='store_true', help='verify both levels of a real GTK submenu at the screen corner')
     modes.add_argument('--gtk-menu-tree', action='store_true', help='select and dismiss nested GTK 3 menus')
     modes.add_argument('--gtk-menu-tree-hover', action='store_true', help='verify button-free hover across nested GTK 3 menus, then select and dismiss')
     modes.add_argument('--gtk-menu-edge', action='store_true', help='verify GTK menu placement at the bottom-right work area edge')
@@ -1777,8 +1932,8 @@ def main():
         parser.error('--hover-from requires synthetic --gtk-menu-input and a level before the leaf')
     if args.wayland_trace and not args.gtk_menu_input: parser.error('--wayland-trace requires --gtk-menu-input')
     if args.manual and not args.gtk_menu_input: parser.error('--manual requires --gtk-menu-input')
-    if args.output_scale and not (args.shared or args.gtk):
-        parser.error('--output-scale requires --shared or --gtk')
+    if args.output_scale and not (args.shared or args.gtk or args.gtk_menu_input):
+        parser.error('--output-scale requires --shared, --gtk or --gtk-menu-input')
     if args.reconnect and not args.shared: parser.error('--reconnect requires --shared')
     if args.disconnect and not (args.weston or args.shared or args.gtk):
         parser.error('--disconnect requires --weston, --shared, or --gtk')
@@ -1794,11 +1949,11 @@ def main():
             with tempfile.TemporaryDirectory(prefix='scl-m2-', dir=os.environ.get('COMMANDCODE_SCRATCHPAD', '/tmp')) as directory:
                 work = Path(directory)
                 build(work, args.apks, args.weston,
-                      args.gtk or args.gtk_menu or args.gtk_menu_edge or args.gtk_menu_tree or args.gtk_menu_tree_hover or args.gtk_menu_input)
+                      args.gtk or args.gtk_menu or args.gtk_menu_edge or args.gtk_menu_tree_edge or args.gtk_menu_tree or args.gtk_menu_tree_hover or args.gtk_menu_input)
                 phase = 'run'
                 run(work, iso, args.animate, args.slots, args.seconds, args.weston, args.disconnect, args.retina,
-                    args.shared, args.reconnect, args.output_scale, args.gtk, args.popup, gtk_menu=args.gtk_menu, gtk_menu_edge=args.gtk_menu_edge,
-                    gtk_menu_tree=args.gtk_menu_tree, gtk_menu_tree_hover=args.gtk_menu_tree_hover, gtk_menu_input=args.gtk_menu_input, manual=args.manual, menu_depth=args.menu_depth or 2,
+                    args.shared, args.reconnect, args.output_scale, args.gtk, args.popup, gtk_menu=args.gtk_menu, gtk_menu_edge=args.gtk_menu_edge or args.gtk_menu_tree_edge,
+                    gtk_menu_tree=args.gtk_menu_tree or args.gtk_menu_tree_edge, gtk_menu_tree_hover=args.gtk_menu_tree_hover, gtk_menu_input=args.gtk_menu_input, manual=args.manual, menu_depth=args.menu_depth or 2,
                     hover_from=args.hover_from, wayland_trace=args.wayland_trace, diagnostics=diagnostics)
             print('SCLEREID_M2_OK', flush=True)
             diagnostics.emit('info', 'driver', 'SCLEREID_M2_OK', 'Smoke test completed')

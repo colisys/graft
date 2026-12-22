@@ -1,0 +1,30 @@
+QEMU_CMD /private/tmp/g1-qemu-build2/qemu-system-x86_64 -machine q35,accel=hvf -cpu host -m 1024M,slots=1,maxmem=2G -nic none -display egl-headless -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initramfs -cdrom /private/tmp/commandcode-501/-Users-apple-graft/3feed89f-dadd-42a6-858b-8ffe54687713/scratchpad/downloads/alpine-standard-3.22.2-x86_64.iso -append console=ttyS0,115200 modules=loop,squashfs,sd-mod,sr-mod -object memory-backend-file,id=r,size=32M,mem-path=region,share=on -device virtio-pmem-pci,memdev=r -device virtio-serial-pci,id=v -chardev socket,id=f0,path=./frames,server=on,wait=off -device virtserialport,bus=v.0,nr=1,chardev=f0,name=frames -vga none -device virtio-gpu-gl-pci -drive if=virtio,format=raw,readonly=on,file=/private/tmp/commandcode-501/-Users-apple-graft/3feed89f-dadd-42a6-858b-8ffe54687713/scratchpad/g1/work/guest_repo.tar
+DIAG: ===FEATURES===
+DIAG: ===DMESG===
+DIAG: [    0.447264] ACPI: bus type drm_connector registered
+DIAG: [    1.408007] [drm] pci: virtio-gpu-pci detected at 0000:00:03.0
+DIAG: [    1.409507] [drm] features: +virgl +edid -resource_blob -host_visible
+DIAG: [    1.409510] [drm] features: +context_init
+DIAG: [    1.412683] [drm] number of scanouts: 1
+DIAG: [    1.413235] [drm] number of cap sets: 2
+DIAG: [    1.427383] [drm] cap set 0: id 1, max-version 1, max-size 308
+DIAG: [    1.429144] [drm] cap set 1: id 2, max-version 2, max-size 1408
+DIAG: [    1.430447] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:03.0 on minor 0
+DIAG: [    1.471551] virtio-pci 0000:00:03.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+DIAG: DIAG_DONE
+SER: RENDER_START
+SER: RENDER_DONE
+SER: EGL_RC=0
+SER: ===EGL_ERR===
+SER: Terminated
+SER: ===BRIDGE_LOG===
+SER: M2_DMABUF READY v4 main_device=/dev/dri/card0 validation=unavailable
+SER: M2_DMABUF FEEDBACK default XRGB8888+ARGB8888 LINEAR+INVALID
+SER: M2_DMABUF FEEDBACK surface XRGB8888+ARGB8888 LINEAR+INVALID
+SER: M2_DMABUF IMPORT buffer=20 ARGB8888 LINEAR 250x250 offset=0 stride=1000
+SER: M2_DMABUF IMPORT buffer=19 ARGB8888 LINEAR 250x250 offset=0 stride=1000
+SER: M2_DMABUF IMPORT buffer=21 ARGB8888 LINEAR 250x250 offset=0 stride=1000
+SER: EGL_DONE
+COUNTS {'PIXELS': 593, 'OPEN': 1, 'CLOSED': 1, 'OTHER': 0} PUMP_ERRS []
+EGL_PERF mode=virgl seconds=10 frames=593 fps=60.05 p50_ms=16.72 p95_ms=18.91 p99_ms=20.43 max_ms=22.10 wall_s=11.784 render_wall_s=10.019
+HOST_CPU qemu_cpu_s=1.960 qemu_cpu_pct=19.6 total_cpu_s=1.960 total_cpu_pct=19.6

@@ -1,0 +1,71 @@
+G1 guest GPU compute validation (2026-12-22)
+Host: macOS x86_64 14.8.9, AMD Radeon Pro 5500M (plus Intel UHD Graphics 630)
+QEMU: sclereid/docs/sclereid/g1/qemu-custom build (QEMU 11.1.3 + rutabaga/gfxstream)
+Guest: Arch Linux live 7.2.7 x86_64, 8 vCPU / 8 GiB, no network required at run time
+Device args: -vga none -device virtio-gpu-rutabaga-pci,gfxstream-vulkan=on,blob=on,hostmem=256M,max_hostmem=512M
+
+Guest packages used (Arch x86_64):
+  gfxstream ICD built by qemu-custom (Mesa 26.3.2)
+  vulkan-icd-loader 1.4.370, vulkan-tools 1.4.370, glslang 1.4.370
+  vkpeak 20260527 Linux release, ncnn 20261020, waifu2x-ncnn-vulkan 20250915
+  Blender 5.2.3 LTS Linux x86_64 (separate CPU Cycles check)
+
+Environment:
+  LD_LIBRARY_PATH=/tmp/tools/archlibs/usr/lib:/tmp/tools/stubs
+  VK_ICD_FILENAMES=/tmp/tools/archlibs/usr/share/vulkan/icd.d/g1_gfxstream_glibc.json
+  VK_DRIVER_FILES=$VK_ICD_FILENAMES
+
+1. vulkaninfo --summary
+  apiVersion         = 1.4.334
+  driverVersion      = 26.3.2
+  vendorID           = 0x1002
+  deviceID           = 0x7340
+  deviceType         = PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU
+  deviceName         = Virtio-GPU GFXStream (AMD Radeon Pro 5500M)
+  driverID           = DRIVER_ID_MESA_GFXSTREAM
+  driverName         = gfxstream (MoltenVK)
+  driverInfo         = Mesa 26.3.2-arch1.2
+  compute probe queue families: 4 x flags=0x7 (GRAPHICS|COMPUTE|TRANSFER), count=1
+  memory heaps: 4080 MiB device-local, 65536 MiB host; 3 memory types
+
+2. Self-written Vulkan compute shader (g1-compute.c + g1-compute.comp)
+  Shader: local_size_x=64; dst[i] = (src[i]*1664525u + 1013904223u) ^ (src[i]>>7)
+  Host check for N=1,048,576 uint32 elements:
+    VK_COMPUTE_DEVICES=1
+    VK_COMPUTE_CORRECT_N=1048576 bad=0 single_ms=5.479 sample0=1042201148 expected0=1042201148 sampleLast=2040641331 expectedLast=2040641331
+    VK_COMPUTE_BENCH iters=20 total_ms=31.521
+    VK_COMPUTE_PROBE_OK (PROBE_RC=0)
+  (MVK info lines can interleave on the serial console; the value lines above are from the run.)
+  Build: glslangValidator -V g1-compute.comp -o g1-compute.spv;
+         zig cc -target x86_64-linux-gnu -O2 -I Vulkan-Headers/include g1-compute.c -L ... -l:libvulkan.so.1 -o g1-compute
+
+3. vkpeak 0 fp32-scalar,fp32-vec4,fp16-vec4,int32-scalar,int32-vec4,copy-d2d
+  device       = Virtio-GPU GFXStream (AMD Radeon Pro 5500M)
+  driver       = gfxstream (MoltenVK) / Mesa 26.3.2-arch1.2
+  fp32-scalar  = 2912.72 GFLOPS
+  fp32-vec4    = 2724.48 GFLOPS
+  fp16-vec4    = 6260.26 GFLOPS
+  int32-scalar = 491.91 GIOPS
+  int32-vec4   = 541.20 GIOPS
+  copy-d2d     = 75.24 GBPS
+  VKPEAK_RC=0
+  An earlier run on the same setup measured fp32-scalar 3501.13 GFLOPS,
+  fp16-vec4 6573.83 GFLOPS and copy-d2d 74.71 GBPS; these are single-run
+  baselines with the host GPU shared with the desktop.
+
+4. Real GPU compute application: waifu2x-ncnn-vulkan
+  Command: waifu2x-ncnn-vulkan -v -i input_monkey.png -m models-cunet -s 2 -n 1 -g 0 -o waifu_gpu.png
+  Input: 320x320 PNG (Blender Cycles Suzanne); output: GPU_PNG_DIM (640, 640)
+  GPU result: WAIFU_GPU_RC=0, MS=8964
+  ncnn device log: [0 Virtio-GPU GFXStream (AMD Radeon Pro 5500M)] fp16-p/s/u/a=1/1/1/1 int8-p/s/u/a=1/1/1/1 bf16-p/s=1/0
+  CPU fallback (-g -1): WAIFU_CPU_RC=139 (segfault before output); not counted as a pass.
+
+5. Blender 5.2.3 LTS (Linux x86_64) boundary
+  Cycles CPU Suzanne render (320x320, 32 samples): 1.135 s, 133,905-byte PNG, image verified.
+  Cycles device backends available: CUDA, OPTIX, HIP, ONEAPI; no Vulkan backend.
+  CYCLES_DEVICES sees no host GPU; gfxstream exposes Vulkan (not CUDA/OpenCL).
+  EEVEE Vulkan initialization remained blocked by Blender device feature requirements;
+  it is not part of this compute acceptance.
+
+Raw log from the run: /private/tmp/blender-guest/gfxstream-compute-waifu.log
+(local run artifact, not committed)

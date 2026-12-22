@@ -1,0 +1,32 @@
+G1 final checks 2026-12-22T12:31:00Z
+--- sh -n
+SH_SYNTAX_OK
+--- py_compile
+PY_COMPILE_OK
+--- patch dry-runs
+VIRGL_PATCH_OK
+GFXSTREAM_PATCH_OK
+--- swift test
+Building for debugging...
+[0/6] Write swift-version--58304C5D6DBC2206.txt
+Build complete! (0.23s)
+Test Suite 'Selected tests' started at 2026-12-22 20:28:53.262.
+Test Suite 'GraftPackageTests.xctest' started at 2026-12-22 20:28:53.264.
+Test Suite 'CustomQEMUTests' started at 2026-12-22 20:28:53.264.
+Test Case '-[GraftCoreTests.CustomQEMUTests testEnvironmentPrependsDirectoryToPath]' started.
+Test Case '-[GraftCoreTests.CustomQEMUTests testEnvironmentPrependsDirectoryToPath]' passed (0.001 seconds).
+Test Case '-[GraftCoreTests.CustomQEMUTests testResolveIgnoresMissingExecutable]' started.
+Test Case '-[GraftCoreTests.CustomQEMUTests testResolveIgnoresMissingExecutable]' passed (0.002 seconds).
+Test Case '-[GraftCoreTests.CustomQEMUTests testResolveUsesEnvironmentOverride]' started.
+Test Case '-[GraftCoreTests.CustomQEMUTests testResolveUsesEnvironmentOverride]' passed (0.004 seconds).
+Test Suite 'CustomQEMUTests' passed at 2026-12-22 20:28:53.273.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'GraftPackageTests.xctest' passed at 2026-12-22 20:28:53.273.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 20:28:53.273.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.011) seconds
+◇ Test run started.
+↳ Testing Library Version: 102 (x86_64-apple-macos13.0)
+✔ Test run with 0 tests passed after 0.001 seconds.
+--- git diff --check
+GIT_DIFF_CHECK_RC=0

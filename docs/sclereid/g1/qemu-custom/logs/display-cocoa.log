@@ -1,0 +1,9 @@
+display=cocoa
+alive_after_3s=True
+exit_code=0
+--- output ---
+2026-12-22 20:18:09.290 qemu-system-x86_64[17775:94486] _TIPropertyValueIsValid called with 11 on nil context!
+2026-12-22 20:18:09.290 qemu-system-x86_64[17775:94486] imkxpc_setApplicationProperty:value:reply: called with incorrect property value 11, bailing.
+2026-12-22 20:18:09.290 qemu-system-x86_64[17775:94486] _TIPropertyValueIsValid called with 12 on nil context!
+2026-12-22 20:18:09.290 qemu-system-x86_64[17775:94486] imkxpc_setApplicationProperty:value:reply: called with incorrect property value 12, bailing.
+qemu-system-x86_64: terminating on signal 15 from pid 17773 (<unknown process>)

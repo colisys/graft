@@ -1,0 +1,12 @@
+G1 source-built frameworks
+WebKit/ANGLE: https://github.com/utmapp/WebKit.git ed78ab6e1a37f4f11583a0bd038f22ec91f3ff10
+Vulkan-Loader: osy/Vulkan-Loader 6df86907be582927507637f3f6003ea58bc34517
+Vulkan-Headers: KhronosGroup/Vulkan-Headers v1.4.337
+MoltenVK: utmapp/MoltenVK b5680e33d7dca891667adea0b4c35ffe905d1a66
+MoltenVK deps: cereal a56bad8, Vulkan-Headers 6aefb8e, SPIRV-Cross 84173e8,
+  SPIRV-Headers b824a46, SPIRV-Tools 262bdab, Vulkan-Tools 013058f, Volk 5966087
+Built: 2026-12-22T12:17:14Z
+eb4cd5e20861c01ac17f06219430cb810adea5d31cbe9faa418fb137c20bedc1  EGL.framework/Versions/A/EGL
+5c54eaf4c0b90a6f17235b55a4d342945d3fce0af3d6f5f62339b213eb797984  GLESv2.framework/Versions/A/GLESv2
+18c47ab06d19d6106e3c00201ec20cff1caf500fef0da1517a45b131bc450e52  vulkan.1.framework/Versions/A/vulkan.1
+3b657dd6b7b0877150c5b68722fd031f9073f8f1817b54e735ae820039667769  MoltenVK.framework/Versions/A/MoltenVK

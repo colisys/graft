@@ -1,0 +1,5 @@
+display=sdl
+alive_after_3s=True
+exit_code=0
+--- output ---
+qemu-system-x86_64: terminating on signal 15 from pid 36853 (<unknown process>)

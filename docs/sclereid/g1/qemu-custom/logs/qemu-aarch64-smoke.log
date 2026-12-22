@@ -1,0 +1,23 @@
+$ /private/tmp/g1-qemu-work/out/qemu-system-aarch64 --version
+rc=0
+QEMU emulator version 11.1.3
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+$ /private/tmp/g1-qemu-work/out/qemu-system-aarch64 -display help
+rc=0
+Available display backend types:
+none
+gtk
+sdl
+egl-headless
+cocoa
+
+Some display backends support suboptions, which can be set with
+   -display backend,option=value,option=value...
+For a short list of the suboptions for each display, see the top-level -help output; more detail is in the documentation.
+$ qemu-system-aarch64 -device help | grep -E 'virtio-gpu-gl-pci|virtio-gpu-rutabaga-pci|vhost-user-gpu-pci'
+name "vhost-user-gpu-pci", bus PCI
+name "virtio-gpu-gl-pci", bus PCI, alias "virtio-gpu-gl"
+name "virtio-gpu-rutabaga-pci", bus PCI, alias "virtio-gpu-rutabaga"
+$ /private/tmp/g1-qemu-work/out/qemu-system-aarch64 -L /private/tmp/g1-qemu-work/qemu-11.1.3/pc-bios -machine virt,accel=tcg -cpu cortex-a72 -m 256M -display none -nodefaults -monitor none -serial none -S
+run=virt-tcg alive_after_3s=True exit_code=0
+qemu-system-aarch64: terminating on signal 15 from pid 18872 (<unknown process>)
