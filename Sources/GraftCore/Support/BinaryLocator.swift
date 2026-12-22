@@ -12,8 +12,7 @@ public enum BinaryLocator {
         "/usr/bin",
         "/bin",
         "/usr/sbin",
-        "/sbin",
-        "/opt/X11/bin"
+        "/sbin"
     ]
 
     /// Directories searched for command line tools, including the current PATH.
@@ -33,30 +32,6 @@ public enum BinaryLocator {
             let candidate = (directory as NSString).appendingPathComponent(name)
             if fileManager.isExecutableFile(atPath: candidate) {
                 return candidate
-            }
-        }
-        return nil
-    }
-
-    /// Locate an application bundle in the usual macOS locations.
-    public static func findApp(named names: [String]) -> URL? {
-        let fileManager = FileManager.default
-        let home = fileManager.homeDirectoryForCurrentUser.path
-        let roots = [
-            "/Applications",
-            "/Applications/Utilities",
-            "/Applications/MacPorts",
-            "/Applications/MacPorts/Utilities",
-            "/System/Applications",
-            "/System/Applications/Utilities",
-            home + "/Applications"
-        ]
-        for root in roots {
-            for name in names {
-                let candidate = URL(fileURLWithPath: root).appendingPathComponent(name)
-                if fileManager.fileExists(atPath: candidate.path) {
-                    return candidate
-                }
             }
         }
         return nil

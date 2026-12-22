@@ -44,7 +44,7 @@ struct MenuBarView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Graft")
                     .font(.headline)
-                Text(environment.baseImage.displayName)
+                Text("Sclereid")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -70,34 +70,28 @@ struct MenuBarView: View {
                 Circle()
                     .fill(statusColor)
                     .frame(width: 8, height: 8)
-                Text("Colima \(environment.colimaState.displayName)")
+                Text("Sclereid \(environment.state.displayName)")
                     .font(.subheadline.weight(.medium))
                 Spacer()
-                if let memory = environment.stats.containerMemory {
-                    Text(memory)
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
+                Text("\(environment.vmCPU) vCPU · \(environment.vmMemoryGB) GiB")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
             }
 
             HStack(spacing: 8) {
-                Button(environment.colimaState == .running ? "休眠" : "启动") {
-                    Task {
-                        if environment.colimaState == .running {
-                            await model.suspendRuntime()
-                        } else {
-                            await model.requestStartRuntime()
-                        }
+                if environment.state == .notPrepared || environment.state == .failed {
+                    Button("准备运行环境") {
+                        Task { await model.prepareRuntime() }
                     }
+                    .controlSize(.small)
+                    .disabled(model.isBusy || !environment.architecture.supportsSclereid)
                 }
-                .controlSize(.small)
-                .disabled(model.isBusy || model.isActionPending)
 
                 Button("刷新") {
                     Task { await model.refresh() }
                 }
                 .controlSize(.small)
-                .disabled(model.isBusy || model.isActionPending)
+                .disabled(model.isBusy)
 
                 Button("管理窗口") {
                     model.showManagementWindow()
@@ -109,6 +103,15 @@ struct MenuBarView: View {
         }
         .padding(12)
         .background(.quaternary, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var statusColor: Color {
+        switch environment.state {
+        case .ready, .running: return .green
+        case .notPrepared: return .orange
+        case .failed: return .red
+        case .unknown: return .secondary
+        }
     }
 
     private var appsSection: some View {
@@ -124,7 +127,7 @@ struct MenuBarView: View {
             }
 
             if model.wrappedApps.isEmpty {
-                Text("还没有应用。打开「管理窗口」一键安装 VS Code、Firefox 等 Linux 软件。")
+                Text("还没有应用。打开「管理窗口」安装 Linux 软件并生成 .app。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -157,7 +160,7 @@ struct MenuBarView: View {
                 Image(systemName: "play.fill")
             }
             .buttonStyle(.borderless)
-            .disabled(model.isBusy || model.isActionPending)
+            .disabled(model.isBusy)
             .help("启动 \(app.name)")
         }
         .contentShape(Rectangle())
@@ -181,19 +184,6 @@ struct MenuBarView: View {
             }
             .buttonStyle(.plain)
             .font(.caption2)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 2)
-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-        }
-    }
-
-    private var statusColor: Color {
-        switch environment.colimaState {
-        case .running: return .green
-        case .starting: return .orange
-        case .stopped: return .secondary
-        case .notInstalled: return .red
-        case .unknown: return .gray
         }
     }
 }

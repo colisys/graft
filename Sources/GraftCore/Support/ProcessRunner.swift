@@ -79,10 +79,10 @@ public struct RunOptions: Sendable {
 
 /// Asynchronous wrapper around `Foundation.Process`.
 ///
-/// Graft is a process scheduler: every external dependency (Colima, Docker
-/// CLI, XQuartz utilities, `sips`, `iconutil`, `curl`) is invoked through this
-/// runner. stdout and stderr are captured in full *and* streamed line by line
-/// so the UI can show live build / installation logs.
+/// Graft is a process scheduler: host tools such as `tar`, `curl`, `iconutil`
+/// and `lsregister` are invoked through this runner. stdout and stderr are
+/// captured in full *and* streamed line by line so the UI can show live
+/// download / build logs.
 public final class ProcessRunner: @unchecked Sendable {
     public static let shared = ProcessRunner()
 

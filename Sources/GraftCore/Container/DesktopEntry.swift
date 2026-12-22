@@ -76,8 +76,8 @@ public struct DesktopEntry: Identifiable, Hashable, Sendable {
 public enum DesktopEntryParser {
     private static let batchMarker = "#GRAFT-FILE:"
 
-    /// Parses the concatenated output produced by the container-side scan:
-    /// each file is preceded by a `#GRAFT-FILE:<path>` marker line.
+    /// Parses concatenated desktop entry output where each file is preceded
+    /// by a `#GRAFT-FILE:<path>` marker line.
     public static func parseBatch(_ output: String) -> [DesktopEntry] {
         var entries: [DesktopEntry] = []
         var currentPath: String?

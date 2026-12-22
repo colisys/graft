@@ -14,29 +14,15 @@ let package = Package(
     products: [
         .executable(name: "Graft", targets: ["GraftApp"]),
         .executable(name: "GraftLauncher", targets: ["GraftLauncher"]),
-        .library(name: "GraftCore", targets: ["GraftCore"]),
-        .library(name: "GraftWayland", targets: ["GraftWayland"]),
-        .executable(name: "GraftWaylandCompositor", targets: ["GraftWaylandCompositor"])
+        .library(name: "GraftCore", targets: ["GraftCore"])
     ],
     targets: [
         .target(
             name: "GraftCore",
-            path: "Sources/GraftCore"
-        ),
-        .target(
-            name: "GraftWaylandC",
-            path: "Sources/GraftWaylandC",
-            publicHeadersPath: "include"
-        ),
-        .target(
-            name: "GraftWayland",
-            dependencies: ["GraftWaylandC"],
-            path: "Sources/GraftWayland"
-        ),
-        .executableTarget(
-            name: "GraftWaylandCompositor",
-            dependencies: ["GraftWayland"],
-            path: "Sources/GraftWaylandCompositor"
+            path: "Sources/GraftCore",
+            resources: [
+                .copy("Resources/Sclereid")
+            ]
         ),
         .executableTarget(
             name: "GraftApp",
@@ -45,17 +31,13 @@ let package = Package(
         ),
         .executableTarget(
             name: "GraftLauncher",
+            dependencies: ["GraftCore"],
             path: "Sources/GraftLauncher"
         ),
         .testTarget(
             name: "GraftCoreTests",
             dependencies: ["GraftCore"],
             path: "Tests/GraftCoreTests"
-        ),
-        .testTarget(
-            name: "GraftWaylandTests",
-            dependencies: ["GraftWayland"],
-            path: "Tests/GraftWaylandTests"
         )
     ]
 )

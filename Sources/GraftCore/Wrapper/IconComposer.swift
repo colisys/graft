@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
 
-/// Raw icon bytes extracted from the container.
+/// Raw icon bytes extracted from the guest rootfs.
 public struct IconAsset: Sendable {
     public let data: Data
     public let fileExtension: String
@@ -12,11 +12,9 @@ public struct IconAsset: Sendable {
     }
 }
 
-/// Converts PNG / SVG / XPM icons into a macOS `.icns` bundle icon.
-///
-/// PNG and SVG are decoded by AppKit (ImageIO) first; `rsvg-convert` is used
-/// as a fallback for SVG when available. If everything fails, a generated
-/// gradient placeholder is used so a `.app` is always produced.
+/// Converts PNG / SVG / XPM icons into a macOS `.icns` bundle icon using
+/// AppKit/ImageIO and `iconutil`. If decoding fails a generated placeholder is
+/// used so a `.app` is always produced.
 @MainActor
 public final class IconComposer {
     private let runner: ProcessRunner
@@ -25,44 +23,26 @@ public final class IconComposer {
         self.runner = runner
     }
 
-    /// Returns a path to a temporary `.icns` file. The caller owns the
-    /// containing directory and should remove it after copying.
     public func makeICNS(asset: IconAsset?, appName: String, tools: ToolLocations) async throws -> URL? {
         let workDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("graft-icons-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: workDirectory, withIntermediateDirectories: true)
 
         var image: NSImage?
-
         if let asset {
             let fileExtension = normalizedExtension(asset.fileExtension)
             let sourceURL = workDirectory
                 .appendingPathComponent("source")
                 .appendingPathExtension(fileExtension)
             try asset.data.write(to: sourceURL)
-
             image = NSImage(contentsOf: sourceURL)
-
-            if image == nil, fileExtension == "svg", let rsvg = tools.rsvgConvert {
-                let convertedURL = workDirectory.appendingPathComponent("converted.png")
-                let conversion = try? await runner.run(
-                    rsvg,
-                    ["-w", "1024", "-h", "1024", sourceURL.path, "-o", convertedURL.path],
-                    options: RunOptions(timeout: 60)
-                )
-                if conversion?.succeeded == true {
-                    image = NSImage(contentsOf: convertedURL)
-                }
-            }
         }
 
         if image == nil || image?.size == .zero {
             image = Self.placeholderIcon(name: appName)
         }
 
-        guard let baseImage = image else {
-            return nil
-        }
+        guard let baseImage = image else { return nil }
 
         let iconsetURL = workDirectory.appendingPathComponent("AppIcon.iconset", isDirectory: true)
         try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true)
@@ -81,9 +61,7 @@ public final class IconComposer {
         ]
 
         for size in sizes {
-            guard let png = Self.pngData(from: baseImage, pixelSize: size.pixels) else {
-                continue
-            }
+            guard let png = Self.pngData(from: baseImage, pixelSize: size.pixels) else { continue }
             try png.write(to: iconsetURL.appendingPathComponent("\(size.name).png"))
         }
 
@@ -109,8 +87,6 @@ public final class IconComposer {
         default: return "png"
         }
     }
-
-    // MARK: - Rendering
 
     private static func pngData(from image: NSImage, pixelSize: Int) -> Data? {
         guard pixelSize > 0,

@@ -8,9 +8,9 @@
 | M1 传输 | 本机选型完成 | 双槽 DAX 基线交给 M2；保留 TCP、串口和编码对照 |
 | M2 原生窗口 | Weston 单窗、共享多窗与重建、Retina、GTK 3 多窗和菜单基线已通过。[Qt/Electron 程序化 resize](m2/m2-resize.md)已验尺寸约束；[最终收口证据](m2/m2-closeout.md#final-m2-automation-closeout-2026-12-20)补齐 Electron 前景 HID 桌面 resize/Quit、Qt 双客户端选区/拖放中断及目标退出、GTK 4 1×/2× slide/nested 激活与 Escape；[文本面板](m2/m2-text-transfer.md)已验真人 TextEdit↔面板双向拖放 | M2 自动化验收已收口；物理输入/真人连续拖边与快速重开、跨屏输入、跨边界原生 Wayland DnD、原始协议非法 serial/UTF-8/停滞源及传输中断 fixture 仍单列；面板不提供跨 VM 的通用 Wayland DnD |
 | G1 GPU | **G1 收尾完成（2026-12-22）**：软件/CPU 最小例子（宿主 Metal/Vulkan/MoltenVK 探针、经校验的 `INVALID`/`LINEAR` PRIME DMA-BUF→DAX→AppKit、原版 EGL 窗口与 EGL popup）及[自定义 QEMU 11.1.3](g1/qemu-custom/README.md) 栈（VirGL、Venus、gfxstream/rutabaga、vhost-user-gpu、源码重建框架、来宾 gfxstream ICD、四模式性能基线）通过；gfxstream 来宾 `Virtio-GPU GFXStream (AMD Radeon Pro 5500M)` 的 Vulkan compute 实测通过：自写 shader 1,048,576 项 0 错误、`vkpeak` fp32-scalar 2912.72 GFLOPS / fp16-vec4 6260.26 GFLOPS / copy-d2d 75.24 GB/s、真实应用 `waifu2x-ncnn-vulkan` 2× 放大输出 640×640 通过；证据见 [G1 compute 证据](g1/g1-compute-evidence.txt)。Blender 5.2.3 Cycles CPU 渲染通过，但 Cycles 无 Vulkan 后端，宿主 GPU 不能加速 Cycles；EEVEE 仍受 Blender 设备特性门限限制；gfxstream 只暴露 Vulkan，无 CUDA/OpenCL | G1 已完成；产品入口与真实应用矩阵归 M3/M4，后续可选更多 Vulkan compute 应用与硬件 GL/Vulkan 应用验证 |
-| M2.5 控制协议 | [控制语义对照](control-api.md)已建立；当前工作树的 M2 探针已集成双端 v2 编解码、边界测试及样例信令字节数和 Python 编码微测 | 旧文本与 v2 的应用级等价回放、更完整的传输测量；产品入口未接入 |
+| M2.5 控制协议 | [控制语义对照](control-api.md)已建立；当前工作树的 M2 探针已集成双端 v2 编解码、边界测试及样例信令字节数和 Python 编码微测 | 旧文本与 v2 的应用级等价回放、更完整的传输测量；产品入口已在 M4 接入 v2 |
 | M3 应用 | 待 M2.5 完成后启动（M2、G1 已收尾） | 测 VS Code 滚动与键入、轻量 3D 的帧时间和 CPU/GPU 开销 |
-| M4 产品切换 | 待 M3 | 清除内核旧路径，将 `Sources/` 产品入口全部迁到 Sclereid |
+| M4 产品切换 | **M4 收尾完成（2026-12-23）**：Docker/Colima/XQuartz/XRandR 旧路径与旧安装提示已移除，`GraftCore`/`GraftApp`/`GraftLauncher` 全部接入 Sclereid；最小 PATH release 构建、GTK 双窗输入/resize/逐窗关闭、断链回收和旧 wrapper 迁移通过，见 [M4 收尾](m4/m4-closeout.md) | 旧路径维护结束；应用矩阵与真实应用性能按 M3 继续 |
 
 ## 产品后端切换
 
@@ -32,7 +32,7 @@ M1 基准采用双槽 `virtio-pmem` / ext4 DAX 传原始帧，用独立 virtio-s
 
 [复现与结果](m2/m2-smoke.md)：Linux Wayland SHM → DAX → macOS AppKit。[连续动画](m2/m2-smoke.md#动画基准)及[原版 Weston](m2/m2-smoke.md#真实客户端weston-simple-shm)的单窗 resize、原生关闭和 [VM 断链清理](m2/m2-smoke.md#异常断链)已验证。[单 VM 1–8 窗性能](m2/m2-smoke.md#单-vm-多窗)使用每客户端独立桥，每窗平均提交率从 59.60 降至 58.75 FPS；不是共享 compositor 的性能数据。
 
-共享 compositor 已验证输入、客户端崩溃隔离、[resize/unmap/remap/关闭](m2/m2-smoke.md#共享窗口resizeunmapremap)及[断链后同 VM 新会话](m2/m2-smoke.md#共享帧端口意外断开同-vm-新会话)。i9 主屏实测原生 Retina backing 2×，[GTK 双窗](m2/m2-smoke.md#gtk-3共享-compositor-双窗)在同一块屏上通过默认 2× 和覆盖 1× 的来宾缓冲验收。两档比例下均通过 GTK 输入和未回执时的双窗 resize 合并。[独立 popup](m2/m2-smoke.md#popup超出父窗的原生子窗口)已通过无边框 AppKit 子窗越界呈现。[GTK 右键菜单](m2/m2-smoke.md#gtk-3右键菜单选择与取消)通过 grab、父框外选择和点击父窗取消（不穿透）；[屏边用例](m2/m2-smoke.md#gtk-3菜单屏边定位)通过右下角双轴翻转。非 SHM 的 EGL 帧导入归 G1。默认显示后端仍是 XQuartz。
+共享 compositor 已验证输入、客户端崩溃隔离、[resize/unmap/remap/关闭](m2/m2-smoke.md#共享窗口resizeunmapremap)及[断链后同 VM 新会话](m2/m2-smoke.md#共享帧端口意外断开同-vm-新会话)。i9 主屏实测原生 Retina backing 2×，[GTK 双窗](m2/m2-smoke.md#gtk-3共享-compositor-双窗)在同一块屏上通过默认 2× 和覆盖 1× 的来宾缓冲验收。两档比例下均通过 GTK 输入和未回执时的双窗 resize 合并。[独立 popup](m2/m2-smoke.md#popup超出父窗的原生子窗口)已通过无边框 AppKit 子窗越界呈现。[GTK 右键菜单](m2/m2-smoke.md#gtk-3右键菜单选择与取消)通过 grab、父框外选择和点击父窗取消（不穿透）；[屏边用例](m2/m2-smoke.md#gtk-3菜单屏边定位)通过右下角双轴翻转。非 SHM 的 EGL 帧导入归 G1。M4 起产品默认显示后端为 Sclereid，不再使用 XQuartz。
 
 共享验收还覆盖[同步 subsurface](m2/m2-smoke.md#synchronized-direct-subsurface-intel-hvf)的合成、移动裁切和父窗先销毁，以及 [GTK 双窗动画与逐窗原生关闭](m2/m2-smoke.md#gtk-frame-clock-animation-and-per-window-native-close-intel-hvf-1)。
 
@@ -53,13 +53,15 @@ G1 的验收范围是 GPU 最小路径与可复现的宿主/来宾渲染栈，�
 
 先用 [X11 / Wayland 对照](control-api.md)统一请求、应用通知与完成回执，明确 surface ID、内容几何、缓冲像素和 scale；不为对齐语义而新增 X11 运行后端。
 
-[M2 探针已迁移到 v2](m2/session/README.md)：所有模式都协商长度前缀 Protobuf；像素仍走 DAX。Python/C 编解码一致性、拆包、粘包、消息大小和握手边界已有测试；信令字节数和 Python 编码耗时已有样例数据，不代表 VM 往返或 FPS 收益。待执行的是用同一组输入、焦点切换、菜单回撤重开和帧 ACK 序列做旧文本与 v2 的应用级对照，核对事件顺序、serial 和结果。产品入口尚未接入。
+[M2 探针已迁移到 v2](m2/session/README.md)：所有模式都协商长度前缀 Protobuf；像素仍走 DAX。Python/C 编解码一致性、拆包、粘包、消息大小和握手边界已有测试；信令字节数和 Python 编码耗时已有样例数据，不代表 VM 往返或 FPS 收益。待执行的是用同一组输入、焦点切换、菜单回撤重开和帧 ACK 序列做旧文本与 v2 的应用级对照，核对事件顺序、serial 和结果；产品入口已按 v2 接入（M4）。
 
 ## M4：移除旧路径，替换产品入口
 
 - **内核**：构建、启动、握手和异常恢复均不探测、启动或回退到 XQuartz、Colima 或旧 Docker GUI 路径。历史 X11 观察仅作为协议语义参考。
 - **`Sources/`**：用已验收的内核替换 `GraftCore` 的后端选择、环境安装与容器编排、会话登记和 wrapper 启动脚本；同步迁移 `GraftApp` 的设置、管理与菜单入口，以及 `GraftLauncher` 和生成的 `.app`。重新生成或迁移旧启动器，移除专用安装提示、XRandR shim 接线和旧依赖检查。迁移不卸载用户安装的软件、不删除用户数据。
 - **退出验收**：在未安装 XQuartz、Colima、Docker CLI 的 macOS 环境完成构建；从产品入口安装/启动代表性应用，验证多窗、输入、resize、逐窗关闭及断链回收。检查发行包和生成的启动脚本没有旧依赖与自动回退；全部通过后结束旧路径维护。
+
+本机收尾（2026-12-23）已通过最小 PATH release 构建、发行包审计、GTK 3 双窗输入/resize/逐窗关闭、断链回收和旧 wrapper 迁移验证，见 [M4 收尾](m4/m4-closeout.md)。
 
 ## 性能测量
 

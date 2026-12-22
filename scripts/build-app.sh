@@ -28,7 +28,11 @@ else
     swift build -c "$CONFIG"
 fi
 
-BIN_PATH="$(swift build -c "$CONFIG" "${ARCH_FLAGS[@]}" --show-bin-path 2>/dev/null || true)"
+if [ "${#ARCH_FLAGS[@]}" -gt 0 ]; then
+    BIN_PATH="$(swift build -c "$CONFIG" "${ARCH_FLAGS[@]}" --show-bin-path 2>/dev/null || true)"
+else
+    BIN_PATH="$(swift build -c "$CONFIG" --show-bin-path 2>/dev/null || true)"
+fi
 if [ -z "$BIN_PATH" ] || [ ! -x "$BIN_PATH/Graft" ]; then
     BIN_PATH="$(swift build -c "$CONFIG" --show-bin-path)"
 fi
@@ -42,24 +46,24 @@ cp "$BIN_PATH/Graft" "$STAGE/Contents/MacOS/Graft"
 cp "$ROOT/Resources/Info.plist" "$STAGE/Contents/Info.plist"
 cp "$ROOT/LICENSE" "$STAGE/Contents/Resources/LICENSE"
 
-# Linux XRandR refresh shim (Graft-owned, GPL). Rootless XQuartz reports a
-# hard-coded 1 Hz mode; the shim presents the selected macOS refresh rate to
-# X11 clients inside the container.
-mkdir -p "$STAGE/Contents/Resources/Shims"
-if compgen -G "$ROOT/Resources/Shims/*.so" >/dev/null; then
-    cp "$ROOT/Resources/Shims/"*.so "$STAGE/Contents/Resources/Shims/"
-else
-    echo "warning: no XRandR shim binaries found; capped refresh rate will fall back." >&2
-fi
-
 # Native launcher embedded into generated .app wrappers. It makes LaunchServices
 # see a real AppKit executable instead of a shell script, so the Dock icon
 # stops bouncing after the app finishes launching.
-if [ -x "$BIN_PATH/GraftLauncher" ]; then
-    cp "$BIN_PATH/GraftLauncher" "$STAGE/Contents/Resources/GraftLauncher"
-    chmod 0755 "$STAGE/Contents/Resources/GraftLauncher"
+if [ ! -x "$BIN_PATH/GraftLauncher" ]; then
+    echo "error: GraftLauncher was not built; generated apps require the native Sclereid launcher." >&2
+    exit 1
+fi
+cp "$BIN_PATH/GraftLauncher" "$STAGE/Contents/Resources/GraftLauncher"
+chmod 0755 "$STAGE/Contents/Resources/GraftLauncher"
+
+# Bundle the Sclereid guest bridge directly under Resources/Sclereid/bridge.
+if [ -f "$ROOT/Sources/GraftCore/Resources/Sclereid/bridge" ]; then
+    mkdir -p "$STAGE/Contents/Resources/Sclereid"
+    cp "$ROOT/Sources/GraftCore/Resources/Sclereid/bridge" "$STAGE/Contents/Resources/Sclereid/bridge"
+    chmod 0755 "$STAGE/Contents/Resources/Sclereid/bridge"
 else
-    echo "warning: GraftLauncher was not built; generated apps will use shell launchers." >&2
+    echo "error: missing Sclereid guest bridge resource." >&2
+    exit 1
 fi
 
 # Copy any SwiftPM resource bundles produced for GraftCore.

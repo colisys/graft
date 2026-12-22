@@ -1,11 +1,18 @@
 import SwiftUI
 import AppKit
-import UniformTypeIdentifiers
 import GraftCore
+
+final class ManagementWindowDelegate: NSObject, NSWindowDelegate {
+    var onClose: (() -> Void)?
+
+    func windowWillClose(_ notification: Notification) {
+        onClose?()
+    }
+}
 
 enum ManagementTab: String, CaseIterable, Identifiable {
     case store
-    case containerApps
+    case guestApps
     case wrapped
     case custom
     case logs
@@ -16,7 +23,7 @@ enum ManagementTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .store: return "应用商店"
-        case .containerApps: return "容器应用"
+        case .guestApps: return "来宾应用"
         case .wrapped: return "已封装"
         case .custom: return "自定义安装"
         case .logs: return "日志"
@@ -26,19 +33,19 @@ enum ManagementTab: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .store: return "一键安装常用 Linux 桌面软件，并自动生成 macOS 快捷方式。"
-        case .containerApps: return "扫描容器内的 .desktop 条目，按需封装或直接启动。"
-        case .wrapped: return "管理已经生成的 .app 快捷方式。"
-        case .custom: return "安装 apt/pacman/apk/dnf 软件包、本地安装包，或在容器内从源码编译。"
-        case .logs: return "实时查看外部命令的标准输出与错误。"
-        case .settings: return "基础镜像、Docker 镜像源、依赖、XQuartz、节能与运行参数。"
+        case .store: return "在 Sclereid 来宾中安装常用 Alpine 软件，并自动生成 macOS .app。"
+        case .guestApps: return "扫描来宾根文件系统中的 .desktop 条目，按需封装为 macOS 应用。"
+        case .wrapped: return "管理已经生成的 Sclereid 应用快捷方式。"
+        case .custom: return "安装 Alpine 软件包或本地 APK，或在来宾中运行自定义构建命令。"
+        case .logs: return "查看运行时日志、下载与构建输出。"
+        case .settings: return "Sclereid 运行环境、QEMU 路径与来宾虚拟机资源。"
         }
     }
 
     var symbol: String {
         switch self {
         case .store: return "square.grid.2x2"
-        case .containerApps: return "shippingbox"
+        case .guestApps: return "shippingbox"
         case .wrapped: return "macwindow"
         case .custom: return "terminal"
         case .logs: return "doc.text"
@@ -51,6 +58,8 @@ struct ManagementView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var environment: EnvironmentManager
     @AppStorage("graft.managementTab") private var tab: ManagementTab = .store
+    @State private var pendingInstall: PresetApp?
+    @State private var pendingRemove: WrappedApp?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -61,8 +70,8 @@ struct ManagementView: View {
             VStack(spacing: 0) {
                 pageHeader
 
-                if !environment.missingRequiredDependencies.isEmpty {
-                    missingDependenciesBanner
+                if let banner = runtimeBanner {
+                    banner
                         .padding(.horizontal, 22)
                         .padding(.bottom, 10)
                 }
@@ -88,26 +97,50 @@ struct ManagementView: View {
                     .allowsHitTesting(false)
             }
         }
-
-        .onChange(of: environment.baseImage) { _ in
-            Task { await model.refresh() }
-        }
-        .onChange(of: environment.environmentName) { _ in
-            Task { await model.refresh() }
-        }
         .onChange(of: model.showingError) { shown in
             if !shown { model.dismissError() }
         }
         .alert("出错了", isPresented: $model.showingError) {
             if model.shouldOfferRuntimeRecovery {
-                Button("启动运行环境") {
-                    Task { await model.requestStartRuntime() }
+                Button("准备运行环境") {
+                    Task { await model.prepareRuntime() }
                 }
-                .disabled(model.isBusy || model.isActionPending)
+                .disabled(model.isBusy)
             }
             Button("好", role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "未知错误")
+        }
+        .alert("安装 \(pendingInstall?.name ?? "")？", isPresented: Binding(
+            get: { pendingInstall != nil },
+            set: { if !$0 { pendingInstall = nil } }
+        )) {
+            Button("安装") {
+                guard let preset = pendingInstall else { return }
+                pendingInstall = nil
+                Task { await model.installPreset(preset) }
+            }
+            Button("取消", role: .cancel) { pendingInstall = nil }
+        } message: {
+            if let preset = pendingInstall {
+                Text(InstallNotice.message(
+                    software: preset.name,
+                    detail: "\(preset.summary)\n将安装 Alpine 软件包：\(preset.packages.joined(separator: " "))。需要先准备 Sclereid 运行环境。"
+                ))
+            }
+        }
+        .alert("移除快捷方式？", isPresented: Binding(
+            get: { pendingRemove != nil },
+            set: { if !$0 { pendingRemove = nil } }
+        )) {
+            Button("移到废纸篓", role: .destructive) {
+                guard let app = pendingRemove else { return }
+                pendingRemove = nil
+                Task { await model.removeWrappedApp(app) }
+            }
+            Button("取消", role: .cancel) { pendingRemove = nil }
+        } message: {
+            Text("仅移除生成的 macOS .app 快捷方式与安装记录；不会卸载来宾中的软件，也不会删除你的用户数据。")
         }
     }
 
@@ -121,7 +154,7 @@ struct ManagementView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Graft")
                         .font(.headline)
-                    Text(environment.baseImage.displayName)
+                    Text("Sclereid")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -138,21 +171,16 @@ struct ManagementView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Circle()
-                        .fill(colimaColor)
+                        .fill(stateColor)
                         .frame(width: 7, height: 7)
-                    Text("Colima \(environment.colimaState.displayName)")
+                    Text("Sclereid \(environment.state.displayName)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                if let memory = environment.stats.containerMemory {
-                    Text(memory)
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.tertiary)
-                }
                 Text(environment.activeSessionCount > 0
-                     ? "\(environment.activeSessionCount) 个 Linux 应用运行中"
-                     : "暂无运行中的 Linux 应用")
+                     ? "\(environment.activeSessionCount) 个应用会话运行中"
+                     : "暂无运行中的应用会话")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .lineLimit(2)
@@ -162,6 +190,15 @@ struct ManagementView: View {
         .padding(EdgeInsets(top: 14, leading: 12, bottom: 14, trailing: 12))
         .frame(maxHeight: .infinity, alignment: .top)
         .background(GraftSidebarMaterial())
+    }
+
+    private var stateColor: Color {
+        switch environment.state {
+        case .ready, .running: return .green
+        case .notPrepared: return .orange
+        case .failed: return .red
+        case .unknown: return .secondary
+        }
     }
 
     private func navButton(_ item: ManagementTab) -> some View {
@@ -197,28 +234,59 @@ struct ManagementView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var missingDependenciesBanner: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("缺少依赖")
-                    .font(.callout.weight(.semibold))
-                Text(environment.missingRequiredDependencies.map(\.displayName).joined(separator: "、"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+    private var runtimeBanner: AnyView? {
+        switch environment.state {
+        case .ready, .running:
+            return nil
+        case .unknown:
+            return nil
+        case .notPrepared:
+            return AnyView(HStack(spacing: 10) {
+                Image(systemName: "shippingbox.fill")
+                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sclereid 运行环境尚未准备")
+                        .font(.callout.weight(.semibold))
+                    Text("首次使用需要下载 Alpine 镜像并初始化来宾用户空间。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("准备运行环境") {
+                    Task { await model.prepareRuntime() }
+                }
+                .controlSize(.small)
+                .disabled(model.isBusy || !environment.architecture.supportsSclereid)
             }
-            Spacer()
-            Button("前往设置") {
-                tab = .settings
+            .padding(12)
+            .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Color.orange.opacity(0.25), lineWidth: 1)
+            })
+        case .failed:
+            return AnyView(HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.red)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sclereid 运行环境不可用")
+                        .font(.callout.weight(.semibold))
+                    Text(environment.lastError ?? environment.dependencySummary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("查看设置") {
+                    tab = .settings
+                }
+                .controlSize(.small)
             }
-            .controlSize(.small)
-        }
-        .padding(12)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.orange.opacity(0.22), lineWidth: 1)
+            .padding(12)
+            .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Color.red.opacity(0.2), lineWidth: 1)
+            })
         }
     }
 
@@ -226,13 +294,13 @@ struct ManagementView: View {
     private var content: some View {
         switch tab {
         case .store:
-            PresetStoreView()
-        case .containerApps:
-            ContainerAppsView()
+            StoreTabView(pendingInstall: $pendingInstall)
+        case .guestApps:
+            GuestAppsTabView()
         case .wrapped:
-            WrappedAppsView()
+            WrappedAppsTabView(pendingRemove: $pendingRemove)
         case .custom:
-            CustomInstallView()
+            CustomInstallTabView()
         case .logs:
             LogsView()
         case .settings:
@@ -240,786 +308,348 @@ struct ManagementView: View {
         }
     }
 
-    // MARK: - Status bar
-
     private var statusBar: some View {
-        HStack(spacing: 12) {
-            Group {
-                if let busyMessage = model.busyMessage {
-                    HStack(spacing: 6) {
-                        ProgressView().controlSize(.small)
-                        Text(busyMessage)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                } else if let error = model.errorMessage {
-                    HStack(spacing: 6) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.red)
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                            .lineLimit(1)
-                            .help(error)
-                    }
-                } else {
-                    Text(lastRefreshText)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
+        HStack(spacing: 10) {
+            if let busyMessage = model.busyMessage {
+                ProgressView().controlSize(.small)
+                Text(busyMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-
-            Spacer(minLength: 12)
-
-            GraftStatusPill(
-                title: "Colima",
-                value: environment.colimaState.displayName,
-                color: colimaColor
-            )
-            GraftStatusPill(
-                title: "容器",
-                value: environment.containerState.displayName,
-                color: environment.containerState == .running ? .green : .secondary
-            )
-            GraftStatusPill(
-                title: "XQuartz",
-                value: environment.xquartzRunning ? "运行中" : "未运行",
-                color: environment.xquartzRunning ? .green : .orange
-            )
-
-            Button {
-                Task { await model.refresh() }
-            } label: {
-                Image(systemName: "arrow.clockwise")
-            }
-            .buttonStyle(.plain)
-            .help("刷新")
-            .disabled(model.isBusy || model.isActionPending)
-
-            if environment.colimaState == .running {
-                Button("休眠") {
-                    Task { await model.suspendRuntime() }
-                }
-                .controlSize(.small)
-                .disabled(model.isBusy || model.isActionPending)
-            } else {
-                Button("启动") {
-                    Task { await model.requestStartRuntime() }
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-                .disabled(model.isBusy || model.isActionPending)
-            }
+            Spacer()
+            Text("Sclereid · \(environment.state.displayName)")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 22)
-        .frame(height: 50)
-        .background(.bar)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color(nsColor: .separatorColor).opacity(0.5))
-                .frame(height: 1)
+        .padding(.vertical, 8)
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.65))
+        .overlay(alignment: .top) { Divider() }
+    }
+}
+
+// MARK: - Store
+
+private struct StoreTabView: View {
+    @EnvironmentObject private var model: AppModel
+    @Binding var pendingInstall: PresetApp?
+
+    private let columns = [GridItem(.adaptive(minimum: 300), spacing: 14)]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 14) {
+                ForEach(model.presets) { preset in
+                    presetCard(preset)
+                }
+            }
+            .padding(EdgeInsets(top: 0, leading: 22, bottom: 22, trailing: 22))
         }
     }
 
-    private var lastRefreshText: String {
-        guard environment.lastRefresh != .distantPast else { return "尚未刷新" }
-        return "最后刷新 " + environment.lastRefresh.formatted(date: .omitted, time: .standard)
-    }
-
-    private var colimaColor: Color {
-        switch environment.colimaState {
-        case .running: return .green
-        case .starting: return .orange
-        case .notInstalled: return .red
-        case .stopped: return .secondary
-        case .unknown: return .gray
+    private func presetCard(_ preset: PresetApp) -> some View {
+        let installedApp = model.wrappedApp(for: preset)
+        return GraftPanel(style: .solid) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 10) {
+                    GraftIconBadge(symbol: preset.symbolName, size: 38)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(preset.name)
+                            .font(.headline)
+                        Text(preset.summary)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text(preset.packages.joined(separator: " "))
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                HStack {
+                    if let installedApp {
+                        Label("已封装", systemImage: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                        Spacer()
+                        Button("启动") {
+                            model.launch(installedApp)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                        .disabled(model.isBusy)
+                    } else {
+                        Spacer()
+                        Button("安装") {
+                            pendingInstall = preset
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                        .disabled(model.isBusy)
+                    }
+                }
+            }
         }
     }
 }
 
-// MARK: - Preset store
+// MARK: - Guest apps
 
-struct PresetStoreView: View {
+private struct GuestAppsTabView: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var environment: EnvironmentManager
-
-    private let columns = [
-        GridItem(.adaptive(minimum: 280), spacing: 14)
-    ]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                GraftPanel {
-                    HStack(spacing: 12) {
-                        GraftIconBadge(symbol: "cpu")
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("当前运行环境")
-                                .font(.callout.weight(.semibold))
-                            Text("\(environment.baseImage.displayName) · \(environment.baseImage.packageManager.displayName) · \(HostArchitecture.current.displayName)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(environment.baseImage.shortName)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.secondary)
-                            Text(HostArchitecture.current.debArchitecture)
-                                .font(.caption2.monospaced())
-                                .foregroundStyle(.tertiary)
-                        }
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("共 \(model.desktopEntries.count) 个来宾应用条目")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("刷新") {
+                        Task { await model.refresh() }
                     }
+                    .controlSize(.small)
+                    .disabled(model.isBusy)
                 }
 
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 14) {
-                    ForEach(model.presets) { preset in
-                        PresetCard(preset: preset)
+                if model.desktopEntries.isEmpty {
+                    GraftPanel(style: .solid) {
+                        GraftEmptyState(
+                            symbol: "shippingbox",
+                            title: "尚未发现来宾应用",
+                            message: model.environment.state.isRunning || model.environment.state == .ready
+                                ? "来宾中没有可用的 .desktop 条目。可在应用商店或自定义安装中安装软件包。"
+                                : "请先准备 Sclereid 运行环境并安装软件包。",
+                            actionTitle: "刷新",
+                            action: { Task { await model.refresh() } }
+                        )
+                    }
+                } else {
+                    LazyVStack(spacing: 8) {
+                        ForEach(model.desktopEntries) { entry in
+                            entryRow(entry)
+                        }
                     }
                 }
             }
             .padding(EdgeInsets(top: 0, leading: 22, bottom: 22, trailing: 22))
         }
     }
-}
 
-struct PresetCard: View {
-    @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var environment: EnvironmentManager
-    let preset: PresetApp
-
-    private var installedApp: WrappedApp? {
-        model.wrappedApp(for: preset, base: environment.baseImage)
-    }
-
-    private var record: InstalledApplication? {
-        model.installationRecord(for: preset, base: environment.baseImage)
-    }
-
-    private var installed: Bool {
-        installedApp != nil || record != nil
-    }
-
-    private var supported: Bool {
-        preset.strategy(for: environment.baseImage) != nil
-    }
-
-    private var supportedNames: String {
-        preset.supportedBases.map(\.shortName).joined(separator: " / ")
-    }
-
-    private var containerLabel: String {
-        let base = record?.baseImage
-            ?? installedApp?.baseImage
-            ?? environment.baseImage
-        return base.shortName
-    }
-
-    private var fullContainerLabel: String {
-        record?.containerName
-            ?? installedApp?.containerName
-            ?? environment.baseImage.containerName
-    }
-
-    var body: some View {
-        GraftPanel {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    GraftIconBadge(
-                        symbol: preset.symbolName,
-                        color: supported ? .accentColor : .secondary
-                    )
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(preset.name)
-                            .font(.callout.weight(.semibold))
-                        Text(installed
-                             ? "已安装"
-                             : (supported ? "Linux 应用" : "当前镜像不支持"))
+    private func entryRow(_ entry: DesktopEntry) -> some View {
+        let wrapped = model.wrappedApp(for: entry)
+        return GraftPanel(style: .solid) {
+            HStack(spacing: 12) {
+                GraftIconBadge(symbol: "app.dashed", size: 34)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(entry.name)
+                        .font(.callout.weight(.medium))
+                    if let comment = entry.comment, !comment.isEmpty {
+                        Text(comment)
                             .font(.caption)
-                            .foregroundStyle(installed ? .green : (supported ? .secondary : .orange))
-                            .lineLimit(1)
-                            .help(installed ? "容器：\(fullContainerLabel)" : "")
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
                     }
-                    Spacer(minLength: 0)
-                }
-
-                Text(preset.summary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if installed {
-                    Text("容器：\(fullContainerLabel)")
-                        .font(.caption2)
+                    Text(entry.filePath)
+                        .font(.caption2.monospaced())
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .help("基础镜像：\(containerLabel)")
+                        .truncationMode(.middle)
                 }
-
-                if !supported {
-                    Text("支持：\(supportedNames)")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
-
-                Spacer(minLength: 8)
-                actionRow
-            }
-            .frame(minHeight: 150, alignment: .topLeading)
-        }
-        .help(supported
-              ? "安装到 \(environment.baseImage.displayName)"
-              : "支持的镜像：\(supportedNames)")
-    }
-
-    @ViewBuilder
-    private var actionRow: some View {
-        if installed {
-            HStack(spacing: 8) {
-                if let installedApp {
+                Spacer()
+                if let wrapped {
+                    Label("已封装", systemImage: "checkmark.circle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.green)
                     Button("启动") {
-                        model.launch(installedApp)
+                        model.launch(wrapped)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                    .disabled(model.isBusy || model.isActionPending)
-                }
-                Spacer(minLength: 4)
-                Button("重新安装") {
-                    Task { await model.install(preset) }
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .disabled(model.isBusy || model.isActionPending || !supported)
-                Button("卸载", role: .destructive) {
-                    Task { await model.uninstall(preset) }
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .disabled(model.isBusy || model.isActionPending)
-            }
-        } else {
-            Button {
-                Task { await model.install(preset) }
-            } label: {
-                HStack(spacing: 6) {
-                    if model.isBusy || model.isActionPending {
-                        ProgressView().controlSize(.small)
+                    .disabled(model.isBusy)
+                } else {
+                    Button("封装为 .app") {
+                        Task { await model.wrapDesktopEntry(entry) }
                     }
-                    Text(supported ? "一键安装" : "不支持当前镜像")
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .disabled(model.isBusy)
                 }
-                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
-            .disabled(model.isBusy || model.isActionPending || !supported)
         }
     }
 }
 
-// MARK: - Container applications
+// MARK: - Wrapped apps
 
-struct ContainerAppsView: View {
+private struct WrappedAppsTabView: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var environment: EnvironmentManager
-    @State private var query = ""
-
-    private var filtered: [DesktopEntry] {
-        let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !needle.isEmpty else { return model.containerEntries }
-        return model.containerEntries.filter {
-            $0.name.lowercased().contains(needle)
-                || $0.exec.lowercased().contains(needle)
-                || $0.filePath.lowercased().contains(needle)
-        }
-    }
+    @Binding var pendingRemove: WrappedApp?
 
     var body: some View {
-        VStack(spacing: 12) {
-            searchBar
-
-            if filtered.isEmpty {
-                GraftPanel {
-                    GraftEmptyState(
-                        symbol: "shippingbox",
-                        title: environment.colimaState == .running
-                            ? (query.isEmpty ? "容器内没有可用的图形应用" : "没有匹配的应用")
-                            : "Linux 运行环境尚未启动",
-                        message: environment.colimaState == .running
-                            ? "可以先到「应用商店」安装软件，或启动运行环境后刷新。"
-                            : "启动 Colima 和容器后，这里会列出所有可封装的 .desktop 条目。",
-                        actionTitle: environment.colimaState == .running ? "刷新" : "启动运行环境",
-                        action: {
-                            Task {
-                                if environment.colimaState == .running {
-                                    await model.refresh()
-                                } else {
-                                    await model.requestStartRuntime()
-                                }
-                            }
-                        }
-                    )
-                    .disabled(model.isBusy || model.isActionPending)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        ForEach(filtered) { entry in
-                            entryRow(entry)
-                            if entry.id != filtered.last?.id {
-                                Divider().opacity(0.5)
-                            }
-                        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("共 \(model.wrappedApps.count) 个已封装应用")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("刷新") {
+                        Task { await model.refresh() }
                     }
-                    .padding(.vertical, 4)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(.primary.opacity(0.07), lineWidth: 1)
+                    .controlSize(.small)
+                    .disabled(model.isBusy)
+                }
+
+                if model.wrappedApps.isEmpty {
+                    GraftPanel(style: .solid) {
+                        GraftEmptyState(
+                            symbol: "macwindow",
+                            title: "还没有已封装应用",
+                            message: "在应用商店安装软件或在来宾应用中封装 .desktop 条目后，会在这里列出。"
+                        )
                     }
-                }
-            }
-        }
-        .padding(EdgeInsets(top: 0, leading: 22, bottom: 22, trailing: 22))
-    }
-
-    private var searchBar: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("搜索容器内的 .desktop 应用", text: $query)
-                .textFieldStyle(.plain)
-
-            Button {
-                Task { await model.refresh() }
-            } label: {
-                Label("刷新", systemImage: "arrow.clockwise")
-            }
-            .controlSize(.small)
-            .disabled(model.isBusy || model.isActionPending)
-
-            Button {
-                Task { await model.wrapAllEntries() }
-            } label: {
-                Label("全部封装", systemImage: "square.and.arrow.down")
-            }
-            .controlSize(.small)
-            .disabled(model.containerEntries.isEmpty || model.isBusy || model.isActionPending)
-        }
-        .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(.primary.opacity(0.07), lineWidth: 1)
-        }
-    }
-
-    private func entryRow(_ entry: DesktopEntry) -> some View {
-        HStack(spacing: 12) {
-            GraftIconBadge(symbol: "app", size: 30)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.name)
-                    .font(.callout.weight(.semibold))
-                Text(entry.exec)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Text(entry.filePath)
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            Spacer()
-            Button("直接启动") {
-                Task { await model.launchDesktopEntry(entry) }
-            }
-            .controlSize(.small)
-            .disabled(model.isBusy || model.isActionPending)
-
-            Button("封装 .app") {
-                Task { await model.wrapAndReport(entry) }
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
-            .disabled(model.isBusy || model.isActionPending)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-    }
-}
-
-// MARK: - Wrapped applications
-
-struct WrappedAppsView: View {
-    @EnvironmentObject private var model: AppModel
-
-    var body: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Text("~/Applications/\(GraftConstants.appFolderName)/")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button {
-                    NSWorkspace.shared.open(AppWrapperGenerator.wrappersDirectory)
-                } label: {
-                    Label("打开目录", systemImage: "folder")
-                }
-                .controlSize(.small)
-            }
-
-            if model.wrappedApps.isEmpty {
-                GraftPanel {
-                    GraftEmptyState(
-                        symbol: "macwindow",
-                        title: "还没有生成任何 .app",
-                        message: "在「应用商店」或「容器应用」中封装应用后，会出现在这里。"
-                    )
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollView {
-                    VStack(spacing: 0) {
+                } else {
+                    LazyVStack(spacing: 8) {
                         ForEach(model.wrappedApps) { app in
-                            appRow(app)
-                            if app.id != model.wrappedApps.last?.id {
-                                Divider().opacity(0.5)
-                            }
+                            wrappedRow(app)
                         }
-                    }
-                    .padding(.vertical, 4)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(.primary.opacity(0.07), lineWidth: 1)
                     }
                 }
             }
+            .padding(EdgeInsets(top: 0, leading: 22, bottom: 22, trailing: 22))
         }
-        .padding(EdgeInsets(top: 0, leading: 22, bottom: 22, trailing: 22))
     }
 
-    private func appRow(_ app: WrappedApp) -> some View {
-        HStack(spacing: 12) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: app.bundleURL.path))
-                .resizable()
-                .frame(width: 30, height: 30)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(app.name)
-                    .font(.callout.weight(.semibold))
-                Text(app.bundleURL.path)
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+    private func wrappedRow(_ app: WrappedApp) -> some View {
+        GraftPanel(style: .solid) {
+            HStack(spacing: 12) {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: app.bundleURL.path))
+                    .resizable()
+                    .frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(app.name)
+                        .font(.callout.weight(.medium))
+                    Text(app.bundleURL.path)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Spacer()
+                Button("启动") {
+                    model.launch(app)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .disabled(model.isBusy)
+                Button("显示") {
+                    model.revealInFinder(app)
+                }
+                .controlSize(.small)
+                Button(role: .destructive) {
+                    pendingRemove = app
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+                .disabled(model.isBusy)
+                .help("移除快捷方式")
             }
-            Spacer()
-            Button("启动") {
-                model.launch(app)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
-            .disabled(model.isBusy || model.isActionPending)
-
-            Button("显示") {
-                model.reveal(app)
-            }
-            .controlSize(.small)
-
-            Button(role: .destructive) {
-                model.remove(app)
-            } label: {
-                Image(systemName: "trash")
-            }
-            .buttonStyle(.borderless)
-            .disabled(model.isBusy || model.isActionPending)
-            .help("删除生成的 .app")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
     }
 }
 
 // MARK: - Custom install
 
-enum CustomInstallMode: String, CaseIterable, Identifiable {
-    case package
-    case source
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .package: return "软件包"
-        case .source: return "源码 / 命令"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .package: return "shippingbox"
-        case .source: return "chevron.left.forwardslash.chevron.right"
-        }
-    }
-}
-
-struct CustomInstallView: View {
+private struct CustomInstallTabView: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var environment: EnvironmentManager
-    @AppStorage("graft.customInstallMode") private var mode: CustomInstallMode = .package
-    @State private var targetBase: BaseImage = .ubuntu
-    @State private var localPackageError: String?
-    @State private var showingLocalPackageError = false
-
-    private var localPackageExtension: String? {
-        switch targetBase {
-        case .ubuntu, .debian: return "deb"
-        case .alpine: return "apk"
-        case .rocky: return "rpm"
-        case .arch: return nil
-        }
-    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                targetPanel
+            LazyVStack(alignment: .leading, spacing: 16) {
+                packagePanel
+                localPackagePanel
+                sourcePanel
 
-                Picker("安装方式", selection: $mode) {
-                    ForEach(CustomInstallMode.allCases) { item in
-                        Label(item.title, systemImage: item.symbol).tag(item)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-
-                switch mode {
-                case .package:
-                    packagePanel
-                case .source:
-                    sourcePanel
-                }
-
-                notesPanel
-
-                Text("Graft 不持有或重新分发这些软件；许可证由对应发行方提供。自定义命令由您自行提供并承担相应责任。")
+                Text(InstallNotice.shortDisclaimer)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .padding(.leading, 4)
             }
             .padding(EdgeInsets(top: 0, leading: 22, bottom: 22, trailing: 22))
         }
-        .onAppear {
-            targetBase = environment.baseImage
-        }
-        .alert("无法安装软件包", isPresented: $showingLocalPackageError) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text(localPackageError ?? "请选择支持的软件包文件。")
-        }
-    }
-
-    private var targetPanel: some View {
-        GraftPanel {
-            HStack(spacing: 12) {
-                GraftIconBadge(symbol: "shippingbox", size: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("目标容器").font(.callout.weight(.semibold))
-                    Text("\(targetBase.displayName) · \(targetBase.containerName)\(environment.environmentName.isEmpty ? "" : "-\(environment.environmentName)") · \(targetBase.packageManager.displayName)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                Spacer(minLength: 8)
-                Picker("目标容器", selection: $targetBase) {
-                    ForEach(BaseImage.allCases) { base in
-                        Text("\(base.shortName)（\(model.containerStatusLabel(for: base))）").tag(base)
-                    }
-                }
-                .labelsHidden()
-                .frame(maxWidth: 230)
-            }
-        }
     }
 
     private var packagePanel: some View {
-        GraftPanel {
-            VStack(alignment: .leading, spacing: 12) {
-                GraftSectionTitle(
-                    "\(targetBase.packageManager.displayName) 软件包",
-                    subtitle: "输入 \(targetBase.displayName) 的软件包名。安装前会先显示许可证确认。"
-                )
-                HStack(spacing: 10) {
-                    TextField(targetBase.packagePlaceholder, text: $model.customPackage)
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit {
-                            guard !model.isBusy && !model.isActionPending else { return }
-                            Task { await model.installCustomPackage(target: targetBase) }
-                        }
-                    Button {
-                        Task { await model.installCustomPackage(target: targetBase) }
-                    } label: {
-                        if model.isBusy || model.isActionPending {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Text("安装")
-                        }
+        GraftPanel(style: .solid) {
+            GraftSectionTitle(
+                "Alpine 软件包",
+                subtitle: "输入一个或多个 Alpine 软件包名（空格分隔），通过 apk 安装到来宾根文件系统。"
+            )
+            HStack(spacing: 8) {
+                TextField("例如：firefox vlc gimp", text: $model.customPackage)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit {
+                        Task { await model.installCustomPackage() }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(
-                        model.isBusy || model.isActionPending
-                            || model.customPackage.trimmingCharacters(in: .whitespaces).isEmpty
-                    )
+                Button("安装软件包") {
+                    Task { await model.installCustomPackage() }
                 }
-
-                Divider()
-
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("本地软件包").font(.callout.weight(.semibold))
-                        Text(localPackageExtension.map { "选择 .\($0) 文件安装到 \(targetBase.displayName)" }
-                             ?? "Arch 暂不支持从本地软件包文件安装。")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button {
-                        chooseLocalPackage()
-                    } label: {
-                        Label("选择文件…", systemImage: "folder")
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(model.isBusy || model.isActionPending || localPackageExtension == nil)
-                }
-
-                Label(
-                    "安装到：\(targetBase.displayName)（\(targetBase.containerName)\(environment.environmentName.isEmpty ? "" : "-\(environment.environmentName)")）",
-                    systemImage: "shippingbox"
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .buttonStyle(.borderedProminent)
+                .disabled(model.isBusy || model.customPackage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            .padding(.top, 8)
         }
     }
 
-    private func chooseLocalPackage() {
-        guard let ext = localPackageExtension, !model.isBusy, !model.isActionPending else { return }
-        let base = targetBase
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
-        panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = [UTType(filenameExtension: ext) ?? .data]
-        panel.message = "选择要安装到 \(base.displayName) 的 .\(ext) 软件包"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        guard !model.isBusy && !model.isActionPending else { return }
-        guard url.pathExtension.lowercased() == ext else {
-            localPackageError = "\(base.displayName) 仅支持 .\(ext) 软件包文件。"
-            showingLocalPackageError = true
-            return
+    private var localPackagePanel: some View {
+        GraftPanel(style: .solid) {
+            GraftSectionTitle(
+                "本地 APK",
+                subtitle: "选择下载到本机的 .apk 文件，Graft 会将其复制到来宾并交给 apk 安装。"
+            )
+            HStack {
+                Button("选择 APK 文件…") {
+                    Task { await model.installLocalPackage() }
+                }
+                .disabled(model.isBusy)
+                Spacer()
+            }
+            .padding(.top, 8)
         }
-        Task { await model.installLocalPackage(url, target: base) }
     }
 
     private var sourcePanel: some View {
-        GraftPanel {
-            VStack(alignment: .leading, spacing: 12) {
-                GraftSectionTitle(
-                    "源码编译 / 自定义命令",
-                    subtitle: "在 \(targetBase.displayName) 容器内以 graft 用户非交互执行；可使用免密 sudo。"
-                )
-
-                TextEditor(text: $model.sourceCommand)
-                    .font(.system(.caption, design: .monospaced))
-                    .scrollContentBackground(.hidden)
-                    .padding(8)
-                    .frame(minHeight: 150)
-                    .background(
-                        Color(nsColor: .textBackgroundColor).opacity(0.55),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(.primary.opacity(0.08), lineWidth: 1)
-                    }
-
-                Toggle(
-                    "先安装编译工具（build-essential / base-devel / build-base）",
-                    isOn: $model.installBuildTools
-                )
-                .font(.caption)
-
-                HStack(spacing: 10) {
-                    Label(
-                        "命令可访问挂载的宿主目录，请只执行可信内容。",
-                        systemImage: "exclamationmark.triangle"
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                    Spacer()
-
-                    Button {
-                        Task { await model.installFromSource(target: targetBase) }
-                    } label: {
-                        if model.isBusy || model.isActionPending {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Text("执行")
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(model.isBusy || model.isActionPending || !model.sourceCommandIsRunnable)
+        GraftPanel(style: .solid) {
+            GraftSectionTitle(
+                "源码 / 自定义命令",
+                subtitle: "在来宾根文件系统的 shell 中运行构建命令；输出会写入调试日志。"
+            )
+            TextEditor(text: $model.sourceCommand)
+                .font(.system(.caption, design: .monospaced))
+                .frame(minHeight: 170)
+                .padding(6)
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(.primary.opacity(0.08), lineWidth: 1)
                 }
-
-                Label(
-                    "命令以非交互方式执行，pacman/apt 等确认提示会自动回答 y。安装普通软件包建议使用「软件包」模式。",
-                    systemImage: "terminal"
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-                Label(
-                    "执行完成后，新出现的 .desktop 会进入「容器应用」；Graft 也会扫描 /usr/local/share/applications。",
-                    systemImage: "info.circle"
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    private var notesPanel: some View {
-        GraftPanel {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(mode == .package ? "说明" : "源码安装说明")
-                    .font(.headline)
-                if mode == .package {
-                    Label("安装过程需要容器已经启动；Graft 会自动启动 Colima。", systemImage: "info.circle")
-                    Label(
-                        "软件包名区分大小写，且必须存在于 \(targetBase.displayName) 已配置的软件源。",
-                        systemImage: "info.circle"
-                    )
-                    Label("安装完成后，可在「容器应用」页手动选择要封装的 .desktop 条目。", systemImage: "info.circle")
-                } else {
-                    Label("命令在 Linux 容器内非交互执行；pacman/apt 等确认提示会自动回答 y。", systemImage: "info.circle")
-                    Label("安装普通软件包建议使用「软件包」模式，不需要把它当源码命令执行。", systemImage: "info.circle")
-                    Label("编译工具会安装到 \(targetBase.displayName) 容器；首次使用会拉取基础镜像。", systemImage: "info.circle")
-                    Label("源码编译的 .desktop 通常位于 /usr/local/share/applications。", systemImage: "info.circle")
+                .padding(.top, 8)
+            HStack {
+                Toggle("同时安装 build-base 构建依赖", isOn: $model.installBuildTools)
+                    .toggleStyle(.checkbox)
+                Spacer()
+                Button("运行") {
+                    Task { await model.runSourceInstall() }
                 }
+                .buttonStyle(.borderedProminent)
+                .disabled(model.isBusy || model.sourceCommand.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
         }
     }
 }

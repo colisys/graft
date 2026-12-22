@@ -1,14 +1,12 @@
 import Foundation
 import AppKit
 
-/// A macOS `.app` generated from a Linux desktop entry.
+/// A macOS `.app` generated from a Linux desktop entry running in Sclereid.
 public struct WrappedApp: Identifiable, Hashable, Sendable {
     public let name: String
     public let bundleURL: URL
     public let desktopFile: String?
     public let presetID: String?
-    public let containerName: String?
-    public let baseImage: BaseImage?
     public let exec: String?
 
     public var id: String { bundleURL.path }
@@ -18,25 +16,22 @@ public struct WrappedApp: Identifiable, Hashable, Sendable {
         bundleURL: URL,
         desktopFile: String?,
         presetID: String? = nil,
-        containerName: String? = nil,
-        baseImage: BaseImage? = nil,
         exec: String? = nil
     ) {
         self.name = name
         self.bundleURL = bundleURL
         self.desktopFile = desktopFile
         self.presetID = presetID
-        self.containerName = containerName
-        self.baseImage = baseImage
         self.exec = exec
     }
 }
 
 /// Builds native `.app` bundles under `~/Applications/AquaLinux Apps/`.
 ///
-/// Each bundle contains a standard `Info.plist`, an `.icns` converted from the
-/// Linux icon, and a launcher script. No Xcode project or nested binary is
-/// required, which keeps generation fast and the result inspectable.
+/// Each bundle contains Info.plist, an optional `.icns`, a `session.json`
+/// describing the Sclereid application, a clean `launch.sh` entry point, and
+/// the native `GraftLauncher` executable that reads `session.json` and hosts
+/// the guest session directly through GraftCore.
 @MainActor
 public final class AppWrapperGenerator {
     public nonisolated let log: LogStore
@@ -57,9 +52,44 @@ public final class AppWrapperGenerator {
     }
 
     public static var wrappersDirectory: URL {
-        FileManager.default.homeDirectoryForCurrentUser
+        if let override = ProcessInfo.processInfo.environment["GRAFT_WRAPPERS_DIR"],
+           !override.isEmpty {
+            return URL(fileURLWithPath: override, isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Applications", isDirectory: true)
             .appendingPathComponent(GraftConstants.appFolderName, isDirectory: true)
+    }
+
+    public static func scanWrappedApps() -> [WrappedApp] {
+        let fileManager = FileManager.default
+        guard let urls = try? fileManager.contentsOfDirectory(
+            at: wrappersDirectory,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) else { return [] }
+        var apps: [WrappedApp] = []
+        for url in urls where url.pathExtension == "app" {
+            let plistURL = url.appendingPathComponent("Contents/Info.plist")
+            guard let data = try? Data(contentsOf: plistURL),
+                  let plist = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any] else {
+                continue
+            }
+            let desktopFile = plist["GraftDesktopFile"] as? String
+            let exec = plist["GraftExec"] as? String
+            guard desktopFile != nil || exec != nil || plist["GraftRuntime"] != nil else { continue }
+            let displayName = (plist["CFBundleDisplayName"] as? String)
+                ?? (plist["CFBundleName"] as? String)
+                ?? url.deletingPathExtension().lastPathComponent
+            apps.append(WrappedApp(
+                name: displayName,
+                bundleURL: url,
+                desktopFile: desktopFile,
+                presetID: plist["GraftPresetID"] as? String,
+                exec: exec
+            ))
+        }
+        return apps.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     @discardableResult
@@ -74,7 +104,7 @@ public final class AppWrapperGenerator {
         )
 
         let appName = sanitizeBundleName(entry.name, fallback: entry.executableToken)
-        let bundleName = "\(appName) [\(configuration.containerName)]"
+        let bundleName = "\(appName) [Sclereid]"
         let bundleURL = Self.wrappersDirectory
             .appendingPathComponent(bundleName, isDirectory: true)
             .appendingPathExtension("app")
@@ -88,7 +118,6 @@ public final class AppWrapperGenerator {
         try fileManager.createDirectory(at: macOSURL, withIntermediateDirectories: true)
         try fileManager.createDirectory(at: resourcesURL, withIntermediateDirectories: true)
 
-        // Icon
         var hasIcon = false
         if let icnsURL = try? await iconComposer.makeICNS(
             asset: icon,
@@ -106,7 +135,6 @@ public final class AppWrapperGenerator {
             try? fileManager.removeItem(at: icnsURL.deletingLastPathComponent())
         }
 
-        // Info.plist
         let slug = sanitizeIdentifier(bundleName)
         let sessionID = slug
         let bundleIdentifier = GraftConstants.appBundleIdentifierPrefix + slug
@@ -126,11 +154,10 @@ public final class AppWrapperGenerator {
             "NSHighResolutionCapable": true,
             "NSSupportsAutomaticGraphicsSwitching": true,
             "LSUIElement": false,
-            "GraftContainerName": configuration.containerName,
-            "GraftBaseImage": configuration.baseImage.rawValue,
+            "GraftGeneratedBy": "Graft",
+            "GraftRuntime": GraftConstants.runtimeName,
             "GraftDesktopFile": entry.filePath,
-            "GraftExec": entry.exec,
-            "GraftGeneratedBy": "Graft"
+            "GraftExec": entry.exec
         ]
         if let presetID = configuration.presetID, !presetID.isEmpty {
             plist["GraftPresetID"] = presetID
@@ -146,7 +173,12 @@ public final class AppWrapperGenerator {
         )
         try plistData.write(to: contentsURL.appendingPathComponent("Info.plist"))
 
-        // Launcher: native helper + shell script in Resources.
+        let session = configuration.sessionConfiguration(entry: entry, sessionID: sessionID)
+        try session.encodedJSON().write(
+            to: resourcesURL.appendingPathComponent("session.json"),
+            options: .atomic
+        )
+
         let script = LauncherScriptBuilder.build(
             entry: entry,
             configuration: configuration,
@@ -154,32 +186,16 @@ public final class AppWrapperGenerator {
         )
         let scriptURL = resourcesURL.appendingPathComponent("launch.sh")
         try script.write(to: scriptURL, atomically: true, encoding: .utf8)
-        try fileManager.setAttributes(
-            [.posixPermissions: 0o755],
-            ofItemAtPath: scriptURL.path
-        )
+        try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
 
-        let launcherURL = macOSURL.appendingPathComponent("launcher")
-        if let helper = launcherHelperURL() {
-            let stagedLauncher = macOSURL.appendingPathComponent("launcher.new")
-            try? fileManager.removeItem(at: stagedLauncher)
-            try fileManager.copyItem(at: helper, to: stagedLauncher)
-            try fileManager.setAttributes(
-                [.posixPermissions: 0o755],
-                ofItemAtPath: stagedLauncher.path
-            )
-            _ = try fileManager.replaceItemAt(launcherURL, withItemAt: stagedLauncher)
-        } else {
-            log.append(
-                "未找到 GraftLauncher，回退到 shell 启动器；Dock 图标可能持续弹跳。",
-                level: .warning
-            )
-            try script.write(to: launcherURL, atomically: true, encoding: .utf8)
-            try fileManager.setAttributes(
-                [.posixPermissions: 0o755],
-                ofItemAtPath: launcherURL.path
-            )
+        guard let helper = launcherHelperURL() else {
+            throw GraftError.wrapperGenerationFailed("未找到 GraftLauncher；请先从项目构建 GraftLauncher。")
         }
+        let launcherURL = macOSURL.appendingPathComponent("launcher")
+        try fileManager.copyItem(at: helper, to: launcherURL)
+        try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: launcherURL.path)
+
+        try copyBridgeResource(into: resourcesURL)
 
         if fileManager.fileExists(atPath: bundleURL.path) {
             _ = try fileManager.replaceItemAt(bundleURL, withItemAt: stagingURL)
@@ -187,9 +203,6 @@ public final class AppWrapperGenerator {
             try fileManager.moveItem(at: stagingURL, to: bundleURL)
         }
 
-        removeLegacyBundle(named: appName, containerName: configuration.containerName, desktopFile: entry.filePath, keeping: bundleURL)
-
-        // Ask LaunchServices to refresh the icon / registration.
         if let lsregister = configuration.tools.lsregister {
             _ = try? await runner.run(
                 lsregister,
@@ -200,21 +213,162 @@ public final class AppWrapperGenerator {
 
         log.append("已生成 \(bundleName).app（\(entry.name)）", level: .success)
         return WrappedApp(
-            name: bundleName,
+            name: entry.name,
             bundleURL: bundleURL,
             desktopFile: entry.filePath,
             presetID: configuration.presetID,
-            containerName: configuration.containerName,
-            baseImage: configuration.baseImage,
             exec: entry.exec
         )
     }
 
-    // MARK: - Launcher helper
+    // MARK: - Migration
 
-    /// Locates the prebuilt native launcher shipped with Graft. In a bundle it
-    /// lives in Contents/Resources; under `swift run` it sits next to the
-    /// executable in the build products directory.
+    /// Upgrades a wrapper created by older Graft versions in place: preserves
+    /// the bundle location, icon and records, replaces the legacy shell
+    /// launcher with the native GraftLauncher, writes a Sclereid `session.json`
+    /// and removes legacy backend keys from Info.plist.
+    @discardableResult
+    public func migrateLegacyWrapper(
+        at bundleURL: URL,
+        configuration: LauncherConfiguration
+    ) -> Bool {
+        let contentsURL = bundleURL.appendingPathComponent("Contents", isDirectory: true)
+        let macOSURL = contentsURL.appendingPathComponent("MacOS", isDirectory: true)
+        let resourcesURL = contentsURL.appendingPathComponent("Resources", isDirectory: true)
+        let launcherURL = macOSURL.appendingPathComponent("launcher")
+        let sessionURL = resourcesURL.appendingPathComponent("session.json")
+        let plistURL = contentsURL.appendingPathComponent("Info.plist")
+
+        guard let plistData = try? Data(contentsOf: plistURL),
+              var plist = (try? PropertyListSerialization.propertyList(from: plistData, format: nil)) as? [String: Any] else {
+            return false
+        }
+        let launcherData = try? Data(contentsOf: launcherURL)
+        let isScript = launcherData?.starts(with: Data("#!".utf8)) ?? false
+        let hasLegacyKeys = plist["GraftBaseImage"] != nil || plist["GraftContainerName"] != nil
+        let hasSession = fileManager.fileExists(atPath: sessionURL.path)
+        guard isScript || hasLegacyKeys || !hasSession else { return false }
+
+        let appName = (plist["CFBundleDisplayName"] as? String)
+            ?? (plist["CFBundleName"] as? String)
+            ?? bundleURL.deletingPathExtension().lastPathComponent
+        let desktopFile = plist["GraftDesktopFile"] as? String
+        let legacyPresetID = plist["GraftPresetID"] as? String
+        let legacyExec = plist["GraftExec"] as? String
+
+        var entry: DesktopEntry?
+        if let desktopFile {
+            entry = (try? SclereidProvisioner.listDesktopEntries())?.first { $0.filePath == desktopFile }
+        }
+        if entry == nil, let legacyExec, !legacyExec.isEmpty {
+            entry = DesktopEntry(
+                filePath: desktopFile ?? "",
+                name: appName,
+                exec: legacyExec,
+                iconName: plist["CFBundleIconFile"] as? String
+            )
+        }
+        guard let entry else { return false }
+
+        var effective = configuration
+        if effective.presetID == nil { effective.presetID = legacyPresetID }
+        let sessionID = sanitizeIdentifier(bundleURL.deletingPathExtension().lastPathComponent)
+        let session = effective.sessionConfiguration(entry: entry, sessionID: sessionID)
+
+        do {
+            try fileManager.createDirectory(at: resourcesURL, withIntermediateDirectories: true)
+            try session.encodedJSON().write(to: sessionURL, options: .atomic)
+            let script = LauncherScriptBuilder.build(entry: entry, configuration: effective, sessionID: sessionID)
+            let scriptURL = resourcesURL.appendingPathComponent("launch.sh")
+            try? fileManager.removeItem(at: resourcesURL.appendingPathComponent("launch.legacy.sh"))
+            try script.write(to: scriptURL, atomically: true, encoding: .utf8)
+            try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
+
+            try fileManager.createDirectory(at: macOSURL, withIntermediateDirectories: true)
+            guard let helper = launcherHelperURL() else {
+                throw GraftError.wrapperGenerationFailed("未找到 GraftLauncher")
+            }
+            try? fileManager.removeItem(at: launcherURL)
+            try fileManager.copyItem(at: helper, to: launcherURL)
+            try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: launcherURL.path)
+
+            try copyBridgeResource(into: resourcesURL)
+
+            plist.removeValue(forKey: "GraftBaseImage")
+            plist.removeValue(forKey: "GraftContainerName")
+            plist["GraftRuntime"] = GraftConstants.runtimeName
+            plist["GraftDesktopFile"] = entry.filePath
+            plist["GraftExec"] = entry.exec
+            if let presetID = effective.presetID, !presetID.isEmpty {
+                plist["GraftPresetID"] = presetID
+            }
+            let updatedPlist = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+            try updatedPlist.write(to: plistURL, options: .atomic)
+            log.append(
+                "已迁移旧启动器：\(bundleURL.deletingPathExtension().lastPathComponent).app",
+                level: .info
+            )
+            return true
+        } catch {
+            log.append(
+                "迁移旧启动器失败（\(bundleURL.lastPathComponent)）：\(error.localizedDescription)",
+                level: .warning
+            )
+            return false
+        }
+    }
+
+    @discardableResult
+    public func upgradeLauncherScript(
+        at bundleURL: URL,
+        entry: DesktopEntry,
+        configuration: LauncherConfiguration
+    ) -> Bool {
+        let resourcesURL = bundleURL
+            .appendingPathComponent("Contents", isDirectory: true)
+            .appendingPathComponent("Resources", isDirectory: true)
+        let scriptURL = resourcesURL.appendingPathComponent("launch.sh")
+        let sessionURL = resourcesURL.appendingPathComponent("session.json")
+        let bundleName = bundleURL.deletingPathExtension().lastPathComponent
+        let sessionID = sanitizeIdentifier(bundleName)
+        guard !SessionRegistry.activeSessions().contains(where: { $0.id.hasPrefix(sessionID + ".") }) else {
+            log.append("\(bundleName).app 正在运行，下次启动 Graft 时再更新启动器", level: .info)
+            return false
+        }
+
+        let session = configuration.sessionConfiguration(entry: entry, sessionID: sessionID)
+        let script = LauncherScriptBuilder.build(entry: entry, configuration: configuration, sessionID: sessionID)
+        let currentScript = try? String(contentsOf: scriptURL, encoding: .utf8)
+        let currentSession = try? Data(contentsOf: sessionURL)
+        let desiredSession = try? session.encodedJSON()
+        guard script != currentScript || desiredSession != currentSession else { return false }
+        do {
+            try desiredSession?.write(to: sessionURL, options: .atomic)
+            try script.write(to: scriptURL, atomically: true, encoding: .utf8)
+            try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
+            log.append("已更新 \(bundleName).app 的 Sclereid 启动器", level: .info)
+            return true
+        } catch {
+            log.append("更新 \(bundleName).app 启动器失败：\(error.localizedDescription)", level: .warning)
+            return false
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func copyBridgeResource(into resourcesURL: URL) throws {
+        guard let bridge = SclereidPaths.bundledBridgeURL else {
+            log.append("未找到 Sclereid 来宾桥资源；生成的 .app 依赖已准备的运行环境。", level: .warning)
+            return
+        }
+        let directory = resourcesURL.appendingPathComponent("Sclereid", isDirectory: true)
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        let destination = directory.appendingPathComponent("bridge")
+        try? fileManager.removeItem(at: destination)
+        try fileManager.copyItem(at: bridge, to: destination)
+        try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: destination.path)
+    }
+
     private func launcherHelperURL() -> URL? {
         if let launcherHelperOverride,
            fileManager.isExecutableFile(atPath: launcherHelperOverride.path) {
@@ -237,131 +391,7 @@ public final class AppWrapperGenerator {
                     .appendingPathComponent("GraftLauncher")
             )
         }
-        return candidates.first {
-            fileManager.isExecutableFile(atPath: $0.path)
-        }
-    }
-
-    /// Upgrades wrappers generated by older Graft versions (a shell script at
-    /// Contents/MacOS/launcher) to the native launcher without regenerating
-    /// the app bundle.
-    @discardableResult
-    public func migrateLegacyWrapper(at bundleURL: URL) -> Bool {
-        let contentsURL = bundleURL.appendingPathComponent("Contents", isDirectory: true)
-        let macOSURL = contentsURL.appendingPathComponent("MacOS", isDirectory: true)
-        let resourcesURL = contentsURL.appendingPathComponent("Resources", isDirectory: true)
-        let launcherURL = macOSURL.appendingPathComponent("launcher")
-        let scriptURL = resourcesURL.appendingPathComponent("launch.sh")
-
-        guard let helper = launcherHelperURL(),
-              let data = try? Data(contentsOf: launcherURL),
-              data.starts(with: Data("#!".utf8)),
-              let script = String(data: data, encoding: .utf8) else {
-            return false
-        }
-
-        let patched = script.replacingOccurrences(
-            of: "/usr/bin/open -a",
-            with: "/usr/bin/open -g -a"
-        )
-
-        do {
-            try fileManager.createDirectory(at: resourcesURL, withIntermediateDirectories: true)
-            try patched.write(to: scriptURL, atomically: true, encoding: .utf8)
-            try fileManager.setAttributes(
-                [.posixPermissions: 0o755],
-                ofItemAtPath: scriptURL.path
-            )
-            try? fileManager.removeItem(at: launcherURL)
-            try fileManager.copyItem(at: helper, to: launcherURL)
-            try fileManager.setAttributes(
-                [.posixPermissions: 0o755],
-                ofItemAtPath: launcherURL.path
-            )
-            log.append(
-                "已升级旧启动器：\(bundleURL.deletingPathExtension().lastPathComponent).app",
-                level: .info
-            )
-            return true
-        } catch {
-            log.append(
-                "升级旧启动器失败（\(bundleURL.lastPathComponent)）：\(error.localizedDescription)",
-                level: .warning
-            )
-            return false
-        }
-    }
-
-    /// Rewrites `Contents/Resources/launch.sh` for a bundle created by an
-    /// older Graft version. The newer launcher records the container PID and
-    /// terminates the Linux process when the macOS app exits.
-    @discardableResult
-    public func upgradeLauncherScript(
-        at bundleURL: URL,
-        entry: DesktopEntry,
-        configuration: LauncherConfiguration
-    ) -> Bool {
-        let scriptURL = bundleURL
-            .appendingPathComponent("Contents", isDirectory: true)
-            .appendingPathComponent("Resources", isDirectory: true)
-            .appendingPathComponent("launch.sh")
-        guard let current = try? String(contentsOf: scriptURL, encoding: .utf8) else { return false }
-
-        let bundleName = bundleURL.deletingPathExtension().lastPathComponent
-        let sessionID = sanitizeIdentifier(bundleName)
-        guard !SessionRegistry.activeSessions().contains(where: { $0.id.hasPrefix(sessionID + ".") }) else {
-            log.append("\(bundleName).app 正在运行，下次启动 Graft 时再更新启动器", level: .info)
-            return false
-        }
-
-        let script = LauncherScriptBuilder.build(
-            entry: entry,
-            configuration: configuration,
-            sessionID: sessionID
-        )
-        // Regenerate when settings such as GPU mode, refresh cap or shim paths
-        // change; a matching script needs no write.
-        guard script != current else { return false }
-        do {
-            try script.write(to: scriptURL, atomically: true, encoding: .utf8)
-            try fileManager.setAttributes(
-                [.posixPermissions: 0o755],
-                ofItemAtPath: scriptURL.path
-            )
-            log.append("已更新 \(bundleName).app 的启动器（应用新设置）", level: .info)
-            return true
-        } catch {
-            log.append(
-                "更新 \(bundleName).app 启动器失败：\(error.localizedDescription)",
-                level: .warning
-            )
-            return false
-        }
-    }
-
-    // MARK: - Naming
-
-    /// Removes a wrapper produced by the old naming scheme, which used the bare
-    /// app name for every container and therefore collided across base images.
-    private func removeLegacyBundle(
-        named appName: String,
-        containerName: String,
-        desktopFile: String,
-        keeping keptURL: URL
-    ) {
-        let legacyURL = Self.wrappersDirectory
-            .appendingPathComponent(appName, isDirectory: true)
-            .appendingPathExtension("app")
-        guard legacyURL.path != keptURL.path,
-              fileManager.fileExists(atPath: legacyURL.path) else { return }
-
-        let plistURL = legacyURL.appendingPathComponent("Contents/Info.plist")
-        guard let data = try? Data(contentsOf: plistURL),
-              let plist = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
-              plist["GraftContainerName"] as? String == containerName,
-              plist["GraftDesktopFile"] as? String == desktopFile else { return }
-
-        try? fileManager.removeItem(at: legacyURL)
+        return candidates.first { fileManager.isExecutableFile(atPath: $0.path) }
     }
 
     private func sanitizeBundleName(_ name: String, fallback: String) -> String {

@@ -10,25 +10,25 @@ final class SessionRegistryTests: XCTestCase {
         XCTAssertTrue(active.contains { $0.id == file.lastPathComponent })
     }
 
-    func testMarkerCarriesContainerAndPIDFile() throws {
+    func testMarkerCarriesRuntimeAndSessionDirectory() throws {
         let file = try writeMarker(
             pid: getpid(),
-            container: "graft-runtime-debian",
-            pidFile: "/tmp/graft-session-test-123.pid"
+            runtime: "Sclereid",
+            sessionDirectory: "/tmp/graft-session-test-123"
         )
         defer { try? FileManager.default.removeItem(at: file) }
 
         let session = SessionRegistry.activeSessions()
             .first { $0.id == file.lastPathComponent }
-        XCTAssertEqual(session?.containerName, "graft-runtime-debian")
-        XCTAssertEqual(session?.pidFile, "/tmp/graft-session-test-123.pid")
+        XCTAssertEqual(session?.runtimeIdentifier, "Sclereid")
+        XCTAssertEqual(session?.sessionDirectory, "/tmp/graft-session-test-123")
     }
 
     func testDeadMarkerIsReportedStaleAndRemoved() throws {
         let file = try writeMarker(
             pid: 999_999,
-            container: "graft-runtime",
-            pidFile: "/tmp/graft-session-dead.pid"
+            runtime: "Sclereid",
+            sessionDirectory: "/tmp/graft-session-dead"
         )
 
         XCTAssertFalse(
@@ -41,14 +41,14 @@ final class SessionRegistryTests: XCTestCase {
 
     private func writeMarker(
         pid: Int32,
-        container: String = "graft-runtime",
-        pidFile: String = "/tmp/graft-session.pid"
+        runtime: String = "Sclereid",
+        sessionDirectory: String = "/tmp/graft-session"
     ) throws -> URL {
         SessionRegistry.prepare()
         let file = SessionRegistry.sessionsDirectory
             .appendingPathComponent("test-\(UUID().uuidString).session")
         let timestamp = Int(Date().timeIntervalSince1970) - 8 * 24 * 60 * 60
-        let contents = "\(pid)\t\(timestamp)\tOld\t\(container)\t\(pidFile)\n"
+        let contents = "\(pid)\t\(timestamp)\tOld\t\(runtime)\t\(sessionDirectory)\n"
         try contents.write(to: file, atomically: true, encoding: .utf8)
         return file
     }

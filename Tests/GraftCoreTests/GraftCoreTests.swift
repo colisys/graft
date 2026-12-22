@@ -151,83 +151,99 @@ final class ShellQuoteTests: XCTestCase {
 }
 
 final class HostArchitectureTests: XCTestCase {
-    func testDockerPlatformMatchesDockerNaming() {
-        XCTAssertEqual(HostArchitecture.arm64.dockerPlatform, "linux/arm64")
-        XCTAssertEqual(HostArchitecture.x86_64.dockerPlatform, "linux/amd64")
-        XCTAssertEqual(HostArchitecture.arm64.debArchitecture, "arm64")
-        XCTAssertEqual(HostArchitecture.x86_64.debArchitecture, "amd64")
+    func testSclereidSupportIsX86Only() {
+        XCTAssertTrue(HostArchitecture.x86_64.supportsSclereid)
+        XCTAssertFalse(HostArchitecture.arm64.supportsSclereid)
+    }
+
+    func testSclereidResourcesClamp() {
+        let low = SclereidResources(cpuCount: 0, memoryGB: 0)
+        XCTAssertEqual(low.cpuCount, 1)
+        XCTAssertEqual(low.memoryGB, 1)
+        let high = SclereidResources(cpuCount: 99, memoryGB: 99)
+        XCTAssertEqual(high.cpuCount, 8)
+        XCTAssertEqual(high.memoryGB, 32)
+    }
+}
+
+final class SclereidConfigurationTests: XCTestCase {
+    func testSessionConfigurationRoundTrip() throws {
+        let entry = DesktopEntry(
+            filePath: "/usr/share/applications/firefox.desktop",
+            name: "Firefox",
+            exec: "firefox %u",
+            iconName: "firefox"
+        )
+        let configuration = SclereidSessionConfiguration.from(
+            entry: entry,
+            resources: SclereidResources(cpuCount: 3, memoryGB: 4),
+            presetID: "firefox",
+            sessionID: "test-session"
+        )
+        let data = try configuration.encodedJSON()
+        let decoded = try JSONDecoder().decode(SclereidSessionConfiguration.self, from: data)
+        XCTAssertEqual(decoded.appName, "Firefox")
+        XCTAssertEqual(decoded.launchTokens, ["firefox"])
+        XCTAssertEqual(decoded.presetID, "firefox")
+        XCTAssertEqual(decoded.resources.cpuCount, 3)
+        XCTAssertEqual(decoded.sessionID, "test-session")
+    }
+
+    func testDAXLayoutFitsRegion() {
+        XCTAssertLessThanOrEqual(
+            SclereidConstants.daxSlots * SclereidConstants.daxSlotRange,
+            SclereidConstants.daxRegionBytes
+        )
+    }
+
+    func testAPKRepositoriesUseSignedHTTPMirror() {
+        XCTAssertTrue(SclereidConstants.apkRepositories.allSatisfy { $0.hasPrefix("http://") })
     }
 }
 
 final class LauncherScriptBuilderTests: XCTestCase {
-    private func makeConfiguration(entry: DesktopEntry) -> LauncherConfiguration {
+    private func makeConfiguration() -> LauncherConfiguration {
         var tools = ToolLocations()
-        tools.docker = "/usr/local/bin/docker"
-        tools.colima = "/usr/local/bin/colima"
-        tools.xhost = "/opt/X11/bin/xhost"
+        tools.qemu = "/opt/homebrew/bin/qemu-system-x86_64"
         return LauncherConfiguration(
             tools: tools,
-            colimaStartArguments: ["--vm-type=vz", "--cpu", "4"],
-            containerRunArguments: ["run", "-d", "--name", "graft-runtime", "graft/ubuntu-desktop:24.04", "sleep", "infinity"],
-            containerName: GraftConstants.containerName,
-            display: GraftConstants.display,
-            launchTokens: ["dbus-run-session", "--", "/usr/bin/code", "--no-sandbox"],
-            processName: "code",
-            xquartzAppPath: "/Applications/Utilities/XQuartz.app",
-            sessionDirectory: "/tmp/sessions",
-            logDirectory: "/tmp/logs"
+            resources: SclereidResources(cpuCount: 2, memoryGB: 2),
+            presetID: "firefox",
+            qemuPath: tools.qemu
         )
     }
 
-    func testScriptContainsBootSequence() {
+    func testScriptUsesSclereidNativeLauncherOnly() {
         let entry = DesktopEntry(
-            filePath: "/usr/share/applications/code.desktop",
-            name: "Visual Studio Code",
-            exec: "/usr/share/code/code %F"
+            filePath: "/usr/share/applications/firefox.desktop",
+            name: "Firefox",
+            exec: "firefox %u"
         )
         let script = LauncherScriptBuilder.build(
             entry: entry,
-            configuration: makeConfiguration(entry: entry),
-            sessionID: "visual-studio-code"
+            configuration: makeConfiguration(),
+            sessionID: "firefox"
         )
         XCTAssertTrue(script.hasPrefix("#!/bin/bash"))
-        XCTAssertTrue(script.contains("colima"))
-        XCTAssertTrue(script.contains("--vm-type=vz"))
-        XCTAssertTrue(script.contains("xhost"))
-        XCTAssertTrue(script.contains("docker"))
-        XCTAssertTrue(script.contains("dbus-run-session"))
-        XCTAssertTrue(script.contains("SESSION_FILE"))
-        XCTAssertTrue(script.contains("GRAFT_PID_FILE"))
-        XCTAssertTrue(script.contains("exec -u graft"))
-        XCTAssertTrue(script.contains("container did not become ready"))
-    }
-
-    func testInjectionIsQuoted() {
-        let malicious = "Evil'; touch /tmp/pwned; #"
-        let entry = DesktopEntry(
-            filePath: "/tmp/evil.desktop",
-            name: malicious,
-            exec: "evil"
-        )
-        let script = LauncherScriptBuilder.build(
-            entry: entry,
-            configuration: makeConfiguration(entry: entry),
-            sessionID: "evil"
-        )
-        XCTAssertTrue(script.contains("NAME=" + ShellQuote.quote(malicious)))
-        XCTAssertFalse(script.contains("NAME=Evil'; touch"))
+        XCTAssertTrue(script.contains("session.json"))
+        XCTAssertTrue(script.contains("MacOS/launcher"))
+        XCTAssertFalse(script.contains("colima"))
+        XCTAssertFalse(script.contains("docker"))
+        XCTAssertFalse(script.contains("xquartz"))
+        XCTAssertFalse(script.contains("xrandr"))
+        XCTAssertFalse(script.contains("XQuartz"))
     }
 
     func testGeneratedScriptHasValidBashSyntax() throws {
         let entry = DesktopEntry(
-            filePath: "/usr/share/applications/code.desktop",
-            name: "Visual Studio Code",
-            exec: "/usr/share/code/code %F"
+            filePath: "/usr/share/applications/firefox.desktop",
+            name: "Firefox",
+            exec: "firefox %u"
         )
         let script = LauncherScriptBuilder.build(
             entry: entry,
-            configuration: makeConfiguration(entry: entry),
-            sessionID: "vscode"
+            configuration: makeConfiguration(),
+            sessionID: "firefox"
         )
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("graft-script-\(UUID().uuidString).sh")
@@ -240,6 +256,130 @@ final class LauncherScriptBuilderTests: XCTestCase {
         try process.run()
         process.waitUntilExit()
         XCTAssertEqual(process.terminationStatus, 0)
+    }
+
+    func testEmbeddedNewlineInDesktopPathCannotInjectShell() {
+        let entry = DesktopEntry(
+            filePath: "/tmp/evil.desktop\ntouch /tmp/pwned",
+            name: "Evil",
+            exec: "evil"
+        )
+        let script = LauncherScriptBuilder.build(
+            entry: entry,
+            configuration: makeConfiguration(),
+            sessionID: "evil"
+        )
+        XCTAssertFalse(script.contains("\ntouch /tmp/pwned"))
+    }
+}
+
+@MainActor
+final class AppWrapperGeneratorTests: XCTestCase {
+    private func withTemporaryWrappers(_ body: (AppWrapperGenerator, URL) async throws -> Void) async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("graft-wrapper-tests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let helper = directory.appendingPathComponent("GraftLauncher")
+        try Data([0xcf, 0xfa, 0xed, 0xfe, 0x00, 0x00, 0x00, 0x00]).write(to: helper)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helper.path)
+
+        let previous = ProcessInfo.processInfo.environment["GRAFT_WRAPPERS_DIR"]
+        setenv("GRAFT_WRAPPERS_DIR", directory.appendingPathComponent("Apps").path, 1)
+        defer {
+            if let previous { setenv("GRAFT_WRAPPERS_DIR", previous, 1) }
+            else { unsetenv("GRAFT_WRAPPERS_DIR") }
+        }
+
+        var tools = ToolLocations()
+        tools.iconutil = nil
+        let log = LogStore()
+        let generator = AppWrapperGenerator(log: log, launcherHelperOverride: helper)
+        try await body(generator, directory)
+    }
+
+    func testGenerateWritesSclereidBundle() async throws {
+        try await withTemporaryWrappers { generator, _ in
+            let entry = DesktopEntry(
+                filePath: "/usr/share/applications/firefox.desktop",
+                name: "Firefox",
+                exec: "firefox %u",
+                iconName: "firefox"
+            )
+            let configuration = LauncherConfiguration(
+                tools: ToolLocations(),
+                resources: SclereidResources(cpuCount: 2, memoryGB: 2),
+                presetID: "firefox"
+            )
+            let app = try await generator.generate(entry: entry, icon: nil, configuration: configuration)
+            let contents = app.bundleURL.appendingPathComponent("Contents", isDirectory: true)
+            let plistData = try Data(contentsOf: contents.appendingPathComponent("Info.plist"))
+            let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any])
+            XCTAssertEqual(plist["GraftRuntime"] as? String, "Sclereid")
+            XCTAssertEqual(plist["GraftPresetID"] as? String, "firefox")
+            XCTAssertNil(plist["GraftBaseImage"])
+            XCTAssertNil(plist["GraftContainerName"])
+
+            let sessionData = try Data(contentsOf: contents.appendingPathComponent("Resources/session.json"))
+            let session = try JSONDecoder().decode(SclereidSessionConfiguration.self, from: sessionData)
+            XCTAssertEqual(session.appName, "Firefox")
+            XCTAssertEqual(session.launchTokens, ["firefox"])
+
+            let script = try String(contentsOf: contents.appendingPathComponent("Resources/launch.sh"), encoding: .utf8)
+            XCTAssertTrue(script.contains("session.json"))
+            XCTAssertFalse(script.contains("colima"))
+            XCTAssertFalse(script.contains("docker"))
+            XCTAssertFalse(script.contains("xquartz"))
+            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: contents.appendingPathComponent("MacOS/launcher").path))
+            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: contents.appendingPathComponent("Resources/Sclereid/bridge").path))
+        }
+    }
+
+    func testMigrateLegacyWrapperPreservesBundleAndRemovesLegacyKeys() async throws {
+        try await withTemporaryWrappers { generator, directory in
+            let bundleURL = directory.appendingPathComponent("Legacy.app", isDirectory: true)
+            let contents = bundleURL.appendingPathComponent("Contents", isDirectory: true)
+            let macOS = contents.appendingPathComponent("MacOS", isDirectory: true)
+            let resources = contents.appendingPathComponent("Resources", isDirectory: true)
+            try FileManager.default.createDirectory(at: macOS, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+            try Data("#!/bin/bash\necho legacy\n".utf8).write(to: macOS.appendingPathComponent("launcher"))
+            let plist: [String: Any] = [
+                "CFBundleName": "Legacy",
+                "CFBundleDisplayName": "Legacy App",
+                "CFBundleIdentifier": "app.graft.linux.legacy",
+                "CFBundleExecutable": "launcher",
+                "GraftGeneratedBy": "Graft",
+                "GraftContainerName": "graft-runtime",
+                "GraftBaseImage": "ubuntu",
+                "GraftDesktopFile": "/usr/share/applications/legacy.desktop",
+                "GraftExec": "/usr/bin/legacy %U"
+            ]
+            let plistData = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+            try plistData.write(to: contents.appendingPathComponent("Info.plist"))
+
+            let configuration = LauncherConfiguration(
+                tools: ToolLocations(),
+                resources: SclereidResources(cpuCount: 2, memoryGB: 2)
+            )
+            XCTAssertTrue(generator.migrateLegacyWrapper(at: bundleURL, configuration: configuration))
+            XCTAssertFalse(generator.migrateLegacyWrapper(at: bundleURL, configuration: configuration))
+
+            let migratedPlistData = try Data(contentsOf: contents.appendingPathComponent("Info.plist"))
+            let migratedPlist = try XCTUnwrap(PropertyListSerialization.propertyList(from: migratedPlistData, format: nil) as? [String: Any])
+            XCTAssertEqual(migratedPlist["GraftRuntime"] as? String, "Sclereid")
+            XCTAssertNil(migratedPlist["GraftContainerName"])
+            XCTAssertNil(migratedPlist["GraftBaseImage"])
+
+            let sessionData = try Data(contentsOf: resources.appendingPathComponent("session.json"))
+            let session = try JSONDecoder().decode(SclereidSessionConfiguration.self, from: sessionData)
+            XCTAssertEqual(session.appName, "Legacy App")
+            XCTAssertEqual(session.launchTokens, ["/usr/bin/legacy"])
+            let script = try String(contentsOf: resources.appendingPathComponent("launch.sh"), encoding: .utf8)
+            XCTAssertFalse(script.contains("legacy.sh"))
+            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: macOS.appendingPathComponent("launcher").path))
+        }
     }
 }
 
@@ -306,39 +446,11 @@ final class ProcessRunnerTests: XCTestCase {
     }
 }
 
-final class VSCodeDownloadSourceTests: XCTestCase {
-    func testArchitectureSubstitution() {
-        let template = "https://example.com/latest/linux-deb-{arch}/stable"
-        XCTAssertEqual(VSCodeDownloadSource.url(template: template, architecture: .arm64),
-                       "https://example.com/latest/linux-deb-arm64/stable")
-        XCTAssertEqual(VSCodeDownloadSource.url(template: template, architecture: .x86_64),
-                       "https://example.com/latest/linux-deb-x64/stable")
-    }
-
-    func testRejectsUntrustedOrIncompleteTemplates() {
-        XCTAssertNil(VSCodeDownloadSource.url(template: "http://example.com/{arch}", architecture: .arm64))
-        XCTAssertNil(VSCodeDownloadSource.url(template: "https://example.com/latest", architecture: .arm64))
-        XCTAssertNil(VSCodeDownloadSource.url(template: "https://user:pass@example.com/{arch}", architecture: .arm64))
-    }
-}
-
 final class PresetCatalogTests: XCTestCase {
     func testPresetsHaveUniqueIdentifiers() {
         let identifiers = PresetCatalog.all.map(\.id)
         XCTAssertEqual(Set(identifiers).count, identifiers.count)
         XCTAssertFalse(PresetCatalog.all.isEmpty)
-    }
-}
-
-final class BuiltinDockerfileTests: XCTestCase {
-    func testTemplateKeepsLineContinuations() {
-        let dockerfile = BuiltinDockerfile.ubuntuDesktop
-        // Swift multiline strings consume a single trailing backslash; the
-        // template must escape it so Docker still receives "\<newline>".
-        XCTAssertTrue(dockerfile.contains("--no-install-recommends \\\n"))
-        XCTAssertTrue(dockerfile.contains("fonts-noto-cjk"))
-        XCTAssertTrue(dockerfile.contains("libasound2t64"))
-        XCTAssertTrue(dockerfile.contains("LANG=zh_CN.UTF-8"))
-        XCTAssertTrue(dockerfile.contains("libgtk-3-0"))
+        XCTAssertTrue(PresetCatalog.all.allSatisfy { !$0.packages.isEmpty })
     }
 }

@@ -1,41 +1,33 @@
 import Foundation
 import Darwin
 
-/// A GUI application session started by one of the generated launcher scripts.
+/// A GUI application session started by a Sclereid launcher or Graft.
 public struct GraftSession: Identifiable, Sendable {
     public let id: String
     public let pid: Int32
     public let startedAt: Date
     public let appName: String
-    /// Container that hosts the Linux process, when the launcher recorded it.
-    public let containerName: String?
-    /// Path inside the container to the PID file written by the launcher.
-    public let pidFile: String?
+    public let runtimeIdentifier: String?
+    public let sessionDirectory: String?
 
     public init(
         id: String,
         pid: Int32,
         startedAt: Date,
         appName: String,
-        containerName: String? = nil,
-        pidFile: String? = nil
+        runtimeIdentifier: String? = nil,
+        sessionDirectory: String? = nil
     ) {
         self.id = id
         self.pid = pid
         self.startedAt = startedAt
         self.appName = appName
-        self.containerName = containerName
-        self.pidFile = pidFile
+        self.runtimeIdentifier = runtimeIdentifier
+        self.sessionDirectory = sessionDirectory
     }
 }
 
-/// Tracks launcher processes using marker files.
-///
-/// Generated `.app` launchers write a marker while they wait for the Linux
-/// process, and remove it on exit. `EnvironmentManager` counts these markers to
-/// decide when Colima has been idle long enough to be suspended. Because the
-/// markers live on disk, the idle logic also works when Graft itself was
-/// restarted while applications were running.
+/// Tracks live Sclereid application sessions using marker files.
 public enum SessionRegistry {
     public static var supportDirectory: URL {
         let base: URL
@@ -63,15 +55,13 @@ public enum SessionRegistry {
         try? fileManager.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
     }
 
-    /// Marker format written by launchers:
-    /// `pid<TAB>unix-timestamp<TAB>appName<TAB>container<TAB>containerPIDFile`.
-    /// Older markers only contain the first three fields.
+    /// Marker format: `pid<TAB>unix-timestamp<TAB>appName<TAB>runtime<TAB>sessionDirectory`.
+    /// Older five-field markers from the container path are parsed so
+    /// stale-session cleanup continues to work during migration.
     public static func activeSessions() -> [GraftSession] {
         scan().active
     }
 
-    /// Removes markers whose host process is gone and returns them so the
-    /// container-side application process can be terminated.
     public static func takeStaleSessions() -> [GraftSession] {
         scan(removeStale: true).stale
     }
@@ -114,8 +104,8 @@ public enum SessionRegistry {
                 pid: pid,
                 startedAt: Date(timeIntervalSince1970: timestamp),
                 appName: fields.count > 2 ? fields[2] : file.deletingPathExtension().lastPathComponent,
-                containerName: fields.count > 3 && !fields[3].isEmpty ? fields[3] : nil,
-                pidFile: fields.count > 4 && !fields[4].isEmpty ? fields[4] : nil
+                runtimeIdentifier: fields.count > 3 && !fields[3].isEmpty ? fields[3] : nil,
+                sessionDirectory: fields.count > 4 && !fields[4].isEmpty ? fields[4] : nil
             )
             if isProcessAlive(pid) {
                 active.append(session)
@@ -133,16 +123,20 @@ public enum SessionRegistry {
         )
     }
 
-    /// Creates a marker for an application launched directly from the Graft
-    /// UI (as opposed to a generated `.app` whose launcher owns its marker).
     @discardableResult
-    public static func createMarker(id: String, pid: Int32 = getpid(), appName: String) -> URL? {
+    public static func createMarker(
+        id: String,
+        pid: Int32 = getpid(),
+        appName: String,
+        runtimeIdentifier: String? = GraftConstants.runtimeName,
+        sessionDirectory: String? = nil
+    ) -> URL? {
         prepare()
         let safeID = id
             .replacingOccurrences(of: "/", with: "-")
             .replacingOccurrences(of: " ", with: "-")
         let url = sessionsDirectory.appendingPathComponent("\(safeID).\(pid).session")
-        let contents = "\(pid)\t\(Int(Date().timeIntervalSince1970))\t\(appName)\n"
+        let contents = "\(pid)\t\(Int(Date().timeIntervalSince1970))\t\(appName)\t\(runtimeIdentifier ?? "")\t\(sessionDirectory ?? "")\n"
         do {
             try contents.write(to: url, atomically: true, encoding: .utf8)
             return url

@@ -1,41 +1,66 @@
 import Foundation
 
-/// A persisted record of an application installed through the app store.
-/// It keeps the Linux container/base image associated with the generated
-/// macOS `.app`, so apps can be found and removed after restarts.
+/// A persisted record of an application installed into the Sclereid guest.
 public struct InstalledApplication: Codable, Identifiable, Hashable, Sendable {
     public var presetID: String?
     public var name: String
-    public var baseImage: BaseImage
-    public var containerName: String
+    public var guestID: String
     public var bundlePath: String?
     public var desktopFile: String?
     public var installedAt: Date
 
     public var id: String {
-        "\(containerName)|\(presetID ?? bundlePath ?? name)"
+        "\(guestID)|\(presetID ?? bundlePath ?? name)"
     }
 
     public init(
         presetID: String?,
         name: String,
-        baseImage: BaseImage,
-        containerName: String,
+        guestID: String = GraftConstants.runtimeName,
         bundlePath: String? = nil,
         desktopFile: String? = nil,
         installedAt: Date = Date()
     ) {
         self.presetID = presetID
         self.name = name
-        self.baseImage = baseImage
-        self.containerName = containerName
+        self.guestID = guestID
         self.bundlePath = bundlePath
         self.desktopFile = desktopFile
         self.installedAt = installedAt
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case presetID, name, guestID, bundlePath, desktopFile, installedAt, containerName
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.presetID = try container.decodeIfPresent(String.self, forKey: .presetID)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.bundlePath = try container.decodeIfPresent(String.self, forKey: .bundlePath)
+        self.desktopFile = try container.decodeIfPresent(String.self, forKey: .desktopFile)
+        self.installedAt = try container.decodeIfPresent(Date.self, forKey: .installedAt) ?? Date()
+        if let guestID = try container.decodeIfPresent(String.self, forKey: .guestID), !guestID.isEmpty {
+            self.guestID = guestID
+        } else if let legacy = try container.decodeIfPresent(String.self, forKey: .containerName), !legacy.isEmpty {
+            self.guestID = legacy
+        } else {
+            self.guestID = GraftConstants.runtimeName
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(presetID, forKey: .presetID)
+        try container.encode(name, forKey: .name)
+        try container.encode(guestID, forKey: .guestID)
+        try container.encodeIfPresent(bundlePath, forKey: .bundlePath)
+        try container.encodeIfPresent(desktopFile, forKey: .desktopFile)
+        try container.encode(installedAt, forKey: .installedAt)
+    }
 }
 
-/// Small JSON-backed registry written to
+/// JSON-backed registry written to
 /// `~/Library/Application Support/Graft/installations.json`.
 public final class InstallationRegistry: @unchecked Sendable {
     public static let shared = InstallationRegistry()
@@ -60,7 +85,7 @@ public final class InstallationRegistry: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         if let index = records.firstIndex(where: {
-            $0.containerName == record.containerName
+            $0.guestID == record.guestID
                 && ($0.presetID == record.presetID
                     || ($0.presetID == nil && $0.bundlePath == record.bundlePath))
         }) {
@@ -78,21 +103,10 @@ public final class InstallationRegistry: @unchecked Sendable {
         saveLocked()
     }
 
-    public func remove(presetID: String, containerName: String? = nil) {
+    public func remove(presetID: String) {
         lock.lock()
         defer { lock.unlock() }
-        records.removeAll { record in
-            guard record.presetID == presetID else { return false }
-            if let containerName { return record.containerName == containerName }
-            return true
-        }
-        saveLocked()
-    }
-
-    public func remove(containerName: String) {
-        lock.lock()
-        defer { lock.unlock() }
-        records.removeAll { $0.containerName == containerName }
+        records.removeAll { $0.presetID == presetID }
         saveLocked()
     }
 
