@@ -8,6 +8,26 @@
 
 enum { LIMIT = 1024, MIN_LIMIT = 128, PROFILE = 2 };
 static unsigned generation, limit = LIMIT;
+static M2(Lane) active_lane;
+
+static int accepts_command(unsigned tag) {
+    switch (active_lane) {
+    case LANE(ONESHOT): return tag == TAG(singleAck);
+    case LANE(ANIMATION): return tag == TAG(animationAck);
+    case LANE(WESTON): return tag == TAG(xdgAck) || tag == TAG(xdgSize) || tag == TAG(xdgClose);
+    case LANE(SHARED): case LANE(POPUP): case LANE(KEYBOARD):
+        switch (tag) {
+        case TAG(stop): case TAG(surfaceAck): case TAG(motion): case TAG(blur):
+        case TAG(key): case TAG(resize): case TAG(close): return 1;
+        case TAG(legacyButton): case TAG(axis): return active_lane != LANE(KEYBOARD);
+        case TAG(workArea): case TAG(rightDown): case TAG(rightUp): return active_lane != LANE(SHARED);
+        case TAG(focus): case TAG(leftButton): case TAG(pointerButton): case TAG(scroll):
+        case TAG(clipboardRead): case TAG(clipboardImport): return active_lane == LANE(KEYBOARD);
+        default: return 0;
+        }
+    default: return 0;
+    }
+}
 static uint8_t body[LIMIT];
 static unsigned used, length;
 
@@ -46,10 +66,13 @@ int m2_feed(unsigned char byte, Record *r) {
     if(used!=4+length) return 0;
     pb_istream_t in=pb_istream_from_buffer(body,length);
     used=length=0;
-    if(!pb_decode(&in,M2(Session_fields),r) || ((r->which_payload<TAG(stop) || r->which_payload>TAG(close)) && r->which_payload!=TAG(clipboardRead) && r->which_payload!=TAG(clipboardImport)) || !r->generation || r->generation>generation) return -1;
+    if(!pb_decode(&in,M2(Session_fields),r) || !accepts_command(r->which_payload) ||
+       !r->generation || r->generation>generation) return -1;
     return r->generation==generation;
 }
 int m2_session_start(unsigned gen, M2(Lane) lane) {
+    if(!gen || gen>65535 || lane<LANE(SHARED) || lane>LANE(POPUP)) return -1;
+    active_lane=lane;
     if(EMIT(hello,Hello,2,gen,PROFILE,M2(PixelFormat_BGRA8888),LIMIT,lane)) return -1;
     uint32_t prefix;
     if(transfer(0,&prefix,4)) return -1;

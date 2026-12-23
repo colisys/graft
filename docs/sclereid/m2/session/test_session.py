@@ -38,6 +38,38 @@ class HostTests(unittest.TestCase):
         self.assertTrue(commands.isdisjoint(events))
         self.assertEqual(commands|events|{'hello','ready','error'},forms)
 
+    def test_all_guest_events_by_lane(self):
+        events = {
+            'open': (pb.Open(surface=SID), f'OPEN {SID}'),
+            'closed': (pb.Closed(surface=SID), f'CLOSED {SID}'),
+            'unmap': (pb.Unmap(surface=SID), f'UNMAP {SID}'),
+            'pixels': (pb.Pixels(surface=SID,sequence=9,slot=2,width=64,height=48,scale=2), f'PIXELS {SID} 9 2 64 48 2'),
+            'rootPixels': (pb.RootPixels(surface=SID,sequence=9,slot=2,width=64,height=48,scale=2,x=3,y=4,content_width=25,content_height=16,configure_generation=7), f'PIXELS {SID} 9 2 64 48 2 3 4 25 16 7'),
+            'popupOffset': (pb.PopupOffset(surface=SID+1,parent=SID,x=-5,y=2,delta_x=3,delta_y=-6), f'POPUP {SID+1} {SID} -5 2 3 -6'),
+            'popupPlacement': (pb.PopupPlacement(surface=SID+1,parent=SID,x=-5,y=2,width=45,height=16), f'POPUP {SID+1} {SID} -5 2 45 16'),
+            'move': (pb.Move(surface=SID,press_id=71), f'MOVE {SID} 71'),
+            'capacity': (pb.Capacity(width=1280,height=720,scale=2), 'CAPACITY 1280 720 2'),
+            'sizeLimits': (pb.SizeLimits(surface=SID,min_width=16,max_height=512), f'LIMITS {SID} 16 0 0 512'),
+            'clipboardExport': (pb.ClipboardText(surface=SID,text=b'x'), f'CLIPBOARD {SID} 78'),
+            'singleFrame': (pb.SingleFrame(width=64,height=48,scale=1), 'FRAME 64 48 1'),
+            'animationFrame': (pb.AnimationFrame(width=64,height=48,tick=7,slot=2), 'FRAME 64 48 7 2'),
+            'xdgFrame': (pb.XdgFrame(width=64,height=48,sequence=0), 'XDG_FRAME 64 48 0'),
+            'xdgGone': (pb.XdgGone(), 'XDG_GONE'),
+            'done': (pb.Done(), 'DONE'),
+        }
+        self.assertEqual(set(events), set().union(*host.EVENTS.values()))
+        for lane, allowed in host.EVENTS.items():
+            _, channel = self.channel(lane)
+            for kind, (payload, expected) in events.items():
+                with self.subTest(lane=lane,kind=kind):
+                    packet = frame(pb.Session(generation=7, **{kind:payload}))
+                    if kind not in allowed:
+                        with self.assertRaisesRegex(ValueError,'unexpected guest event'):
+                            channel.feed(packet)
+                    else:
+                        actual = b''.join(channel.feed(bytes([b])) for b in packet)
+                        self.assertEqual(actual, (expected+'\n').encode())
+
     def test_split_bootstrap(self):
         sock = Mock()
         sock.recv.side_effect = [bytes([b]) for b in frame(hello(max_message_bytes=256))]
@@ -153,17 +185,19 @@ class NanopbTests(unittest.TestCase):
         subprocess.run(['cc','-I',runtime,'-I',SRC,SRC/'guest.c',SRC/'session.pb.c',*sorted(runtime.glob('*.c')),
                         '-x','c','-','-o',cls.exe],check=True,input=b'''#include "wire.h"
 #include <stdio.h>
-int main(void) {
- if(m2_session_start(7,LANE(SHARED))) return 1;
+#include <stdlib.h>
+int main(int argc, char **argv) {
+ if(argc!=2 || m2_session_start(7,atoi(argv[1]))) return 1;
  int byte; Record r={0}; while((byte=getchar())!=EOF) {
  int rc=m2_feed(byte,&r); if(rc<0 || (rc && m2_write(r))) return 2; }
  return m2_partial()?3:0;
 }''')
 
-    def native(self, data):
-        r=subprocess.run([self.exe],input=data,capture_output=True,timeout=2)
-        self.assertTrue(r.stdout.startswith(frame(hello())))
-        return r.returncode,r.stdout[len(frame(hello())):]
+    def native(self, data, lane=pb.SHARED):
+        r=subprocess.run([self.exe,str(lane)],input=data,capture_output=True,timeout=5)
+        bootstrap=frame(hello(lane=lane))
+        self.assertTrue(r.stdout.startswith(bootstrap))
+        return r.returncode,r.stdout[len(bootstrap):]
 
     def test_real_decoder_limits_direction_generation_and_eof(self):
         for change in [dict(major=1),dict(generation=8),dict(lane=pb.POPUP),dict(selected_capabilities=1),
@@ -185,9 +219,18 @@ int main(void) {
         commands += [(pb.KEYBOARD,t) for t in ('W 458753 -32 -5 1440 900','I 458753 B 1 35','I 458753 F','I 458753 P 274 0',
             'I 458753 S -240 360','I 458753 D -4 55','I 458753 U 4 5')]
         commands += [(pb.ONESHOT,'ACK'),(pb.ANIMATION,'ACK 105 3'),(pb.WESTON,'XDG_ACK 11'),(pb.WESTON,'XDG_SIZE 320 280'),(pb.WESTON,'XDG_CLOSE')]
-        frames=b''.join(frame(host.command(t,l,7)) for l,t in commands)
-        frames+=frame(pb.Session(generation=7,clipboardRead=pb.ClipboardRead(surface=SID)))
-        frames+=frame(pb.Session(generation=7,clipboardImport=pb.ClipboardText(surface=SID,text=b'x'*96)))
+        records=[host.command(t,l,7) for l,t in commands]
+        records.append(pb.Session(generation=7,clipboardRead=pb.ClipboardRead(surface=SID)))
+        records.append(pb.Session(generation=7,clipboardImport=pb.ClipboardText(surface=SID,text=b'x'*96)))
         oversize=frame(pb.Session(generation=7,clipboardImport=pb.ClipboardText(surface=SID,text=b'x'*97)))
-        self.assertEqual(self.native(frame(ready())+oversize),(2,b''))
-        self.assertEqual(self.native(frame(ready())+frames),(0,frames))
+        self.assertEqual(self.native(frame(ready(lane=pb.KEYBOARD))+oversize,pb.KEYBOARD),(2,b''))
+        by_kind={r.WhichOneof('payload'):frame(r) for r in records}
+        self.assertEqual(set(by_kind),set.union(*host.COMMANDS.values()))
+        for lane,allowed in host.COMMANDS.items():
+            bootstrap=frame(ready(lane=lane))
+            frames=b''.join(by_kind[k] for k in sorted(allowed))
+            with self.subTest(lane=lane):
+                self.assertEqual(self.native(bootstrap+frames,lane),(0,frames))
+            for kind in by_kind.keys()-allowed:
+                with self.subTest(lane=lane,kind=kind):
+                    self.assertEqual(self.native(bootstrap+by_kind[kind],lane),(2,b''))

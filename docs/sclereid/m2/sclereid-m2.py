@@ -52,7 +52,7 @@ def verify(path, expected):
         raise ValueError(f'SHA-256 mismatch: {path}')
 
 
-def build(work, packages, weston, gtk=False):
+def build(work, packages, weston, gtk=False, *, stage_gtk_only=False):
     headers = work / 'deps'
     headers.mkdir()
 
@@ -80,7 +80,7 @@ def build(work, packages, weston, gtk=False):
     sp.run(['zig', 'cc', '-target', 'x86_64-linux-musl', '-dynamic', '-std=c11', '-O2',
             '-Wall', '-Wextra', '-Werror', '-I', headers / 'usr/include',
             HERE / 'sclereid-m2-guest.c', *session_sources, *libs, '-o', bundle / 'bridge'],
-           cwd=work, check=True, timeout=120)
+           cwd=work, check=True, timeout=600 if stage_gtk_only else 120)
     for library in libs:
         (bundle / library.name).write_bytes(library.read_bytes())
     if weston:
@@ -101,7 +101,9 @@ def build(work, packages, weston, gtk=False):
             if library.is_file() and not (bundle / library.name).exists():
                 (bundle / library.name).write_bytes(library.read_bytes())
         sp.run(['zig', 'cc', '-target', 'x86_64-linux-musl', '-dynamic', '-O2', '-s',
-                HERE / 'sclereid-m2-gtk.c', '-o', bundle / 'gtk-client'], cwd=work, check=True, timeout=120)
+                HERE / 'sclereid-m2-gtk.c', '-o', bundle / 'gtk-client'], cwd=work, check=True, timeout=600 if stage_gtk_only else 120)
+        if stage_gtk_only:
+            return  # replay packages both executables in a single archive
         sp.run(['bsdtar', '-czf', work / 'gtk.tar', '--format', 'ustar', '-C', bundle, '.'], check=True)
     sp.run(['swiftc', '-O', HERE / 'sclereid-m2-window.swift', '-o', work / 'window'],
            cwd=work, check=True, timeout=90)
@@ -1758,7 +1760,7 @@ def vm_command(work, iso, ports=1, *, block_payload=False):
     return cmd
 
 
-def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=False, shared=False, reconnect=False, output_scale=None, gtk=False, popup=False, gtk_menu=False, gtk_menu_edge=False, gtk_menu_tree=False, gtk_menu_tree_hover=False, gtk_menu_input=False, manual=False, menu_depth=2, hover_from=None, wayland_trace=False, *, diagnostics=None):
+def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=False, shared=False, reconnect=False, output_scale=None, gtk=False, popup=False, gtk_menu=False, gtk_menu_edge=False, gtk_menu_tree=False, gtk_menu_tree_hover=False, gtk_menu_input=False, manual=False, menu_depth=2, hover_from=None, wayland_trace=False, *, diagnostics=None, menu_driver=None):
     tree = gtk_menu_tree or gtk_menu_tree_hover or gtk_menu_input
     menu = gtk_menu or gtk_menu_edge or tree
     cmd = vm_command(work, iso, block_payload=True)
@@ -1771,7 +1773,7 @@ def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=Fal
         with mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as region, child(cmd, work) as vm:
             assert vm.stdin is not None and vm.stdout is not None
             console = Reader(vm.stdout.fileno(), diagnostics, 'guest_serial')
-            console.until(b'localhost login:', 90)
+            console.until(b'localhost login:', 300 if menu_driver else 90)
             vm.stdin.write(b'root\n')
             console.until(b'localhost:~# ', 10)
             vm.stdin.write(b'stty -echo\n')
@@ -1798,8 +1800,10 @@ def run(work, iso, animate, slots, seconds, weston, disconnect=False, retina=Fal
                 setup_step(b'mkfs.ext4 -F -b 4096 /dev/pmem0', b'M2_FORMATTED', 45)
                 setup_step(b'mount -t ext4 -o dax=always /dev/pmem0 /mnt', b'M2_MOUNTED', 45)
                 setup_step(b'modprobe virtio_blk && mdev -s && mkdir -m 700 /tmp/bridge /tmp/m2 && '
-                           b'tar -xzf /dev/vda -C /tmp/bridge', b'GUEST_READY', 45)
+                           b'tar -xzf /dev/vda -C /tmp/bridge', b'GUEST_READY', 150 if menu_driver else 45)
 
+                if menu_driver is not None:
+                    return menu_driver(work, vm, port, region, console)
                 if menu:
                     return gtk_menu_smoke(work, vm, port, region, console, edge=gtk_menu_edge,
                                           tree=tree, hover=gtk_menu_tree_hover, menu_input=gtk_menu_input, manual=manual, menu_depth=menu_depth,

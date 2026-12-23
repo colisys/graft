@@ -18,6 +18,7 @@ public final class SclereidSession: @unchecked Sendable {
     public let regionURL: URL
     public let generation: UInt32
     public let lane: SclereidLane
+    public let privateClipboard: Bool
 
     public var onEvent: ((SclereidGuestEvent) -> Void)?
     public var onDisconnect: ((Error?) -> Void)?
@@ -35,9 +36,16 @@ public final class SclereidSession: @unchecked Sendable {
     private var regionSize = 0
     private var messageLimit = SclereidConstants.maxMessageBytes
     private var stopped = false
-    private var disconnectNotified = false
+    private var ready = false
+    private var writeFailure: Error?
+    private var pendingRead: UInt32?
 
-    public init(framePortPath: String, regionURL: URL, generation: UInt32, lane: SclereidLane) throws {
+    public init(framePortPath: String, regionURL: URL, generation: UInt32, lane: SclereidLane,
+                privateClipboard: Bool = false) throws {
+        guard lane == .keyboard, (1...65535).contains(generation) else {
+            throw SclereidProtocolError.incompatibleHello("KEYBOARD generation")
+        }
+        self.privateClipboard = privateClipboard
         self.framePortPath = framePortPath
         self.regionURL = regionURL
         self.generation = generation
@@ -66,14 +74,24 @@ public final class SclereidSession: @unchecked Sendable {
     }
 
     public func connect(timeout: TimeInterval = 10) throws {
-        guard fd < 0 else { return }
+        stateLock.lock()
+        let connectedAlready = fd >= 0
+        let closed = stopped
+        stateLock.unlock()
+        guard !closed else { throw GraftError.sessionFailed("会话已关闭") }
+        if connectedAlready { return }
         var address = try Self.unixAddress(path: framePortPath)
         let socketFD = socket(AF_UNIX, SOCK_STREAM, 0)
         guard socketFD >= 0 else {
             throw GraftError.sessionFailed("无法创建帧端口套接字：\(String(cString: strerror(errno)))")
         }
         var noSigPipe: Int32 = 1
-        setsockopt(socketFD, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
+        var sendTimeout = timeval(tv_sec: 5, tv_usec: 0)
+        guard setsockopt(socketFD, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size)) == 0,
+              setsockopt(socketFD, SOL_SOCKET, SO_SNDTIMEO, &sendTimeout, socklen_t(MemoryLayout<timeval>.size)) == 0 else {
+            close(socketFD)
+            throw GraftError.sessionFailed("无法配置帧端口")
+        }
 
         let deadline = Date().addingTimeInterval(timeout)
         var connected = false
@@ -94,6 +112,11 @@ public final class SclereidSession: @unchecked Sendable {
             throw GraftError.sessionFailed("无法连接来宾帧端口：\(framePortPath)")
         }
         stateLock.lock()
+        guard !stopped, fd < 0 else {
+            stateLock.unlock()
+            close(socketFD)
+            throw GraftError.sessionFailed("会话已关闭或已连接")
+        }
         fd = socketFD
         stateLock.unlock()
     }
@@ -114,8 +137,10 @@ public final class SclereidSession: @unchecked Sendable {
     public func waitForHandshake(timeout: TimeInterval) throws {
         let waitResult = handshakeSemaphore.wait(timeout: .now() + timeout)
         guard waitResult == .success else {
+            stop()
             throw GraftError.sessionFailed("等待来宾桥握手超时")
         }
+        handshakeSemaphore.signal()
         handshakeLock.lock()
         let result = handshakeResult
         handshakeLock.unlock()
@@ -125,18 +150,30 @@ public final class SclereidSession: @unchecked Sendable {
         try result.get()
     }
 
+    /// Clipboard commands require privateClipboard on both the session and bridge.
+    /// A read can produce one matching .clipboardExport event, or no reply.
     public func send(_ command: SclereidHostCommand) throws {
-        let body = SclereidWire.encode(command: command, generation: generation)
-        try sendRaw(body)
+        switch command {
+        case .clipboardRead, .clipboardImport:
+            guard privateClipboard else { throw SclereidProtocolError.malformed("private clipboard disabled") }
+        default: break
+        }
+        let body = try SclereidWire.checkedEncode(command: command, generation: generation)
+        try sendRaw(body, command: command)
     }
 
     public func stop() {
+        finish(nil, notify: false)
+    }
+
+    private func finish(_ error: Error?, notify: Bool = true) {
         stateLock.lock()
         if stopped {
             stateLock.unlock()
             return
         }
         stopped = true
+        let failure = writeFailure ?? error
         let currentFD = fd
         fd = -1
         let pointer = regionPointer
@@ -145,14 +182,18 @@ public final class SclereidSession: @unchecked Sendable {
         regionSize = 0
         stateLock.unlock()
 
-        completeHandshake(.failure(GraftError.sessionFailed("会话已关闭")))
+        completeHandshake(.failure(failure ?? GraftError.sessionFailed("会话已关闭")))
         if currentFD >= 0 {
             shutdown(currentFD, SHUT_RDWR)
+            // Wake blocked I/O first; never recycle a descriptor under a writer.
+            writeLock.lock()
             close(currentFD)
+            writeLock.unlock()
         }
         if let pointer {
             munmap(pointer, size)
         }
+        if notify { onDisconnect?(failure) }
     }
 
     /// Copies the requested pixel rectangle out of a DAX slot. The caller must
@@ -176,11 +217,11 @@ public final class SclereidSession: @unchecked Sendable {
         let slotIndex = Int(slot)
         let fullWidth = Int(width)
         let fullHeight = Int(height)
-        let bufferScale = max(1, min(2, Int(scale)))
+        let bufferScale = Int(scale)
         guard slotIndex >= 0, slotIndex < SclereidConstants.daxSlots else {
             throw GraftError.sessionFailed("帧槽位无效")
         }
-        guard fullWidth > 0, fullHeight > 0,
+        guard (1...2).contains(bufferScale), fullWidth > 0, fullHeight > 0,
               fullWidth <= SclereidConstants.maxSurfaceWidth,
               fullHeight <= SclereidConstants.maxSurfaceHeight else {
             throw GraftError.sessionFailed("帧尺寸超出容量")
@@ -188,7 +229,7 @@ public final class SclereidSession: @unchecked Sendable {
         let outWidth = cropWidth ?? fullWidth
         let outHeight = cropHeight ?? fullHeight
         guard cropX >= 0, cropY >= 0, outWidth > 0, outHeight > 0,
-              cropX + outWidth <= fullWidth, cropY + outHeight <= fullHeight else {
+              cropX <= fullWidth - outWidth, cropY <= fullHeight - outHeight else {
             throw GraftError.sessionFailed("裁剪区域无效")
         }
         let sourceBytes = fullWidth * fullHeight * 4
@@ -225,66 +266,44 @@ public final class SclereidSession: @unchecked Sendable {
     // MARK: - Transport
 
     private func readLoop() {
+        // shutdown() on the original wakes this duplicate, even during stop().
+        stateLock.lock()
+        let input = fd >= 0 ? dup(fd) : -1
+        stateLock.unlock()
+        guard input >= 0 else { return finish(GraftError.sessionFailed("帧端口未连接")) }
+        defer { close(input) }
         do {
-            try performHandshake()
+            guard let first = try readFrame(input, limit: SclereidConstants.maxMessageBytes) else {
+                throw SclereidProtocolError.incompatibleHello("EOF")
+            }
+            let hello = try SclereidWireDecode.decodeHello(from: first)
+            guard hello.generation == generation else { throw SclereidProtocolError.incompatibleHello("generation") }
+            let limit = min(Int(hello.maxMessageBytes), SclereidConstants.maxMessageBytes)
+            try sendRaw(SclereidWire.encodeReady(generation: generation, limit: UInt32(limit)), command: nil)
+            stateLock.lock()
+            messageLimit = limit
+            ready = true
+            stateLock.unlock()
             completeHandshake(.success(()))
-            while true {
+            while let frame = try readFrame(input, limit: limit) {
+                guard let record = try SclereidWireDecode.decodeGuestRecord(from: frame, generation: generation) else { continue }
                 stateLock.lock()
-                let isStopped = stopped
-                let currentFD = fd
-                stateLock.unlock()
-                if isStopped || currentFD < 0 { return }
-                let frame = try readFrame(limit: messageLimit)
-                let record = try SclereidWireDecode.decodeGuestRecord(from: frame)
-                guard record.generation == generation else {
-                    throw GraftError.sessionFailed("来宾桥 generation 不匹配")
+                let closed = stopped
+                if case .clipboardExport(let surface, _) = record.event {
+                    guard privateClipboard, pendingRead == surface else {
+                        stateLock.unlock()
+                        throw SclereidProtocolError.malformed("unsolicited clipboard export")
+                    }
+                    pendingRead = nil
                 }
-                try validate(record.event)
+                stateLock.unlock()
+                if closed { return }
                 onEvent?(record.event)
             }
+            finish(nil)
         } catch {
-            stateLock.lock()
-            let isStopped = stopped
-            stateLock.unlock()
-            completeHandshake(.failure(error))
-            if !isStopped {
-                notifyDisconnect(error)
-            }
+            finish(error)
         }
-    }
-
-    private func performHandshake() throws {
-        let header = try readExactly(4)
-        let length = header.reduce(0) { ($0 << 8) | Int($1) }
-        guard length > 0, length <= SclereidConstants.maxMessageBytes else {
-            throw GraftError.sessionFailed("来宾桥握手帧长度无效")
-        }
-        let body = Data(try readExactly(length))
-        let hello = try SclereidWireDecode.decodeHello(from: body)
-        guard hello.major == SclereidProtocol.majorVersion else {
-            throw GraftError.sessionFailed("来宾桥协议版本不兼容")
-        }
-        guard hello.generation == generation else {
-            throw GraftError.sessionFailed("来宾桥会话 generation 不匹配")
-        }
-        guard hello.lane == lane.rawValue else {
-            throw GraftError.sessionFailed("来宾桥通道不匹配")
-        }
-        guard hello.requiredCapabilities == SclereidProtocol.profileCapability else {
-            throw GraftError.sessionFailed("来宾桥缺少必需协议能力")
-        }
-        guard hello.format == SclereidProtocol.bgra8888Format else {
-            throw GraftError.sessionFailed("来宾桥像素格式不兼容")
-        }
-        guard hello.maxMessageBytes >= SclereidProtocol.minimumMessageBytes else {
-            throw GraftError.sessionFailed("来宾桥消息上限过小")
-        }
-        messageLimit = min(Int(hello.maxMessageBytes), SclereidConstants.maxMessageBytes)
-        let ready = SclereidWire.encodeReady(
-            generation: generation,
-            limit: UInt32(messageLimit)
-        )
-        try sendRaw(ready)
     }
 
     private func completeHandshake(_ result: Result<Void, Error>) {
@@ -302,33 +321,36 @@ public final class SclereidSession: @unchecked Sendable {
         }
     }
 
-    private func notifyDisconnect(_ error: Error?) {
-        handshakeLock.lock()
-        if disconnectNotified {
-            handshakeLock.unlock()
-            return
-        }
-        disconnectNotified = true
-        handshakeLock.unlock()
-        onDisconnect?(error)
-    }
-
-    private func sendRaw(_ body: Data) throws {
-        guard body.count <= messageLimit else {
-            throw GraftError.sessionFailed("帧超过协议消息上限")
-        }
+    private func sendRaw(_ body: Data, command: SclereidHostCommand?) throws {
         writeLock.lock()
-        defer { writeLock.unlock() }
         stateLock.lock()
         let currentFD = fd
-        stateLock.unlock()
-        guard currentFD >= 0 else {
-            throw GraftError.sessionFailed("帧端口未连接")
+        guard currentFD >= 0, writeFailure == nil, ready == (command != nil) else {
+            stateLock.unlock()
+            writeLock.unlock()
+            throw GraftError.sessionFailed("帧端口未就绪")
         }
-        var frame = Data(capacity: 4 + body.count)
-        var length = UInt32(body.count).bigEndian
-        withUnsafeBytes(of: &length) { frame.append(contentsOf: $0) }
-        frame.append(body)
+        let limit = messageLimit
+        if case .clipboardRead(let surface) = command { pendingRead = surface }
+        stateLock.unlock()
+        do {
+            let frame = try SclereidWire.framed(body, limit: limit)
+            try writeAll(frame, to: currentFD)
+            writeLock.unlock()
+        } catch {
+            // A partial frame poisons the stream. Prevent a queued writer from
+            // appending to it even when a UI callback ignores the thrown error.
+            stateLock.lock()
+            writeFailure = error
+            stateLock.unlock()
+            shutdown(currentFD, SHUT_RDWR)
+            writeLock.unlock()
+            finish(error)
+            throw error
+        }
+    }
+
+    private func writeAll(_ frame: Data, to currentFD: Int32) throws {
         try frame.withUnsafeBytes { raw in
             guard let base = raw.baseAddress else { return }
             var sent = 0
@@ -346,22 +368,16 @@ public final class SclereidSession: @unchecked Sendable {
         }
     }
 
-    private func readFrame(limit: Int) throws -> Data {
-        let header = try readExactly(4)
+    private func readFrame(_ input: Int32, limit: Int) throws -> Data? {
+        let header = try readExactly(4, from: input, allowEOF: true)
+        if header.isEmpty { return nil }
         let length = header.reduce(0) { ($0 << 8) | Int($1) }
-        guard length > 0, length <= limit else {
-            throw GraftError.sessionFailed("来宾帧长度无效")
-        }
-        return Data(try readExactly(length))
+        guard length > 0 else { throw SclereidProtocolError.malformed("empty frame") }
+        guard length <= limit else { throw SclereidProtocolError.messageTooLarge(length) }
+        return Data(try readExactly(length, from: input))
     }
 
-    private func readExactly(_ count: Int) throws -> [UInt8] {
-        stateLock.lock()
-        let currentFD = fd
-        stateLock.unlock()
-        guard currentFD >= 0 else {
-            throw GraftError.sessionFailed("帧端口未连接")
-        }
+    private func readExactly(_ count: Int, from currentFD: Int32, allowEOF: Bool = false) throws -> [UInt8] {
         var bytes = [UInt8](repeating: 0, count: count)
         var offset = 0
         while offset < count {
@@ -374,39 +390,12 @@ public final class SclereidSession: @unchecked Sendable {
                 throw GraftError.sessionFailed("读取帧端口失败：\(String(cString: strerror(errno)))")
             }
             if result == 0 {
-                throw GraftError.sessionFailed("来宾帧端口已关闭")
+                if offset == 0 && allowEOF { return [] }
+                throw SclereidProtocolError.malformed("truncated frame")
             }
             offset += Int(result)
         }
         return bytes
-    }
-
-    private func validate(_ event: SclereidGuestEvent) throws {
-        func requireSurface(_ surface: UInt32) throws {
-            guard (surface >> 16) == generation, (surface & 0xFFFF) != 0 else {
-                throw GraftError.sessionFailed("来宾 surface 标识无效")
-            }
-        }
-        switch event {
-        case .open(let surface), .closed(let surface), .unmap(let surface):
-            try requireSurface(surface)
-        case .popupPlacement(let surface, let parent, _, _, _, _):
-            try requireSurface(surface)
-            try requireSurface(parent)
-        case .popupOffset(let surface, let parent, _, _, _, _):
-            try requireSurface(surface)
-            try requireSurface(parent)
-        case .pixels(let surface, _, _, _, _, _):
-            try requireSurface(surface)
-        case .rootPixels(let surface, _, _, _, _, _, _, _, _, _, _):
-            try requireSurface(surface)
-        case .sizeLimits(let surface, _, _, _, _):
-            try requireSurface(surface)
-        case .clipboardExport(let surface, _):
-            try requireSurface(surface)
-        case .capacity, .done, .error, .unknown:
-            break
-        }
     }
 
     private static func unixAddress(path: String) throws -> sockaddr_un {

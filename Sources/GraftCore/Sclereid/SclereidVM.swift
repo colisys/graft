@@ -161,6 +161,9 @@ public final class SclereidVM: @unchecked Sendable {
         log: LogStore? = nil,
         generation: UInt32? = nil
     ) throws {
+        if let generation, !(1...65535).contains(generation) {
+            throw SclereidProtocolError.incompatibleHello("generation")
+        }
         try SclereidPaths.prepareDirectories()
         self.resources = resources
         self.qemuPath = qemuPath
@@ -393,11 +396,12 @@ public final class SclereidVM: @unchecked Sendable {
     }
 
     /// Starts the accepted M2 Wayland bridge inside the chrooted rootfs.
-    public func startBridge(generation: UInt32? = nil, outputScale: Int? = nil) throws {
+    public func startBridge(generation: UInt32? = nil, outputScale: Int? = nil, privateClipboard: Bool = false) throws {
         guard booted, let console else {
             throw GraftError.sessionFailed("来宾虚拟机尚未启动")
         }
         let gen = generation ?? self.generation
+        guard (1...65535).contains(gen) else { throw SclereidProtocolError.incompatibleHello("generation") }
         let scale = max(1, min(2, outputScale ?? self.outputScale))
         let bridgeScript = """
         set -- /dev/vport*p1
@@ -406,6 +410,7 @@ public final class SclereidVM: @unchecked Sendable {
         export XDG_RUNTIME_DIR=\(SclereidConstants.guestRuntimeDirectory) WAYLAND_DISPLAY=\(SclereidConstants.guestWaylandDisplay)
         export XKB_CONFIG_ROOT=/usr/share/X11/xkb
         export M2_SHARED=1 M2_GTK_KEYBOARD=1 M2_GTK_SSD=1 M2_ROOT_GEOMETRY=1 M2_REPORT_CAPACITY=1
+        \(privateClipboard ? "export M2_PRIVATE_CLIPBOARD=1" : "unset M2_PRIVATE_CLIPBOARD")
         export M2_OUTPUT_SCALE=\(scale) M2_SESSION=\(gen)
         exec \(SclereidConstants.guestBridgePath) shared-popup <&3 >&3
         """

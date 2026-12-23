@@ -19,6 +19,10 @@ final class LauncherDelegate: NSObject, NSApplicationDelegate {
     private var finished = false
     private var terminationReplyPending = false
 
+    nonisolated override init() {
+        super.init()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
         do {
@@ -129,11 +133,9 @@ final class LauncherDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-MainActor.assumeIsolated {
-    let application = NSApplication.shared
-    let delegate = LauncherDelegate()
-    application.delegate = delegate
-    application.setActivationPolicy(.regular)
-    application.finishLaunching()
-    application.run()
-}
+let application = NSApplication.shared
+let delegate = LauncherDelegate()
+application.delegate = delegate
+application.setActivationPolicy(.regular)
+application.finishLaunching()
+application.run()

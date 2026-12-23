@@ -24,27 +24,82 @@ private func makeCGImage(from frame: SclereidFrameImage) -> CGImage? {
     )
 }
 
-private let sclereidKeyCodes: [UInt16: UInt32] = [
-    0: 30, 1: 31, 2: 32, 3: 33, 4: 35, 5: 34, 6: 44, 7: 45, 8: 46, 9: 47,
-    11: 48, 12: 16, 13: 17, 14: 18, 15: 19, 16: 21, 17: 20,
-    18: 2, 19: 3, 20: 4, 21: 5, 22: 7, 23: 6, 24: 13, 25: 10, 26: 8, 27: 12,
-    28: 9, 29: 11, 30: 27, 31: 24, 32: 22, 33: 26, 34: 23, 35: 25, 36: 28,
-    37: 38, 38: 36, 39: 40, 40: 37, 41: 39, 42: 43, 43: 51, 44: 53, 45: 49,
-    46: 50, 47: 52, 48: 15, 49: 57, 50: 41, 51: 14, 53: 1,
-    115: 102, 116: 104, 117: 111, 119: 107, 121: 109,
-    123: 105, 124: 106, 125: 108, 126: 103
-]
+enum WindowInput {
+    // AppKit virtual key position -> Linux evdev, independent of layout/text.
+    // Unlisted codes pass to AppKit. This does not see system shortcuts eaten by
+    // macOS, consumer/media keys delivered as systemDefined, or raw HID usages.
+    static let codes: [UInt16: UInt32] = [
+        // ANSI letters, digits and punctuation, plus ISO Section (0x0a).
+        0x00:30, 0x01:31, 0x02:32, 0x03:33, 0x04:35, 0x05:34, 0x06:44, 0x07:45,
+        0x08:46, 0x09:47, 0x0a:86, 0x0b:48, 0x0c:16, 0x0d:17, 0x0e:18, 0x0f:19,
+        0x10:21, 0x11:20, 0x12:2, 0x13:3, 0x14:4, 0x15:5, 0x16:7, 0x17:6,
+        0x18:13, 0x19:10, 0x1a:8, 0x1b:12, 0x1c:9, 0x1d:11, 0x1e:27, 0x1f:24,
+        0x20:22, 0x21:26, 0x22:23, 0x23:25, 0x25:38, 0x26:36, 0x27:40, 0x28:37,
+        0x29:39, 0x2a:43, 0x2b:51, 0x2c:53, 0x2d:49, 0x2e:50, 0x2f:52, 0x32:41,
+        // Editing, navigation, arrows. Apple Help shares the PC Insert position.
+        0x24:28, 0x30:15, 0x31:57, 0x33:14, 0x35:1, 0x6e:127, 0x72:110,
+        0x73:102, 0x74:104, 0x75:111, 0x77:107, 0x79:109, 0x7b:105, 0x7c:106, 0x7d:108, 0x7e:103,
+        // Keypad (Clear maps to NumLock); JIS Yen, Ro, keypad comma, Eisu, Kana.
+        0x41:83, 0x43:55, 0x45:78, 0x47:69, 0x4b:98, 0x4c:96, 0x4e:74, 0x51:117,
+        0x52:82, 0x53:79, 0x54:80, 0x55:81, 0x56:75, 0x57:76, 0x58:77, 0x59:71, 0x5b:72, 0x5c:73,
+        0x5d:124, 0x5e:89, 0x5f:95, 0x66:94, 0x68:93,
+        // F1–F20, plus volume keys if delivered as ordinary key events.
+        0x7a:59, 0x78:60, 0x63:61, 0x76:62, 0x60:63, 0x61:64, 0x62:65, 0x64:66,
+        0x65:67, 0x6d:68, 0x67:87, 0x6f:88, 0x69:183, 0x6b:184, 0x71:185, 0x6a:186,
+        0x40:187, 0x4f:188, 0x50:189, 0x5a:190, 0x48:115, 0x49:114, 0x4a:113
+    ]
+    // Low side bits are NX_DEVICE*KEYMASK (IOKit hidsystem/IOLLEvent.h).
+    static let modifiers: [UInt16: (code: UInt32, flag: NSEvent.ModifierFlags, side: UInt)] = [
+        0x36:(126, .command, 0x10), 0x37:(125, .command, 0x08),
+        0x38:(42, .shift, 0x02), 0x3c:(54, .shift, 0x04),
+        0x3a:(56, .option, 0x20), 0x3d:(100, .option, 0x40),
+        0x3b:(29, .control, 0x01), 0x3e:(97, .control, 0x2000),
+        0x39:(58, .capsLock, 0), 0x3f:(464, .function, 0)
+    ]
+
+    static func scrollAxis(_ delta: CGFloat, precise: Bool) -> Int32 {
+        guard delta.isFinite else { return 0 }
+        let value = (-delta * (precise ? 120 : 1200)).rounded()
+        return Int32(min(CGFloat(Int32.max), max(CGFloat(Int32.min), value)))
+    }
+
+    static func workArea(surface: UInt32, visible: NSRect, content: NSRect) -> SclereidHostCommand? {
+        let x = ceil(visible.minX - content.minX), y = ceil(content.maxY - visible.maxY)
+        let width = floor(visible.maxX - content.minX) - x
+        let height = floor(content.maxY - visible.minY) - y
+        guard width > 0, height > 0 else { return nil }
+        return .workArea(surface: surface, x: Int32(x), y: Int32(y), width: UInt32(width), height: UInt32(height))
+    }
+}
+
+struct WindowPress {
+    let id: UInt32
+    let start: NSPoint
+    let origin: NSPoint
+    var latest: NSPoint
+    private(set) var moving = false
+
+    mutating func begin(_ pressID: UInt32, isKey: Bool) {
+        if isKey && id == pressID && id != 0 { moving = true }
+    }
+
+    var destination: NSPoint? {
+        guard moving else { return nil }
+        return NSPoint(x: origin.x + latest.x - start.x, y: origin.y + latest.y - start.y)
+    }
+}
 
 final class SclereidInputView: NSView {
     weak var host: SclereidWindowHost?
     var surface: UInt32 = 0
+    var imageSize: NSSize?
     var image: CGImage? {
         didSet { needsDisplay = true }
     }
     private var trackingArea: NSTrackingArea?
 
-    override var acceptsFirstResponder: Bool { true }
-    override var isOpaque: Bool { true }
+    override var acceptsFirstResponder: Bool { window is SclereidRootWindow }
+    override var isOpaque: Bool { false }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
@@ -53,7 +108,7 @@ final class SclereidInputView: NSView {
         if let trackingArea { removeTrackingArea(trackingArea) }
         let area = NSTrackingArea(
             rect: bounds,
-            options: [.mouseMoved, .mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
             owner: self,
             userInfo: nil
         )
@@ -64,7 +119,11 @@ final class SclereidInputView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         guard let image, let context = NSGraphicsContext.current?.cgContext else { return }
         context.interpolationQuality = .none
-        context.draw(image, in: bounds)
+        context.setBlendMode(.copy)
+        // Do not stretch a stale frame while a native resize is outstanding.
+        let size = imageSize ?? bounds.size
+        context.clear(bounds)
+        context.draw(image, in: NSRect(x: 0, y: bounds.height - size.height, width: size.width, height: size.height))
     }
 
     private func guestPoint(for event: NSEvent) -> (Int32, Int32) {
@@ -79,29 +138,20 @@ final class SclereidInputView: NSView {
         host?.motion(surface: surface, x: x, y: y)
     }
 
-    override func mouseEntered(with event: NSEvent) {
-        let (x, y) = guestPoint(for: event)
-        host?.motion(surface: surface, x: x, y: y)
-    }
+    override func mouseEntered(with event: NSEvent) { mouseMoved(with: event) }
+    override func rightMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
+    override func otherMouseDragged(with event: NSEvent) { mouseMoved(with: event) }
 
     override func mouseDragged(with event: NSEvent) {
-        let (x, y) = guestPoint(for: event)
-        host?.motion(surface: surface, x: x, y: y)
-    }
-
-    override func rightMouseDragged(with event: NSEvent) {
-        let (x, y) = guestPoint(for: event)
-        host?.motion(surface: surface, x: x, y: y)
-    }
-
-    override func otherMouseDragged(with event: NSEvent) {
-        let (x, y) = guestPoint(for: event)
-        host?.motion(surface: surface, x: x, y: y)
+        guard let window else { return }
+        let point = window.convertPoint(toScreen: event.locationInWindow)
+        if host?.drag(surface: surface, point: point) != true { mouseMoved(with: event) }
     }
 
     override func mouseDown(with event: NSEvent) {
         let (x, y) = guestPoint(for: event)
-        host?.mouseDown(surface: surface, x: x, y: y)
+        guard let window else { return }
+        host?.mouseDown(surface: surface, x: x, y: y, point: window.convertPoint(toScreen: event.locationInWindow))
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -131,28 +181,61 @@ final class SclereidInputView: NSView {
 
     override func scrollWheel(with event: NSEvent) {
         let (x, y) = guestPoint(for: event)
-        host?.scroll(surface: surface, x: x, y: y, event: event)
+        host?.scroll(surface: surface, x: x, y: y, dx: event.scrollingDeltaX, dy: event.scrollingDeltaY,
+                     precise: event.hasPreciseScrollingDeltas)
     }
 
     override func keyDown(with event: NSEvent) {
-        guard let code = sclereidKeyCodes[event.keyCode] else { return }
+        guard let code = WindowInput.codes[event.keyCode] else { super.keyDown(with: event); return }
         if event.isARepeat { return }
         host?.key(surface: surface, code: code, down: true)
     }
 
     override func keyUp(with event: NSEvent) {
-        guard let code = sclereidKeyCodes[event.keyCode] else { return }
+        guard let code = WindowInput.codes[event.keyCode] else { super.keyUp(with: event); return }
         host?.key(surface: surface, code: code, down: false)
     }
 
     override func flagsChanged(with event: NSEvent) {
-        host?.flagsChanged(surface: surface, event: event)
+        guard WindowInput.modifiers[event.keyCode] != nil else { super.flagsChanged(with: event); return }
+        host?.flagsChanged(surface: surface, key: event.keyCode, flags: event.modifierFlags)
     }
 }
 
 private final class SclereidRootWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    func bounded(_ size: NSSize) -> NSSize {
+        NSSize(width: min(contentMaxSize.width, max(contentMinSize.width, size.width.rounded())),
+               height: min(contentMaxSize.height, max(contentMinSize.height, size.height.rounded())))
+    }
+    var restoreFrame: NSRect?
+    private var zooming = false
+
+    func noteResize() {
+        if !zooming { restoreFrame = nil }
+    }
+
+    override func zoom(_ sender: Any?) {
+        guard let area = screen?.visibleFrame else { return }
+        zooming = true
+        defer { zooming = false }
+        if let original = restoreFrame {
+            restoreFrame = nil
+            let content = contentRect(forFrameRect: original)
+            var target = frameRect(forContentRect: NSRect(origin: content.origin, size: bounded(content.size)))
+            target.origin.y = original.maxY - target.height
+            setFrame(target, display: true)
+        } else {
+            let available = contentRect(forFrameRect: area).size
+            let size = bounded(NSSize(width: floor(available.width), height: floor(available.height)))
+            var target = frameRect(forContentRect: NSRect(origin: .zero, size: size))
+            target.origin = NSPoint(x: area.minX, y: area.maxY - target.height)
+            restoreFrame = frame
+            setFrame(target, display: true)
+        }
+    }
 }
 
 private final class SclereidPopupWindow: NSPanel {
@@ -172,10 +255,10 @@ private final class RootWindowState: NSObject, NSWindowDelegate {
     var resizeGeneration: UInt32 = 0
     var resizeTick = false
     var applyingFrame = false
-    var closeRequested = false
-    var appMin = NSSize.zero
-    var appMax = NSSize.zero
-    var frameCapacity: NSSize?
+    var workArea: SclereidHostCommand?
+    var press: WindowPress?
+    var heldModifiers: Set<UInt16> = []
+    var margin = NSSize.zero
     var mismatch: (size: NSSize, since: TimeInterval)?
 
     init(surface: UInt32, title: String, size: NSSize, host: SclereidWindowHost) {
@@ -191,6 +274,11 @@ private final class RootWindowState: NSObject, NSWindowDelegate {
             defer: false
         )
         window.title = title
+        window.collectionBehavior.insert(.fullScreenNone)
+        window.isMovableByWindowBackground = false
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        knownSize = size
         window.isReleasedWhenClosed = false
         window.colorSpace = .sRGB
         window.tabbingMode = .disallowed
@@ -203,11 +291,9 @@ private final class RootWindowState: NSObject, NSWindowDelegate {
         window.delegate = self
     }
 
-    func applyLimits(capacity: NSSize, capacityScale: Int) {
-        let cap = frameCapacity ?? NSSize(
-            width: capacity.width / CGFloat(max(1, capacityScale)),
-            height: capacity.height / CGFloat(max(1, capacityScale))
-        )
+    func applyLimits(capacity: NSSize, capacityScale: Int, appMin: NSSize, appMax: NSSize) {
+        let cap = NSSize(width: floor(capacity.width / CGFloat(capacityScale)) - margin.width,
+                         height: floor(capacity.height / CGFloat(capacityScale)) - margin.height)
         let high = NSSize(
             width: max(1, min(cap.width, appMax.width > 0 ? appMax.width : cap.width)),
             height: max(1, min(cap.height, appMax.height > 0 ? appMax.height : cap.height))
@@ -220,29 +306,40 @@ private final class RootWindowState: NSObject, NSWindowDelegate {
         if window.contentMinSize != low { window.contentMinSize = low }
     }
 
-    func bounded(_ size: NSSize) -> NSSize {
-        let hi = window.contentMaxSize
-        let lo = window.contentMinSize
-        return NSSize(
-            width: min(max(size.width, lo.width), hi.width),
-            height: min(max(size.height, lo.height), hi.height)
-        )
+    func windowWillResize(_ sender: NSWindow, to proposed: NSSize) -> NSSize {
+        let content = sender.contentRect(forFrameRect: NSRect(origin: .zero, size: proposed))
+        return sender.frameRect(forContentRect: NSRect(origin: .zero, size: window.bounded(content.size))).size
+    }
+
+    func enforceBounds() {
+        let size = window.bounded(view.bounds.size)
+        if size != view.bounds.size { applyContentSize(size) }
+        queueResize(size)
     }
 
     func applyContentSize(_ size: NSSize) {
         applyingFrame = true
         window.setContentSize(size)
         applyingFrame = false
+        host?.geometryChanged(surface)
+    }
+
+    func windowDidMove(_ notification: Notification) { host?.geometryChanged(surface) }
+    func windowDidChangeScreen(_ notification: Notification) { host?.geometryChanged(surface) }
+    func windowDidChangeBackingProperties(_ notification: Notification) { host?.geometryChanged(surface) }
+    func windowDidDeminiaturize(_ notification: Notification) {
+        window.makeFirstResponder(view)
+        host?.geometryChanged(surface)
     }
 
     func windowDidResize(_ notification: Notification) {
         guard !applyingFrame else { return }
-        guard let size = window.contentView?.bounds.size else { return }
-        let boundedSize = bounded(size)
-        if boundedSize != size {
-            applyContentSize(boundedSize)
-            return
-        }
+        window.noteResize()
+        host?.geometryChanged(surface)
+        enforceBounds()
+    }
+
+    private func queueResize(_ size: NSSize) {
         guard knownSize != size else { return }
         mismatch = nil
         knownSize = size
@@ -253,16 +350,14 @@ private final class RootWindowState: NSObject, NSWindowDelegate {
             guard let self else { return }
             self.resizeTick = false
             guard let pending = self.pendingSize else { return }
-            self.resizeGeneration += 1
+            self.resizeGeneration &+= 1
             self.host?.resize(surface: self.surface, width: Int(pending.width), height: Int(pending.height))
         }
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        if !closeRequested {
-            closeRequested = true
-            host?.close(surface: surface)
-        }
+        // The client may decline, so a subsequent native request must be forwarded too.
+        host?.close(surface: surface)
         return false
     }
 
@@ -283,7 +378,7 @@ private final class PopupWindowState {
     let view: SclereidInputView
     var placement: NSPoint = .zero
     var size: NSSize = .zero
-    var parentWindow: NSWindow?
+    weak var parentWindow: NSWindow?
 
     init(surface: UInt32, parentWindow: NSWindow, placement: NSPoint, size: NSSize, host: SclereidWindowHost) {
         self.surface = surface
@@ -311,7 +406,6 @@ private final class PopupWindowState {
         reposition()
         parentWindow.addChildWindow(window, ordered: .above)
         window.orderFront(nil)
-        window.display()
     }
 
     func reposition() {
@@ -336,426 +430,424 @@ public final class SclereidWindowHost: NSObject {
     public var onSurfaceCountChanged: ((Int) -> Void)?
     public var onAllSurfacesClosed: (() -> Void)?
 
+    public var onFailure: ((Error) -> Void)?
+    public var onDone: (() -> Void)?
+    public var onClipboardExport: ((UInt32, Data) -> Void)?
+
+    // OPEN is a role declaration. Only a presented frame owns a native window;
+    // UNMAP drops that window but not the role or the bridge's frame counter.
+    private struct RootRole {
+        var minimum = NSSize.zero
+        var maximum = NSSize.zero
+        var generation: UInt32 = 0
+        var origin: NSPoint?
+    }
+    private struct Placement {
+        let parent: UInt32
+        let origin: NSPoint
+        let size: NSSize
+    }
+    private var roles: [UInt32: RootRole] = [:]
     private var roots: [UInt32: RootWindowState] = [:]
+    private var placements: [UInt32: Placement] = [:]
     private var popups: [UInt32: PopupWindowState] = [:]
-    private var pendingPopupPlacements: [UInt32: (parent: UInt32, x: Int32, y: Int32, width: UInt32, height: UInt32)] = [:]
-    private var pendingPopupImages: [UInt32: SclereidFrameImage] = [:]
-    private var pressIDs: [UInt32: UInt32] = [:]
+    private var pendingImages: [UInt32: CGImage] = [:]
+    private var popupOrder: [UInt32] = []
+    private var frames: [UInt32: (sequence: UInt32, slot: UInt32)] = [:]
     private var nextPressID: UInt32 = 1
-    private var modifierStates: [UInt16: Bool] = [:]
-    private var capacity = NSSize(width: 896, height: 720)
+    private var capacity = NSSize(width: SclereidConstants.maxSurfaceWidth, height: SclereidConstants.maxSurfaceHeight)
     private var capacityScale = 1
     private var lastSurfaceCount = 0
     private var keyUpMonitor: Any?
     private var closed = false
+    private var failed = false
+    private let write: (SclereidHostCommand) throws -> Void
 
-    public init(session: SclereidSession, appName: String) {
+    public convenience init(session: SclereidSession, appName: String) {
+        self.init(session: session, appName: appName, write: session.send)
+    }
+
+    init(session: SclereidSession, appName: String, write: @escaping (SclereidHostCommand) throws -> Void) {
         self.session = session
         self.appName = appName
+        self.write = write
         super.init()
-        installKeyUpMonitor()
+        keyUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyUp) { [weak self] event in
+            guard let self, let window = event.window ?? NSApp.keyWindow, window.isKeyWindow,
+                  let view = window.firstResponder as? SclereidInputView, view.host === self,
+                  WindowInput.codes[event.keyCode] != nil else { return event }
+            view.keyUp(with: event)
+            return nil
+        }
+        NotificationCenter.default.addObserver(self, selector: #selector(screenChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
 
     deinit {
-        if let keyUpMonitor {
-            NSEvent.removeMonitor(keyUpMonitor)
-        }
+        if let keyUpMonitor { NSEvent.removeMonitor(keyUpMonitor) }
     }
 
-    private func installKeyUpMonitor() {
-        keyUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyUp) { [weak self] event in
-            guard let self, let window = event.window,
-                  let state = self.roots.values.first(where: { $0.window === window }),
-                  window.isKeyWindow,
-                  window.firstResponder === state.view,
-                  let code = sclereidKeyCodes[event.keyCode] else {
-                return event
-            }
-            self.key(surface: state.surface, code: code, down: false)
-            return nil
-        }
+    private func fail(_ error: Error) {
+        guard !failed, !closed else { return }
+        failed = true
+        onFailure?(error)
+        closeAll()
+    }
+
+    private func send(_ command: SclereidHostCommand) {
+        guard !closed, !failed else { return }
+        do { try write(command) } catch { fail(error) }
     }
 
     public func handle(_ event: SclereidGuestEvent) {
-        guard !closed else { return }
+        guard !closed, !failed else { return }
+        do { try receive(event) } catch { fail(error) }
+    }
+
+    private func receive(_ event: SclereidGuestEvent) throws {
         switch event {
-        case .open:
-            break
-        case .closed(let surface):
-            if roots[surface] != nil {
-                removeRoot(surface)
-            } else if popups[surface] != nil {
-                removePopup(surface)
-            } else {
-                pendingPopupPlacements.removeValue(forKey: surface)
-                pendingPopupImages.removeValue(forKey: surface)
+        case .open(let id):
+            guard roles[id] == nil, placements[id] == nil else { throw SclereidProtocolError.malformed("duplicate OPEN") }
+            roles[id] = RootRole()
+            reportSurfaceCount()
+        case .closed(let id), .unmap(let id):
+            removeBranch(id)
+            if case .closed = event {
+                roles[id] = nil
+                frames[id] = nil
             }
-        case .unmap(let surface):
-            if roots[surface] != nil {
-                removeRoot(surface)
-            } else if popups[surface] != nil {
-                removePopup(surface)
-            }
-        case .popupPlacement(let surface, let parent, let x, let y, let width, let height):
-            pendingPopupPlacements[surface] = (parent, x, y, width, height)
-            _ = createOrUpdatePopup(surface: surface)
-        case .popupOffset:
-            break
-        case .pixels(let surface, let sequence, let slot, let width, let height, let scale):
-            updatePopup(surface: surface, sequence: sequence, slot: slot, width: width, height: height, scale: scale)
-        case .rootPixels(let surface, let sequence, let slot, let width, let height,
-                         let scale, let x, let y, let contentWidth, let contentHeight, let configureGeneration):
-            updateRoot(
-                surface: surface, sequence: sequence, slot: slot, width: width, height: height,
-                scale: scale, x: x, y: y, contentWidth: contentWidth, contentHeight: contentHeight,
-                configureGeneration: configureGeneration
-            )
-        case .sizeLimits(let surface, let minWidth, let minHeight, let maxWidth, let maxHeight):
-            if let state = roots[surface] {
-                state.appMin = NSSize(width: CGFloat(minWidth), height: CGFloat(minHeight))
-                state.appMax = NSSize(width: CGFloat(maxWidth), height: CGFloat(maxHeight))
-                state.applyLimits(capacity: capacity, capacityScale: capacityScale)
-                if let view = state.window.contentView {
-                    let size = view.bounds.size
-                    let bounded = state.bounded(size)
-                    if bounded != size {
-                        state.window.setContentSize(bounded)
-                    }
-                }
-            }
+            reportSurfaceCount()
+        case .sizeLimits(let id, let minW, let minH, let maxW, let maxH):
+            guard roles[id] != nil else { throw SclereidProtocolError.malformed("limits before OPEN") }
+            roles[id]?.minimum = NSSize(width: Int(minW), height: Int(minH))
+            roles[id]?.maximum = NSSize(width: Int(maxW), height: Int(maxH))
+            if let state = roots[id] { applyLimits(state); state.enforceBounds() }
         case .capacity(let width, let height, let scale):
-            capacity = NSSize(width: max(1, CGFloat(width)), height: max(1, CGFloat(height)))
-            capacityScale = max(1, Int(scale))
-            for state in roots.values {
-                state.applyLimits(capacity: capacity, capacityScale: capacityScale)
+            guard (1...2).contains(scale), width >= scale, height >= scale,
+                  width <= SclereidConstants.maxSurfaceWidth, height <= SclereidConstants.maxSurfaceHeight else {
+                throw SclereidProtocolError.malformed("invalid frame capacity")
             }
-        case .clipboardExport, .done, .error, .unknown:
-            break
+            capacity = NSSize(width: Int(width), height: Int(height))
+            capacityScale = Int(scale)
+            for state in roots.values { applyLimits(state); state.enforceBounds() }
+        case .popupPlacement(let id, let parent, let x, let y, let width, let height):
+            guard roles[id] == nil, placements[id] == nil, roles[parent] != nil || placements[parent] != nil,
+                  width > 0, height > 0, CGFloat(width) <= capacity.width, CGFloat(height) <= capacity.height else {
+                throw SclereidProtocolError.malformed("invalid popup placement")
+            }
+            placements[id] = Placement(parent: parent, origin: NSPoint(x: Int(x), y: Int(y)),
+                                       size: NSSize(width: Int(width), height: Int(height)))
+        case .popupOffset:
+            // Legacy POPUP lane uses buffer offsets. KEYBOARD uses popupPlacement exclusively.
+            throw SclereidProtocolError.malformed("popupOffset on KEYBOARD lane")
+        case .move(let id, let pressID):
+            guard let root = roots[id] else { return }
+            root.press?.begin(pressID, isKey: root.window.isKeyWindow)
+            if root.press?.id == pressID, let destination = root.press?.destination {
+                root.window.setFrameOrigin(destination)
+            }
+        case .pixels(let id, let sequence, let slot, let width, let height, let scale):
+            guard let placement = placements[id], CGFloat(width) == placement.size.width * CGFloat(scale),
+                  CGFloat(height) == placement.size.height * CGFloat(scale) else {
+                throw SclereidProtocolError.malformed("invalid popup frame geometry")
+            }
+            let image = try copyImage(id, sequence, slot, width, height, scale)
+            if Int(scale) == capacityScale {
+                pendingImages[id] = image
+                presentPopup(id)
+            }
+            send(.surfaceAck(surface: id, sequence: sequence))
+        case .rootPixels(let id, let sequence, let slot, let width, let height, let scale,
+                         let x, let y, let contentWidth, let contentHeight, let generation):
+            guard let role = roles[id], generation <= (roots[id]?.resizeGeneration ?? role.generation),
+                  x >= 0, y >= 0, contentWidth > 0, contentHeight > 0, (1...2).contains(scale),
+                  UInt64(x) + UInt64(contentWidth) <= width / scale,
+                  UInt64(y) + UInt64(contentHeight) <= height / scale else {
+                throw SclereidProtocolError.malformed("invalid root frame geometry or generation")
+            }
+            let crop = NSRect(x: Int(x), y: Int(y), width: Int(contentWidth), height: Int(contentHeight))
+            let image = try copyImage(id, sequence, slot, width, height, scale, crop: crop)
+            if Int(scale) == capacityScale {
+                let margin = NSSize(width: Int(width / scale - contentWidth), height: Int(height / scale - contentHeight))
+                presentRoot(id, role: role, size: crop.size, margin: margin, generation: generation, image: image)
+            }
+            // Valid stale and initial low-resolution submissions still own their slots.
+            send(.surfaceAck(surface: id, sequence: sequence))
+        case .clipboardExport(let id, let text):
+            guard session.privateClipboard else { throw SclereidProtocolError.malformed("private clipboard disabled") }
+            onClipboardExport?(id, text)
+        case .done: onDone?(); closeAll()
+        case .error(let reason): throw SclereidProtocolError.guestError(reason)
+        case .unknown(let field): throw SclereidProtocolError.malformed("unexpected KEYBOARD field \(field)")
         }
     }
 
-    /// Closes every native window without waiting for the guest (used when the
-    /// frame port drops or the VM exits).
+    private func copyImage(_ id: UInt32, _ sequence: UInt32, _ slot: UInt32, _ width: UInt32,
+                           _ height: UInt32, _ scale: UInt32, crop: NSRect? = nil) throws -> CGImage {
+        let previous = frames[id]
+        let transient = capacityScale == 2 && scale == 1 && windowForSurface(id) == nil && pendingImages[id] == nil
+        guard sequence != 0, sequence == (previous?.sequence ?? 0) &+ 1,
+              slot < SclereidConstants.daxSlots, previous == nil || previous?.slot == slot,
+              !frames.contains(where: { $0.key != id && $0.value.slot == slot }),
+              width > 0, height > 0, CGFloat(width) <= capacity.width, CGFloat(height) <= capacity.height,
+              Int(scale) == capacityScale || transient, width % scale == 0, height % scale == 0 else {
+            throw SclereidProtocolError.malformed("invalid frame \(id):\(sequence) slot=\(slot) \(width)x\(height)@\(scale)")
+        }
+        let factor = Int(scale)
+        let frame = try session.copyFrameImage(slot: slot, width: width, height: height, scale: scale,
+            cropX: Int(crop?.minX ?? 0) * factor, cropY: Int(crop?.minY ?? 0) * factor,
+            cropWidth: crop.map { Int($0.width) * factor }, cropHeight: crop.map { Int($0.height) * factor })
+        guard let image = makeCGImage(from: frame) else { throw GraftError.sessionFailed("无法创建窗口图像") }
+        frames[id] = (sequence, slot)
+        return image
+    }
+
+    private func applyLimits(_ state: RootWindowState) {
+        guard let role = roles[state.surface] else { return }
+        state.applyLimits(capacity: capacity, capacityScale: capacityScale,
+                          appMin: role.minimum, appMax: role.maximum)
+    }
+
+    private func presentRoot(_ id: UInt32, role: RootRole, size: NSSize, margin: NSSize,
+                             generation: UInt32, image: CGImage) {
+        let first = roots[id] == nil
+        let state = roots[id] ?? RootWindowState(surface: id, title: appName, size: size, host: self)
+        let window = state.window
+        if first {
+            roots[id] = state
+            state.resizeGeneration = role.generation
+        } else {
+            // A configure-only commit can still reference an old attachment. Accept a
+            // different answer only once repeated and settled after this exact resize.
+            guard generation == state.resizeGeneration, !state.resizeTick else { return }
+            if let pending = state.pendingSize, pending != size {
+                guard !state.view.inLiveResize, window.bounded(size) == size else { return }
+                let now = ProcessInfo.processInfo.systemUptime
+                if state.mismatch?.size != size { state.mismatch = (size, now) }
+                guard let mismatch = state.mismatch, now - mismatch.since >= 0.5 else { return }
+            }
+        }
+        state.mismatch = nil
+        state.pendingSize = nil
+        state.margin = margin
+        applyLimits(state)
+        let bounded = window.bounded(size)
+        if bounded != size {
+            state.enforceBounds()
+            guard first else { return }
+        } else {
+            state.knownSize = size
+            if state.view.bounds.size != size { state.applyContentSize(size) }
+        }
+        state.view.imageSize = size
+        state.view.image = image
+        if first {
+            if let origin = role.origin { window.setFrameOrigin(origin) } else { window.center() }
+            window.makeFirstResponder(state.view)
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            window.display()
+            geometryChanged(id)
+            presentChildren(id)
+        }
+        state.view.displayIfNeeded()
+        CATransaction.flush()
+    }
+
+    private func presentChildren(_ parent: UInt32) {
+        for (id, placement) in placements where placement.parent == parent && pendingImages[id] != nil {
+            presentPopup(id)
+        }
+    }
+
+    private func presentPopup(_ id: UInt32) {
+        guard let placement = placements[id], let parent = windowForSurface(placement.parent),
+              let image = pendingImages.removeValue(forKey: id) else { return }
+        let popup: PopupWindowState
+        if let existing = popups[id] { popup = existing }
+        else {
+            popup = PopupWindowState(surface: id, parentWindow: parent, placement: placement.origin,
+                                     size: placement.size, host: self)
+            popups[id] = popup
+            popupOrder.append(id)
+            reportSurfaceCount()
+        }
+        popup.view.image = image
+        popup.view.displayIfNeeded()
+        CATransaction.flush()
+        presentChildren(id)
+    }
+
+    func windowForSurface(_ surface: UInt32) -> NSWindow? {
+        if let root = roots[surface] { return root.window }
+        return popups[surface]?.window
+    }
+
+    @objc private func screenChanged() {
+        for id in roots.keys { geometryChanged(id) }
+    }
+
+    func geometryChanged(_ id: UInt32) {
+        guard let root = roots[id], !closed else { return }
+        for child in popupOrder where placements[child]?.parent == id { popups[child]?.reposition() }
+        let window = root.window
+        guard window.isVisible, let screen = window.screen,
+              let area = WindowInput.workArea(surface: id, visible: screen.visibleFrame,
+                  content: window.contentRect(forFrameRect: window.frame)), area != root.workArea else { return }
+        root.workArea = area
+        send(area)
+    }
+
+    private func removeBranch(_ id: UInt32) {
+        for (child, placement) in placements where placement.parent == id { removeBranch(child) }
+        roles[id]?.minimum = .zero
+        roles[id]?.maximum = .zero
+        if let root = roots.removeValue(forKey: id) {
+            roles[id] = RootRole(generation: root.resizeGeneration, origin: root.window.frame.origin)
+            root.host = nil
+            root.window.delegate = nil
+            root.window.contentView = nil
+            root.window.close()
+        } else if placements.removeValue(forKey: id) != nil {
+            popups.removeValue(forKey: id)?.close()
+            pendingImages[id] = nil
+            popupOrder.removeAll { $0 == id }
+            frames[id] = nil
+        }
+    }
+
     public func closeAll() {
         guard !closed else { return }
         closed = true
-        if let keyUpMonitor {
-            NSEvent.removeMonitor(keyUpMonitor)
-            self.keyUpMonitor = nil
-        }
-        for popup in popups.values {
-            popup.close()
-        }
-        popups.removeAll()
-        pendingPopupPlacements.removeAll()
-        pendingPopupImages.removeAll()
-        for state in roots.values {
-            state.window.delegate = nil
-            state.window.contentView = nil
-            state.window.close()
-        }
-        roots.removeAll()
-        pressIDs.removeAll()
-        modifierStates.removeAll()
-        reportSurfaceCount(force: true)
-    }
-
-    private func reportSurfaceCount(force: Bool = false) {
-        let count = roots.count + popups.count
-        if force || count != lastSurfaceCount {
-            lastSurfaceCount = count
-            onSurfaceCountChanged?(count)
-        }
-        if count == 0 {
-            onAllSurfacesClosed?()
-        }
-    }
-
-    private func removeRoot(_ surface: UInt32, report: Bool = true) {
-        guard let state = roots.removeValue(forKey: surface) else { return }
-        let childPopups = popups.filter { $0.value.parentWindow === state.window }.map(\.key)
-        for child in childPopups {
-            removePopup(child, report: false)
-        }
-        pressIDs.removeValue(forKey: surface)
-        state.window.delegate = nil
-        state.window.contentView = nil
-        state.window.close()
-        if report {
-            reportSurfaceCount()
-        }
-    }
-
-    private func removePopup(_ surface: UInt32, report: Bool = true) {
-        if let popup = popups.removeValue(forKey: surface) {
-            let nested = popups.filter { $0.value.parentWindow === popup.window }.map(\.key)
-            for child in nested {
-                removePopup(child, report: false)
-            }
-            popup.close()
-        }
-        pendingPopupPlacements.removeValue(forKey: surface)
-        pendingPopupImages.removeValue(forKey: surface)
-        pressIDs.removeValue(forKey: surface)
-        if report {
-            reportSurfaceCount()
-        }
-    }
-
-    private func createOrUpdatePopup(surface: UInt32) -> PopupWindowState? {
-        guard let placement = pendingPopupPlacements[surface],
-              let parentWindow = windowForSurface(placement.parent) else {
-            return popups[surface]
-        }
-        let size = NSSize(width: max(1, CGFloat(placement.width)), height: max(1, CGFloat(placement.height)))
-        if let existing = popups[surface] {
-            existing.parentWindow?.removeChildWindow(existing.window)
-            existing.parentWindow = parentWindow
-            existing.placement = NSPoint(x: CGFloat(placement.x), y: CGFloat(placement.y))
-            existing.size = size
-            existing.window.setContentSize(size)
-            parentWindow.addChildWindow(existing.window, ordered: .above)
-            existing.reposition()
-            if let imageFrame = pendingPopupImages.removeValue(forKey: surface),
-               let image = makeCGImage(from: imageFrame) {
-                existing.view.image = image
-            }
-            return existing
-        }
-        let popup = PopupWindowState(
-            surface: surface,
-            parentWindow: parentWindow,
-            placement: NSPoint(x: CGFloat(placement.x), y: CGFloat(placement.y)),
-            size: size,
-            host: self
-        )
-        popups[surface] = popup
-        if let imageFrame = pendingPopupImages.removeValue(forKey: surface),
-           let image = makeCGImage(from: imageFrame) {
-            popup.view.image = image
-        }
+        NotificationCenter.default.removeObserver(self)
+        if let keyUpMonitor { NSEvent.removeMonitor(keyUpMonitor); self.keyUpMonitor = nil }
+        for id in roles.keys { removeBranch(id) }
+        roles.removeAll()
+        frames.removeAll()
         reportSurfaceCount()
-        return popup
     }
 
-    private func windowForSurface(_ surface: UInt32) -> NSWindow? {
-        if let root = roots[surface] { return root.window }
-        if let popup = popups[surface] { return popup.window }
-        return nil
-    }
-
-    private func updatePopup(
-        surface: UInt32,
-        sequence: UInt32,
-        slot: UInt32,
-        width: UInt32,
-        height: UInt32,
-        scale: UInt32
-    ) {
-        defer { try? session.send(.surfaceAck(surface: surface, sequence: sequence)) }
-        guard let imageFrame = try? session.copyFrameImage(
-            slot: slot, width: width, height: height, scale: scale
-        ), let image = makeCGImage(from: imageFrame) else {
-            return
-        }
-        if let popup = popups[surface] ?? createOrUpdatePopup(surface: surface) {
-            popup.view.image = image
-            popup.view.needsDisplay = true
-            popup.view.displayIfNeeded()
-            CATransaction.flush()
-        } else {
-            pendingPopupImages[surface] = imageFrame
-        }
-    }
-
-    private func updateRoot(
-        surface: UInt32,
-        sequence: UInt32,
-        slot: UInt32,
-        width: UInt32,
-        height: UInt32,
-        scale: UInt32,
-        x: Int32,
-        y: Int32,
-        contentWidth: UInt32,
-        contentHeight: UInt32,
-        configureGeneration: UInt32
-    ) {
-        let scaleValue = max(1, min(2, Int(scale)))
-        let fullWidth = Int(width)
-        let fullHeight = Int(height)
-        guard x >= 0, y >= 0, contentWidth > 0, contentHeight > 0,
-              fullWidth <= SclereidConstants.maxSurfaceWidth,
-              fullHeight <= SclereidConstants.maxSurfaceHeight else {
-            try? session.send(.surfaceAck(surface: surface, sequence: sequence))
-            return
-        }
-        let cropX = Int(x) * scaleValue
-        let cropY = Int(y) * scaleValue
-        let cropWidth = Int(contentWidth) * scaleValue
-        let cropHeight = Int(contentHeight) * scaleValue
-        guard let imageFrame = try? session.copyFrameImage(
-            slot: slot,
-            width: width,
-            height: height,
-            scale: scale,
-            cropX: cropX,
-            cropY: cropY,
-            cropWidth: cropWidth,
-            cropHeight: cropHeight
-        ), let image = makeCGImage(from: imageFrame) else {
-            try? session.send(.surfaceAck(surface: surface, sequence: sequence))
-            return
-        }
-
-        let size = NSSize(width: imageFrame.pointWidth, height: imageFrame.pointHeight)
-        let state: RootWindowState
-        if let existing = roots[surface] {
-            state = existing
-        } else {
-            state = RootWindowState(surface: surface, title: appName, size: size, host: self)
-            roots[surface] = state
-            state.window.center()
-            NSApp.activate(ignoringOtherApps: true)
-            state.window.makeKeyAndOrderFront(nil)
-            state.window.makeFirstResponder(state.view)
-            state.window.display()
-            reportSurfaceCount()
-        }
-
-        let now = ProcessInfo.processInfo.systemUptime
-        if let pending = state.pendingSize,
-           pending != size,
-           configureGeneration == state.resizeGeneration,
-           !state.resizeTick,
-           !state.view.inLiveResize,
-           state.bounded(size) == size {
-            if state.mismatch?.size != size {
-                state.mismatch = (size, now)
-            } else if let mismatch = state.mismatch, now - mismatch.since >= 0.5 {
-                state.pendingSize = nil
-            }
-        }
-        if configureGeneration < state.resizeGeneration ||
-            (state.pendingSize != nil && (state.resizeTick || state.pendingSize != size)) {
-            try? session.send(.surfaceAck(surface: surface, sequence: sequence))
-            return
-        }
-        state.mismatch = nil
-        state.frameCapacity = NSSize(
-            width: (capacity.width - CGFloat(fullWidth)) / CGFloat(max(1, capacityScale)) + size.width,
-            height: (capacity.height - CGFloat(fullHeight)) / CGFloat(max(1, capacityScale)) + size.height
-        )
-        state.applyLimits(capacity: capacity, capacityScale: capacityScale)
-        state.pendingSize = nil
-        if state.bounded(size) != size {
-            state.applyContentSize(state.bounded(size))
-            try? session.send(.surfaceAck(surface: surface, sequence: sequence))
-            return
-        }
-        if state.view.bounds.size != size {
-            state.knownSize = size
-            state.applyContentSize(size)
-        }
-        state.view.image = image
-        state.view.needsDisplay = true
-        state.view.displayIfNeeded()
-        CATransaction.flush()
-        try? session.send(.surfaceAck(surface: surface, sequence: sequence))
+    private func reportSurfaceCount() {
+        let count = roles.count + popups.count
+        guard count != lastSurfaceCount else { return }
+        lastSurfaceCount = count
+        onSurfaceCountChanged?(count)
+        if count == 0 { onAllSurfacesClosed?() }
     }
 
     // MARK: - Input from AppKit views
 
     func motion(surface: UInt32, x: Int32, y: Int32) {
-        guard surface != 0 else { return }
-        try? session.send(.motion(surface: surface, x: x, y: y))
+        guard let view = windowForSurface(surface)?.contentView, x >= 0, y >= 0,
+              CGFloat(x) < view.bounds.width, CGFloat(y) < view.bounds.height else { return }
+        send(.motion(surface: surface, x: x, y: y))
     }
 
-    func mouseDown(surface: UInt32, x: Int32, y: Int32) {
-        try? session.send(.motion(surface: surface, x: x, y: y))
-        let pressID = nextPressID
-        nextPressID &+= 1
-        pressIDs[surface] = pressID
-        try? session.send(.leftButton(surface: surface, down: true, pressID: pressID))
+    func mouseDown(surface: UInt32, x: Int32, y: Int32, point: NSPoint) {
+        guard let window = windowForSurface(surface) else { return }
+        var id: UInt32 = 0
+        if let root = roots[surface] {
+            id = nextPressID
+            nextPressID = id == Int32.max ? 1 : id + 1
+            root.press = WindowPress(id: id, start: point, origin: window.frame.origin, latest: point)
+        }
+        motion(surface: surface, x: x, y: y)
+        send(.leftButton(surface: surface, down: true, pressID: id))
+    }
+
+    func drag(surface: UInt32, point: NSPoint) -> Bool {
+        guard let root = roots[surface] else { return false }
+        root.press?.latest = point
+        guard let destination = root.press?.destination else { return false }
+        root.window.setFrameOrigin(destination)
+        return true
     }
 
     func mouseUp(surface: UInt32, x: Int32, y: Int32) {
-        let pressID = pressIDs.removeValue(forKey: surface) ?? 0
-        try? session.send(.leftButton(surface: surface, down: false, pressID: pressID))
+        guard windowForSurface(surface) != nil else { return }
+        roots[surface]?.press = nil
+        send(.leftButton(surface: surface, down: false, pressID: 0))
     }
 
     func rightMouseDown(surface: UInt32, x: Int32, y: Int32) {
-        try? session.send(.motion(surface: surface, x: x, y: y))
-        try? session.send(.rightDown(surface: surface, x: x, y: y))
+        guard windowForSurface(surface) != nil else { return }
+        send(.rightDown(surface: surface, x: x, y: y))
     }
 
     func rightMouseUp(surface: UInt32, x: Int32, y: Int32) {
-        try? session.send(.rightUp(surface: surface, x: x, y: y))
+        guard windowForSurface(surface) != nil else { return }
+        send(.rightUp(surface: surface, x: x, y: y))
     }
 
     func otherMouseDown(surface: UInt32, button: Int32, x: Int32, y: Int32) {
-        try? session.send(.motion(surface: surface, x: x, y: y))
-        try? session.send(.pointerButton(surface: surface, code: UInt32(272 + max(2, button)), down: true))
+        guard (2...7).contains(button), windowForSurface(surface) != nil else { return }
+        motion(surface: surface, x: x, y: y)
+        send(.pointerButton(surface: surface, code: UInt32(272 + button), down: true))
     }
 
     func otherMouseUp(surface: UInt32, button: Int32, x: Int32, y: Int32) {
-        try? session.send(.pointerButton(surface: surface, code: UInt32(272 + max(2, button)), down: false))
+        guard (2...7).contains(button), windowForSurface(surface) != nil else { return }
+        send(.pointerButton(surface: surface, code: UInt32(272 + button), down: false))
     }
 
-    func scroll(surface: UInt32, x: Int32, y: Int32, event: NSEvent) {
-        try? session.send(.motion(surface: surface, x: x, y: y))
-        func axisValue(_ delta: CGFloat) -> Int32 {
-            let scaled = delta > 0 ? -max(1, min(120, delta * 10)) : max(1, min(120, -delta * 10))
-            return Int32(clamping: Int(scaled))
+    func scroll(surface: UInt32, x: Int32, y: Int32, dx: CGFloat, dy: CGFloat, precise: Bool) {
+        let horizontal = WindowInput.scrollAxis(dx, precise: precise)
+        let vertical = WindowInput.scrollAxis(dy, precise: precise)
+        guard horizontal != 0 || vertical != 0, windowForSurface(surface) != nil else { return }
+        motion(surface: surface, x: x, y: y)
+        send(.scroll(surface: surface, dx120: horizontal, dy120: vertical))
+    }
+
+    private func keyboardTarget(_ root: UInt32) -> UInt32 {
+        for id in popupOrder.reversed() {
+            var ancestor = id
+            while let placement = placements[ancestor] { ancestor = placement.parent }
+            if ancestor == root { return id }
         }
-        let dx = axisValue(event.scrollingDeltaX)
-        let dy = axisValue(event.scrollingDeltaY)
-        if dx != 0 || dy != 0 {
-            try? session.send(.scroll(surface: surface, dx120: dx, dy120: dy))
-        }
+        return root
     }
 
     func key(surface: UInt32, code: UInt32, down: Bool) {
-        try? session.send(.key(surface: surface, code: code, down: down))
+        guard roots[surface] != nil else { return }
+        send(.key(surface: keyboardTarget(surface), code: code, down: down))
     }
 
-    func flagsChanged(surface: UInt32, event: NSEvent) {
-        let keyCode = event.keyCode
-        let modifiers: [(UInt16, UInt32, NSEvent.ModifierFlags)] = [
-            (56, 42, .shift), (60, 54, .shift),
-            (59, 29, .control), (62, 97, .control),
-            (58, 56, .option), (61, 100, .option),
-            (55, 125, .command), (54, 126, .command),
-            (57, 58, .capsLock)
-        ]
-        guard let match = modifiers.first(where: { $0.0 == keyCode }) else { return }
-        let down = event.modifierFlags.contains(match.2)
-        if modifierStates[keyCode] != down {
-            modifierStates[keyCode] = down
-            try? session.send(.key(surface: surface, code: match.1, down: down))
+    func flagsChanged(surface: UInt32, key: UInt16, flags: NSEvent.ModifierFlags) {
+        guard let root = roots[surface], let modifier = WindowInput.modifiers[key] else { return }
+        let wasDown = root.heldModifiers.contains(key)
+        let down: Bool
+        if !flags.contains(modifier.flag) { down = false }
+        else if modifier.side == 0 { down = true }
+        else {
+            let pair = WindowInput.modifiers.values.filter { $0.flag == modifier.flag }.reduce(UInt(0)) { $0 | $1.side }
+            down = flags.rawValue & pair != 0 ? flags.rawValue & modifier.side != 0 : !wasDown
         }
+        guard down != wasDown else { return }
+        if down { root.heldModifiers.insert(key) } else { root.heldModifiers.remove(key) }
+        self.key(surface: surface, code: modifier.code, down: down)
     }
 
     func focus(surface: UInt32) {
-        modifierStates.removeAll()
-        try? session.send(.focus(surface: surface))
+        guard let root = roots[surface] else { return }
+        root.heldModifiers.removeAll()
+        geometryChanged(surface)
+        send(.focus(surface: surface))
     }
 
     func blur(surface: UInt32) {
-        modifierStates.removeAll()
-        try? session.send(.blur(surface: surface))
+        guard let root = roots[surface] else { return }
+        root.press = nil
+        root.heldModifiers.removeAll()
+        send(.blur(surface: keyboardTarget(surface)))
     }
 
     func resize(surface: UInt32, width: Int, height: Int) {
-        guard width > 0, height > 0 else { return }
-        try? session.send(.resize(
-            surface: surface,
-            width: UInt32(clamping: width),
-            height: UInt32(clamping: height)
-        ))
+        guard roots[surface] != nil, width > 0, height > 0 else { return }
+        send(.resize(surface: surface, width: UInt32(width), height: UInt32(height)))
     }
 
     func close(surface: UInt32) {
-        try? session.send(.close(surface: surface))
+        guard roots[surface] != nil else { return }
+        send(.close(surface: surface))
     }
 }

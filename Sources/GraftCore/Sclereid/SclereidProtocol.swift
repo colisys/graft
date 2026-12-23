@@ -20,6 +20,18 @@ public enum SclereidProtocol {
     public static let majorVersion = SclereidConstants.protocolVersion
     public static let profileCapability = SclereidConstants.protocolProfile
     public static let bgra8888Format: UInt32 = 1
+    static func checkSurface(_ id: UInt32, generation: UInt32) throws {
+        guard id >> 16 == generation, id & 0xffff != 0 else {
+            throw SclereidProtocolError.malformed("surface generation")
+        }
+    }
+
+    static func checkText(_ text: Data) throws {
+        guard text.count <= 96, !text.contains(0), String(data: text, encoding: .utf8) != nil else {
+            throw SclereidProtocolError.malformed("clipboard UTF-8")
+        }
+    }
+
     public static let minimumMessageBytes: UInt32 = 128
 }
 
@@ -58,6 +70,7 @@ public enum SclereidGuestEvent: Sendable, Equatable {
                     scale: UInt32, x: Int32, y: Int32, contentWidth: UInt32, contentHeight: UInt32,
                     configureGeneration: UInt32)
     case sizeLimits(surface: UInt32, minWidth: UInt32, minHeight: UInt32, maxWidth: UInt32, maxHeight: UInt32)
+    case move(surface: UInt32, pressID: UInt32)
     case capacity(width: UInt32, height: UInt32, scale: UInt32)
     case clipboardExport(surface: UInt32, text: Data)
     case done
@@ -103,16 +116,17 @@ private struct ProtoWriter {
     }
 
     mutating func uint32(_ field: UInt32, _ value: UInt32) {
+        guard value != 0 else { return }
         tag(field, wire: 0)
         varint(UInt64(value))
     }
 
     mutating func bool(_ field: UInt32, _ value: Bool) {
-        tag(field, wire: 0)
-        varint(value ? 1 : 0)
+        uint32(field, value ? 1 : 0)
     }
 
     mutating func sint32(_ field: UInt32, _ value: Int32) {
+        guard value != 0 else { return }
         tag(field, wire: 0)
         let u = UInt32(bitPattern: value)
         let encoded = (u << 1) ^ UInt32(bitPattern: value >> 31)
@@ -140,83 +154,27 @@ private struct ProtoReader {
 
     var isAtEnd: Bool { index >= bytes.count }
 
-    mutating func readVarint() throws -> UInt64 {
-        var result: UInt64 = 0
-        var shift: UInt64 = 0
-        while true {
-            guard index < bytes.count else {
-                throw SclereidProtocolError.malformed("截断的 varint")
-            }
+    // All keys, lengths and scalar values in this profile fit uint32.
+    mutating func readVarint() throws -> UInt32 {
+        var value: UInt32 = 0
+        for shift in stride(from: 0, through: 28, by: 7) {
+            guard !isAtEnd else { throw SclereidProtocolError.malformed("truncated varint") }
             let byte = bytes[index]
             index += 1
-            if shift >= 70 {
-                throw SclereidProtocolError.malformed("varint 过长")
+            guard (shift < 28 || byte < 16), shift == 0 || byte != 0 else {
+                throw SclereidProtocolError.malformed("invalid uint32")
             }
-            result |= UInt64(byte & 0x7f) << shift
-            if byte & 0x80 == 0 { return result }
-            shift += 7
+            value |= UInt32(byte & 127) << shift
+            if byte < 128 { return value }
         }
+        throw SclereidProtocolError.malformed("varint overflow")
     }
 
-    mutating func nextField() throws -> (number: UInt32, wire: UInt32)? {
-        guard !isAtEnd else { return nil }
-        let key = try readVarint()
-        let number = UInt32(truncatingIfNeeded: key >> 3)
-        let wire = UInt32(truncatingIfNeeded: key & 0x7)
-        guard number != 0 else {
-            throw SclereidProtocolError.malformed("字段编号为 0")
-        }
-        return (number, wire)
-    }
-
-    mutating func readUInt32(wire: UInt32) throws -> UInt32 {
-        guard wire == 0 else {
-            throw SclereidProtocolError.malformed("字段类型应为 varint")
-        }
-        return UInt32(truncatingIfNeeded: try readVarint())
-    }
-
-    mutating func readSInt32(wire: UInt32) throws -> Int32 {
-        let raw = try readUInt32(wire: wire)
-        return Int32(bitPattern: (raw >> 1) ^ (0 &- (raw & 1)))
-    }
-
-    mutating func readBytes(wire: UInt32) throws -> Data {
-        guard wire == 2 else {
-            throw SclereidProtocolError.malformed("字段类型应为 length-delimited")
-        }
-        let size = try readVarint()
-        guard size <= UInt64(bytes.count - index) else {
-            throw SclereidProtocolError.malformed("字段长度越界")
-        }
-        let start = index
-        index += Int(size)
-        return Data(bytes[start..<index])
-    }
-
-    mutating func skip(wire: UInt32) throws {
-        switch wire {
-        case 0:
-            _ = try readVarint()
-        case 1:
-            guard bytes.count - index >= 8 else {
-                throw SclereidProtocolError.malformed("截断的 fixed64")
-            }
-            index += 8
-        case 2:
-            let size = try readVarint()
-            guard size <= UInt64(bytes.count - index) else {
-                throw SclereidProtocolError.malformed("截断的 length-delimited")
-            }
-            index += Int(size)
-        case 5:
-            guard bytes.count - index >= 4 else {
-                throw SclereidProtocolError.malformed("截断的 fixed32")
-            }
-            index += 4
-        default:
-            throw SclereidProtocolError.malformed("未知 wire type \(wire)")
-        }
+    mutating func readBytes() throws -> Data {
+        let size = Int(try readVarint())
+        guard size <= bytes.count - index else { throw SclereidProtocolError.malformed("truncated payload") }
+        defer { index += size }
+        return Data(bytes[index..<(index + size)])
     }
 }
 
@@ -224,6 +182,8 @@ private struct ProtoReader {
 
 public enum SclereidWire {
     public static func encodeReady(generation: UInt32, limit: UInt32) -> Data {
+        guard (1...65535).contains(generation), limit >= SclereidProtocol.minimumMessageBytes,
+              limit <= SclereidConstants.maxMessageBytes else { return Data() }
         var ready = ProtoWriter()
         ready.uint32(1, SclereidConstants.protocolVersion)
         ready.uint32(2, generation)
@@ -237,78 +197,101 @@ public enum SclereidWire {
     }
 
     public static func encode(command: SclereidHostCommand, generation: UInt32) -> Data {
+        // Preserve the original nonthrowing API. Invalid input cannot produce a frame.
+        (try? checkedEncode(command: command, generation: generation)) ?? Data()
+    }
+
+    public static func checkedEncode(command: SclereidHostCommand, generation: UInt32) throws -> Data {
+        guard (1...65535).contains(generation) else { throw SclereidProtocolError.malformed("generation") }
         var payload = ProtoWriter()
+        func target(_ surface: UInt32) throws {
+            try SclereidProtocol.checkSurface(surface, generation: generation)
+            payload.uint32(1, surface)
+        }
+        func dimensions(_ width: UInt32, _ height: UInt32) throws {
+            guard width > 0, height > 0, width <= Int32.max, height <= Int32.max else {
+                throw SclereidProtocolError.malformed("dimensions")
+            }
+        }
         let field: UInt32
         switch command {
         case .stop:
             field = 18
         case .surfaceAck(let surface, let sequence):
             field = 19
-            payload.uint32(1, surface)
+            guard sequence > 0 else { throw SclereidProtocolError.malformed("ACK sequence") }
+            try target(surface)
             payload.uint32(2, sequence)
         case .workArea(let surface, let x, let y, let width, let height):
             field = 25
-            payload.uint32(1, surface)
+            try dimensions(width, height)
+            try target(surface)
             payload.sint32(2, x)
             payload.sint32(3, y)
             payload.uint32(4, width)
             payload.uint32(5, height)
         case .motion(let surface, let x, let y):
             field = 26
-            payload.uint32(1, surface)
+            try target(surface)
             payload.sint32(2, x)
             payload.sint32(3, y)
         case .focus(let surface):
             field = 27
-            payload.uint32(1, surface)
+            try target(surface)
         case .blur(let surface):
             field = 28
-            payload.uint32(1, surface)
+            try target(surface)
         case .key(let surface, let code, let down):
             field = 29
-            payload.uint32(1, surface)
+            guard (1...767).contains(code) else { throw SclereidProtocolError.malformed("evdev key code") }
+            try target(surface)
             payload.uint32(2, code)
             payload.bool(3, down)
         case .leftButton(let surface, let down, let pressID):
             field = 31
-            payload.uint32(1, surface)
+            guard pressID <= Int32.max else { throw SclereidProtocolError.malformed("left press ID") }
+            try target(surface)
             payload.bool(2, down)
             payload.uint32(3, pressID)
         case .pointerButton(let surface, let code, let down):
             field = 32
-            payload.uint32(1, surface)
+            guard (272...287).contains(code) else { throw SclereidProtocolError.malformed("evdev button code") }
+            try target(surface)
             payload.uint32(2, code)
             payload.bool(3, down)
         case .rightDown(let surface, let x, let y):
             field = 33
-            payload.uint32(1, surface)
+            try target(surface)
             payload.sint32(2, x)
             payload.sint32(3, y)
         case .rightUp(let surface, let x, let y):
             field = 34
-            payload.uint32(1, surface)
+            try target(surface)
             payload.sint32(2, x)
             payload.sint32(3, y)
         case .scroll(let surface, let dx120, let dy120):
             field = 36
-            payload.uint32(1, surface)
+            guard dx120 != 0 || dy120 != 0 else { throw SclereidProtocolError.malformed("empty scroll") }
+            try target(surface)
             payload.sint32(2, dx120)
             payload.sint32(3, dy120)
         case .resize(let surface, let width, let height):
             field = 37
-            payload.uint32(1, surface)
+            try dimensions(width, height)
+            try target(surface)
             payload.uint32(2, width)
             payload.uint32(3, height)
         case .close(let surface):
             field = 38
-            payload.uint32(1, surface)
+            try target(surface)
         case .clipboardRead(let surface):
             field = 40
-            payload.uint32(1, surface)
+            try target(surface)
         case .clipboardImport(let surface, let text):
             field = 41
-            payload.uint32(1, surface)
-            payload.bytes(2, text)
+            try target(surface)
+            try SclereidProtocol.checkText(text)
+            if !text.isEmpty { payload.bytes(2, text) }
         }
         var record = ProtoWriter()
         record.uint32(3, generation)
@@ -318,7 +301,8 @@ public enum SclereidWire {
 
     /// Adds the four-byte big-endian frame prefix and enforces the negotiated limit.
     public static func framed(_ body: Data, limit: Int) throws -> Data {
-        guard !body.isEmpty, body.count <= limit else {
+        guard !body.isEmpty else { throw SclereidProtocolError.malformed("empty frame") }
+        guard body.count <= min(limit, SclereidConstants.maxMessageBytes) else {
             throw SclereidProtocolError.messageTooLarge(body.count)
         }
         var out = Data(capacity: body.count + 4)
@@ -332,221 +316,152 @@ public enum SclereidWire {
 // MARK: - Decoding guest records
 
 public enum SclereidWireDecode {
-    public static func decodeHello(from data: Data) throws -> SclereidHello {
+    private static func envelope(_ data: Data) throws -> (UInt32, UInt32, Data) {
+        guard data.count <= SclereidConstants.maxMessageBytes else {
+            throw SclereidProtocolError.messageTooLarge(data.count)
+        }
         var reader = ProtoReader(data)
-        var envelopeGeneration: UInt32 = 0
-        var helloBody: Data?
-        while let field = try reader.nextField() {
-            switch (field.number, field.wire) {
-            case (3, 0):
-                envelopeGeneration = try reader.readUInt32(wire: field.wire)
-            case (1, 2):
-                helloBody = try reader.readBytes(wire: field.wire)
-            default:
-                try reader.skip(wire: field.wire)
+        var generation: UInt32?
+        var payload: (UInt32, Data)?
+        while !reader.isAtEnd {
+            let key = try reader.readVarint()
+            if key == 24, generation == nil {
+                generation = try reader.readVarint()
+            } else if key & 7 == 2, key >> 3 != 0, key >> 3 != 3, payload == nil {
+                payload = (key >> 3, try reader.readBytes())
+            } else {
+                throw SclereidProtocolError.malformed("invalid or duplicate Session field")
             }
         }
-        guard envelopeGeneration == 0 else {
-            throw SclereidProtocolError.incompatibleHello("Hello 记录带有非零 envelope generation")
+        guard let payload else { throw SclereidProtocolError.malformed("missing payload") }
+        return (generation ?? 0, payload.0, payload.1)
+    }
+
+    // KEYBOARD payloads use consecutive scalar fields except ClipboardText.text.
+    // Index by schema field number; absent proto3 scalars default to zero.
+    private struct Fields {
+        var values: [UInt32]
+        var text = Data()
+        subscript(_ i: Int) -> UInt32 { values[i] }
+        func signed(_ i: Int) -> Int32 {
+            let raw = self[i]
+            return Int32(bitPattern: (raw >> 1) ^ (0 &- (raw & 1)))
         }
-        guard let helloBody else {
-            throw SclereidProtocolError.incompatibleHello("首包不是 Hello")
-        }
-        var body = ProtoReader(helloBody)
-        var hello = SclereidHello(major: 0, generation: 0, requiredCapabilities: 0, format: 0, maxMessageBytes: 0, lane: 0)
-        while let field = try body.nextField() {
-            switch (field.number, field.wire) {
-            case (1, 0): hello.major = try body.readUInt32(wire: field.wire)
-            case (2, 0): hello.generation = try body.readUInt32(wire: field.wire)
-            case (3, 0): hello.requiredCapabilities = try body.readUInt32(wire: field.wire)
-            case (4, 0): hello.format = try body.readUInt32(wire: field.wire)
-            case (5, 0): hello.maxMessageBytes = try body.readUInt32(wire: field.wire)
-            case (6, 0): hello.lane = try body.readUInt32(wire: field.wire)
-            default: try body.skip(wire: field.wire)
+
+        init(_ data: Data, count: Int, clipboard: Bool = false) throws {
+            values = Array(repeating: 0, count: count + 1)
+            var reader = ProtoReader(data)
+            var seen = Set<Int>()
+            while !reader.isAtEnd {
+                let key = try reader.readVarint()
+                let i = Int(key >> 3)
+                guard i > 0, i <= count, seen.insert(i).inserted else {
+                    throw SclereidProtocolError.malformed("invalid or duplicate payload field")
+                }
+                if clipboard && i == 2 {
+                    guard key & 7 == 2 else { throw SclereidProtocolError.malformed("clipboard wire type") }
+                    text = try reader.readBytes()
+                    try SclereidProtocol.checkText(text)
+                } else {
+                    guard key & 7 == 0 else { throw SclereidProtocolError.malformed("scalar wire type") }
+                    values[i] = try reader.readVarint()
+                }
             }
         }
-        return hello
+    }
+
+    public static func decodeHello(from data: Data) throws -> SclereidHello {
+        let (generation, field, body) = try envelope(data)
+        guard generation == 0, field == 1 else { throw SclereidProtocolError.incompatibleHello("Session") }
+        let m = try Fields(body, count: 6)
+        guard m[1] == SclereidProtocol.majorVersion, (1...65535).contains(m[2]),
+              m[3] == SclereidProtocol.profileCapability, m[4] == SclereidProtocol.bgra8888Format,
+              m[5] >= SclereidProtocol.minimumMessageBytes, m[6] == SclereidLane.keyboard.rawValue else {
+            throw SclereidProtocolError.incompatibleHello("KEYBOARD v2")
+        }
+        return SclereidHello(major: m[1], generation: m[2], requiredCapabilities: m[3],
+                             format: m[4], maxMessageBytes: m[5], lane: m[6])
     }
 
     public static func decodeGuestRecord(from data: Data) throws -> SclereidGuestRecord {
-        var reader = ProtoReader(data)
-        var generation: UInt32 = 0
-        var payloadField: UInt32?
-        var payloadBody: Data?
-        while let field = try reader.nextField() {
-            switch (field.number, field.wire) {
-            case (3, 0):
-                generation = try reader.readUInt32(wire: field.wire)
-            case (_, 2) where field.number != 3:
-                payloadField = field.number
-                payloadBody = try reader.readBytes(wire: field.wire)
-            default:
-                try reader.skip(wire: field.wire)
+        guard let record = try decodeGuestRecord(from: data, generation: nil) else {
+            throw SclereidProtocolError.malformed("generation")
+        }
+        return record
+    }
+
+    /// A nil result means a stale envelope, including an old terminal Error.
+    public static func decodeGuestRecord(from data: Data, generation expected: UInt32?) throws -> SclereidGuestRecord? {
+        let (generation, field, body) = try envelope(data)
+        let current = expected ?? generation
+        guard (1...65535).contains(current), generation > 0, generation <= current else {
+            throw SclereidProtocolError.malformed("generation")
+        }
+        let count: Int
+        switch field {
+        case 4, 5, 6, 39: count = 1
+        case 7, 9: count = 6
+        case 10: count = 11
+        case 11, 42: count = 2
+        case 12: count = 3
+        case 17: count = 0
+        case 43: count = 5
+        default: throw SclereidProtocolError.malformed("unexpected KEYBOARD event \(field)")
+        }
+        guard generation == current else { return nil }
+        let m = try Fields(body, count: count, clipboard: field == 42)
+        if field != 12 && field != 17 && field != 39 {
+            try SclereidProtocol.checkSurface(m[1], generation: generation)
+        }
+        func checkFrame(_ w: UInt32, _ h: UInt32, _ scale: UInt32) throws {
+            guard w > 0, h > 0, w <= SclereidConstants.maxSurfaceWidth, h <= SclereidConstants.maxSurfaceHeight,
+                  (1...2).contains(scale), w % scale == 0, h % scale == 0 else {
+                throw SclereidProtocolError.malformed("frame dimensions")
             }
         }
-        guard let payloadField, let payloadBody else {
-            throw SclereidProtocolError.malformed("缺少会话 payload")
-        }
-        let event = try decodeEvent(field: payloadField, body: payloadBody)
-        if case .error(let reason) = event {
-            throw SclereidProtocolError.guestError(reason)
+        let event: SclereidGuestEvent
+        switch field {
+        case 4: event = .open(surface: m[1])
+        case 5: event = .closed(surface: m[1])
+        case 6: event = .unmap(surface: m[1])
+        case 7:
+            try SclereidProtocol.checkSurface(m[2], generation: generation)
+            guard m[1] != m[2] else { throw SclereidProtocolError.malformed("popup parent") }
+            try checkFrame(m[5], m[6], 1)
+            event = .popupPlacement(surface: m[1], parent: m[2], x: m.signed(3), y: m.signed(4), width: m[5], height: m[6])
+        case 9, 10:
+            try checkFrame(m[4], m[5], m[6])
+            guard m[2] > 0, m[3] < SclereidConstants.daxSlots else { throw SclereidProtocolError.malformed("sequence/slot") }
+            if field == 9 {
+                event = .pixels(surface: m[1], sequence: m[2], slot: m[3], width: m[4], height: m[5], scale: m[6])
+            } else {
+                let x = m.signed(7), y = m.signed(8)
+                guard x >= 0, y >= 0, m[9] > 0, m[10] > 0,
+                      Int(x) + Int(m[9]) <= Int(m[4] / m[6]), Int(y) + Int(m[10]) <= Int(m[5] / m[6]) else {
+                    throw SclereidProtocolError.malformed("root geometry")
+                }
+                event = .rootPixels(surface: m[1], sequence: m[2], slot: m[3], width: m[4], height: m[5], scale: m[6],
+                                    x: x, y: y, contentWidth: m[9], contentHeight: m[10], configureGeneration: m[11])
+            }
+        case 11:
+            guard m[2] > 0, m[2] <= Int32.max else { throw SclereidProtocolError.malformed("move press ID") }
+            event = .move(surface: m[1], pressID: m[2])
+        case 12:
+            try checkFrame(m[1], m[2], m[3])
+            event = .capacity(width: m[1], height: m[2], scale: m[3])
+        case 17: event = .done
+        case 39:
+            guard (1...4).contains(m[1]) else { throw SclereidProtocolError.malformed("fault reason") }
+            throw SclereidProtocolError.guestError(m[1])
+        case 42: event = .clipboardExport(surface: m[1], text: m.text)
+        case 43:
+            guard m.values[2...].allSatisfy({ $0 <= Int32.max }),
+                  m[4] == 0 || m[2] <= m[4], m[5] == 0 || m[3] <= m[5] else {
+                throw SclereidProtocolError.malformed("size limits")
+            }
+            event = .sizeLimits(surface: m[1], minWidth: m[2], minHeight: m[3], maxWidth: m[4], maxHeight: m[5])
+        default: throw SclereidProtocolError.malformed("unexpected event")
         }
         return SclereidGuestRecord(generation: generation, event: event)
     }
-
-    private static func decodeEvent(field: UInt32, body: Data) throws -> SclereidGuestEvent {
-        var reader = ProtoReader(body)
-        switch field {
-        case 4, 5, 6:
-            var surface: UInt32 = 0
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): surface = try reader.readUInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            switch field {
-            case 4: return .open(surface: surface)
-            case 5: return .closed(surface: surface)
-            default: return .unmap(surface: surface)
-            }
-        case 7:
-            var m = PopupPlacementFields()
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): m.surface = try reader.readUInt32(wire: f.wire)
-                case (2, 0): m.parent = try reader.readUInt32(wire: f.wire)
-                case (3, 0): m.x = try reader.readSInt32(wire: f.wire)
-                case (4, 0): m.y = try reader.readSInt32(wire: f.wire)
-                case (5, 0): m.width = try reader.readUInt32(wire: f.wire)
-                case (6, 0): m.height = try reader.readUInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .popupPlacement(surface: m.surface, parent: m.parent, x: m.x, y: m.y, width: m.width, height: m.height)
-        case 8:
-            var m = PopupOffsetFields()
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): m.surface = try reader.readUInt32(wire: f.wire)
-                case (2, 0): m.parent = try reader.readUInt32(wire: f.wire)
-                case (3, 0): m.x = try reader.readSInt32(wire: f.wire)
-                case (4, 0): m.y = try reader.readSInt32(wire: f.wire)
-                case (5, 0): m.deltaX = try reader.readSInt32(wire: f.wire)
-                case (6, 0): m.deltaY = try reader.readSInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .popupOffset(surface: m.surface, parent: m.parent, x: m.x, y: m.y, deltaX: m.deltaX, deltaY: m.deltaY)
-        case 9:
-            var m = PixelsFields()
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): m.surface = try reader.readUInt32(wire: f.wire)
-                case (2, 0): m.sequence = try reader.readUInt32(wire: f.wire)
-                case (3, 0): m.slot = try reader.readUInt32(wire: f.wire)
-                case (4, 0): m.width = try reader.readUInt32(wire: f.wire)
-                case (5, 0): m.height = try reader.readUInt32(wire: f.wire)
-                case (6, 0): m.scale = try reader.readUInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .pixels(surface: m.surface, sequence: m.sequence, slot: m.slot,
-                           width: m.width, height: m.height, scale: m.scale)
-        case 10:
-            var m = RootPixelsFields()
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): m.surface = try reader.readUInt32(wire: f.wire)
-                case (2, 0): m.sequence = try reader.readUInt32(wire: f.wire)
-                case (3, 0): m.slot = try reader.readUInt32(wire: f.wire)
-                case (4, 0): m.width = try reader.readUInt32(wire: f.wire)
-                case (5, 0): m.height = try reader.readUInt32(wire: f.wire)
-                case (6, 0): m.scale = try reader.readUInt32(wire: f.wire)
-                case (7, 0): m.x = try reader.readSInt32(wire: f.wire)
-                case (8, 0): m.y = try reader.readSInt32(wire: f.wire)
-                case (9, 0): m.contentWidth = try reader.readUInt32(wire: f.wire)
-                case (10, 0): m.contentHeight = try reader.readUInt32(wire: f.wire)
-                case (11, 0): m.configureGeneration = try reader.readUInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .rootPixels(surface: m.surface, sequence: m.sequence, slot: m.slot,
-                               width: m.width, height: m.height, scale: m.scale,
-                               x: m.x, y: m.y, contentWidth: m.contentWidth,
-                               contentHeight: m.contentHeight, configureGeneration: m.configureGeneration)
-        case 12:
-            var width: UInt32 = 0, height: UInt32 = 0, scale: UInt32 = 0
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): width = try reader.readUInt32(wire: f.wire)
-                case (2, 0): height = try reader.readUInt32(wire: f.wire)
-                case (3, 0): scale = try reader.readUInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .capacity(width: width, height: height, scale: scale)
-        case 17:
-            while let f = try reader.nextField() { try reader.skip(wire: f.wire) }
-            return .done
-        case 39:
-            var reason: UInt32 = 0
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): reason = try reader.readUInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .error(reason: reason)
-        case 42:
-            var surface: UInt32 = 0
-            var text = Data()
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): surface = try reader.readUInt32(wire: f.wire)
-                case (2, 2): text = try reader.readBytes(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .clipboardExport(surface: surface, text: text)
-        case 43:
-            var surface: UInt32 = 0, minW: UInt32 = 0, minH: UInt32 = 0, maxW: UInt32 = 0, maxH: UInt32 = 0
-            while let f = try reader.nextField() {
-                switch (f.number, f.wire) {
-                case (1, 0): surface = try reader.readUInt32(wire: f.wire)
-                case (2, 0): minW = try reader.readUInt32(wire: f.wire)
-                case (3, 0): minH = try reader.readUInt32(wire: f.wire)
-                case (4, 0): maxW = try reader.readUInt32(wire: f.wire)
-                case (5, 0): maxH = try reader.readUInt32(wire: f.wire)
-                default: try reader.skip(wire: f.wire)
-                }
-            }
-            return .sizeLimits(surface: surface, minWidth: minW, minHeight: minH, maxWidth: maxW, maxHeight: maxH)
-        default:
-            while let f = try reader.nextField() { try reader.skip(wire: f.wire) }
-            return .unknown(field: field)
-        }
-    }
-}
-
-private struct PopupPlacementFields {
-    var surface: UInt32 = 0, parent: UInt32 = 0, width: UInt32 = 0, height: UInt32 = 0
-    var x: Int32 = 0, y: Int32 = 0
-}
-
-private struct PopupOffsetFields {
-    var surface: UInt32 = 0, parent: UInt32 = 0
-    var x: Int32 = 0, y: Int32 = 0, deltaX: Int32 = 0, deltaY: Int32 = 0
-}
-
-private struct PixelsFields {
-    var surface: UInt32 = 0, sequence: UInt32 = 0, slot: UInt32 = 0
-    var width: UInt32 = 0, height: UInt32 = 0, scale: UInt32 = 0
-}
-
-private struct RootPixelsFields {
-    var surface: UInt32 = 0, sequence: UInt32 = 0, slot: UInt32 = 0
-    var width: UInt32 = 0, height: UInt32 = 0, scale: UInt32 = 0
-    var x: Int32 = 0, y: Int32 = 0
-    var contentWidth: UInt32 = 0, contentHeight: UInt32 = 0, configureGeneration: UInt32 = 0
 }
