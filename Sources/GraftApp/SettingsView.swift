@@ -5,22 +5,23 @@ import GraftCore
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var environment: EnvironmentManager
+    @State private var qemuDraft = ""
+    @State private var pathError: String?
+    @State private var isRefreshing = false
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                runtimePanel
-                resourcesPanel
-                imagesPanel
-                hostPanel
-
-                Text("Graft · GPL-3.0-or-later · 不重新分发任何第三方软件")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 4)
-            }
-            .padding(EdgeInsets(top: 0, leading: 22, bottom: 22, trailing: 22))
+        Form {
+            qemuSection
+            resourcesSection
+            runtimeSection
         }
+        .formStyle(.grouped)
+        .onAppear { qemuDraft = environment.qemuPath }
+        .onChange(of: environment.qemuPath) { path in
+            qemuDraft = path
+            pathError = nil
+        }
+        .onChange(of: qemuDraft) { _ in pathError = nil }
         .onChange(of: environment.vmCPU) { _ in
             model.notifySettingChanged("来宾 vCPU")
             model.applySettingsToWrappers()
@@ -31,169 +32,143 @@ struct SettingsView: View {
         }
     }
 
-    private var runtimePanel: some View {
-        GraftPanel(style: .solid) {
-            GraftSectionTitle(
-                "Sclereid 运行环境",
-                subtitle: "来宾通过 QEMU 直接启动，使用 9p 共享的 Alpine 根文件系统与来宾桥传输画面和输入。"
-            )
-            HStack(spacing: 10) {
-                Circle()
-                    .fill(stateColor)
-                    .frame(width: 8, height: 8)
-                Text("状态：\(environment.state.displayName)")
-                    .font(.callout.weight(.medium))
-                if let lastError = environment.lastError {
-                    Text(lastError)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                        .lineLimit(1)
+    private var qemuSection: some View {
+        Section {
+            LabeledContent("可执行文件") {
+                HStack {
+                    TextField("留空则自动检测", text: $qemuDraft)
+                        .accessibilityLabel("QEMU 可执行文件路径")
+                        .multilineTextAlignment(.leading)
+                    Button("选取…", action: chooseQEMU)
                 }
+                .disabled(controlsDisabled)
+            }
+            if let pathError {
+                Label(pathError, systemImage: "exclamationmark.circle")
+                    .font(.callout)
+                    .foregroundStyle(.red)
+            }
+            LabeledContent("当前使用") {
+                if let path = environment.tools.qemu {
+                    Text(path)
+                        .textSelection(.enabled)
+                        .multilineTextAlignment(.trailing)
+                } else {
+                    Text("未找到 qemu-system-x86_64")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            HStack {
+                Button("恢复自动检测") { qemuDraft = "" }
+                    .disabled(normalizedDraft.isEmpty)
                 Spacer()
-                Button("刷新") {
-                    Task { await model.refresh() }
+                Button("应用", action: applyQEMUPath)
+                    .disabled(normalizedDraft == environment.qemuPath)
+            }
+            .disabled(controlsDisabled)
+        } header: {
+            Text("QEMU")
+        } footer: {
+            Text("输入或选取 qemu-system-x86_64 的路径后，点按「应用」。恢复自动检测也需应用才会生效。")
+        }
+    }
+
+    private var resourcesSection: some View {
+        Section {
+            Stepper(value: $environment.vmCPU, in: 2...environment.maxVMCPU) {
+                LabeledContent("虚拟 CPU", value: "\(environment.vmCPU) 核")
+            }
+            Stepper(value: $environment.vmMemoryGB, in: 2...environment.maxVMMemoryGB) {
+                LabeledContent("内存", value: "\(environment.vmMemoryGB) GiB")
+            }
+        } header: {
+            Text("来宾资源")
+        } footer: {
+            Text("每个来宾最多可分配 \(environment.maxVMCPU) 核和 \(environment.maxVMMemoryGB) GiB 内存。资源和 QEMU 路径的更改会更新已封装应用的启动配置，并在下次启动来宾时生效。")
+        }
+        .disabled(controlsDisabled)
+    }
+
+    private var runtimeSection: some View {
+        Section("Sclereid 运行环境") {
+            LabeledContent("状态", value: environment.state.displayName)
+            if !environment.architecture.supportsSclereid {
+                Label("当前宿主为 \(environment.architecture.displayName)，运行环境仅支持 Intel Mac。", systemImage: "exclamationmark.triangle")
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+            }
+            HStack {
+                Button("打开运行环境目录") { model.openRuntimeDirectory() }
+                Spacer()
+                if isRefreshing {
+                    ProgressView().controlSize(.small)
+                        .accessibilityLabel("正在刷新运行环境")
                 }
-                .controlSize(.small)
-                .disabled(model.isBusy)
+                Button("刷新") { refreshRuntime() }
+                    .disabled(controlsDisabled)
                 Button("准备运行环境") {
                     Task { await model.prepareRuntime() }
                 }
-                .controlSize(.small)
-                .disabled(model.isBusy || !environment.architecture.supportsSclereid)
+                .disabled(controlsDisabled || !environment.architecture.supportsSclereid || environment.tools.qemu == nil)
             }
-            .padding(.top, 10)
-
-            if !environment.architecture.supportsSclereid {
-                Label("Sclereid 当前仅支持 x86_64 Intel Mac 来宾；当前宿主为 \(environment.architecture.displayName)。", systemImage: "exclamationmark.triangle")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .padding(.top, 6)
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("QEMU 可执行文件")
-                    .font(.caption.weight(.medium))
-                HStack {
-                    TextField("留空自动查找 qemu-system-x86_64", text: $environment.qemuPath)
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit {
-                            model.notifySettingChanged("QEMU 路径")
-                            model.applySettingsToWrappers()
-                        }
-                    Button("使用自动检测") {
-                        environment.qemuPath = ""
-                        model.notifySettingChanged("QEMU 路径")
-                        model.applySettingsToWrappers()
-                    }
-                    .controlSize(.small)
-                }
-                Text(environment.tools.qemu.map { "当前使用：\($0)" } ?? "未找到 qemu-system-x86_64")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(environment.tools.qemu == nil ? Color.orange : Color.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Text("已封装的 .app 会保存自己的 session.json；修改资源或 QEMU 路径后，现有 .app 的启动配置会被自动更新。")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.top, 10)
         }
     }
 
-    private var resourcesPanel: some View {
-        GraftPanel(style: .solid) {
-            GraftSectionTitle(
-                "来宾虚拟机资源",
-                subtitle: "每个应用会话独占一个按需启动的 QEMU 来宾；修改后对新的会话，以及重新更新的 .app 生效。"
-            )
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("vCPU")
-                    Spacer()
-                    Text("\(environment.vmCPU) 核")
-                        .font(.callout.monospacedDigit())
-                    Stepper("", value: $environment.vmCPU, in: 2...environment.maxVMCPU)
-                        .labelsHidden()
-                }
-                HStack {
-                    Text("内存")
-                    Spacer()
-                    Text("\(environment.vmMemoryGB) GiB")
-                        .font(.callout.monospacedDigit())
-                    Stepper("", value: $environment.vmMemoryGB, in: 2...environment.maxVMMemoryGB)
-                        .labelsHidden()
-                }
-            }
-            .padding(.top, 8)
-            Text("宿主：\(environment.host.cpuCount) 核 · \(environment.host.formattedPhysicalMemory)。上限：\(environment.maxVMCPU) vCPU / \(environment.maxVMMemoryGB) GiB。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 8)
+    private var controlsDisabled: Bool {
+        model.isBusy || isRefreshing
+    }
+
+    private var normalizedDraft: String {
+        let path = qemuDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (path as NSString).expandingTildeInPath
+    }
+
+    private func chooseQEMU() {
+        let panel = NSOpenPanel()
+        panel.title = "选取 QEMU 可执行文件"
+        panel.prompt = "选取"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        let currentPath = normalizedDraft.isEmpty ? environment.tools.qemu : normalizedDraft
+        if let currentPath, currentPath.hasPrefix("/") {
+            panel.directoryURL = URL(fileURLWithPath: currentPath).deletingLastPathComponent()
+        }
+        if panel.runModal() == .OK, let url = panel.url {
+            qemuDraft = url.path
         }
     }
 
-    private var imagesPanel: some View {
-        GraftPanel(style: .solid) {
-            GraftSectionTitle(
-                "Alpine 镜像与来宾桥",
-                subtitle: "运行环境由 Graft 自动下载并校验，保存在 Application Support/Graft/Sclereid。"
-            )
-            VStack(alignment: .leading, spacing: 6) {
-                infoRow("Alpine 版本", "\(SclereidConstants.alpineVersion) (x86_64)")
-                infoRow("来宾镜像", SclereidConstants.isoFileName)
-                infoRow("基础用户空间", SclereidConstants.minirootfsFileName)
-                infoRow("来宾桥", SclereidConstants.guestBridgePath)
-                infoRow("共享协议", "9p rootfs · \(SclereidConstants.daxRegionBytes / (1 << 20)) MiB DAX 帧端口")
-                infoRow("运行时目录", SclereidPaths.supportDirectory.path)
+    private func applyQEMUPath() {
+        let path = normalizedDraft
+        guard !controlsDisabled, path != environment.qemuPath else { return }
+        if !path.isEmpty {
+            guard path.hasPrefix("/") else {
+                pathError = "请输入绝对路径，或点按「选取…」选择文件。"
+                return
             }
-            .padding(.top, 8)
-
-            HStack {
-                Button("打开运行环境目录") {
-                    model.openRuntimeDirectory()
-                }
-                .controlSize(.small)
-                Spacer()
+            let target = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+            let isRegularFile = (try? target.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
+            guard isRegularFile, FileManager.default.isExecutableFile(atPath: path) else {
+                pathError = "路径未指向可执行文件。请确认文件存在且具有执行权限。"
+                return
             }
-            .padding(.top, 8)
         }
+        pathError = nil
+        environment.qemuPath = path
+        model.notifySettingChanged("QEMU 路径")
+        refreshRuntime(updateWrappers: true)
     }
 
-    private var hostPanel: some View {
-        GraftPanel(style: .solid) {
-            GraftSectionTitle("宿主信息")
-            VStack(alignment: .leading, spacing: 6) {
-                infoRow("CPU 架构", environment.architecture.displayName)
-                infoRow("CPU 核心", "\(environment.host.cpuCount)")
-                infoRow("物理内存", environment.host.formattedPhysicalMemory)
-                infoRow("活动会话", "\(environment.activeSessionCount)")
-                infoRow("已封装应用", "\(model.wrappedApps.count)")
-                infoRow("来宾应用条目", "\(model.desktopEntries.count)")
+    private func refreshRuntime(updateWrappers: Bool = false) {
+        guard !controlsDisabled else { return }
+        isRefreshing = true
+        Task {
+            defer { isRefreshing = false }
+            await model.refresh()
+            if updateWrappers {
+                model.applySettingsToWrappers()
             }
-            .padding(.top, 8)
-        }
-    }
-
-    private var stateColor: Color {
-        switch environment.state {
-        case .ready, .running: return .green
-        case .notPrepared: return .orange
-        case .failed: return .red
-        case .unknown: return .secondary
-        }
-    }
-
-    private func infoRow(_ title: String, _ value: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(width: 96, alignment: .leading)
-            Text(value)
-                .font(.caption.monospaced())
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

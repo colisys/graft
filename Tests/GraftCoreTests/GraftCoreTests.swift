@@ -318,8 +318,8 @@ final class AppWrapperGeneratorTests: XCTestCase {
             let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any])
             XCTAssertEqual(plist["GraftRuntime"] as? String, "Sclereid")
             XCTAssertEqual(plist["GraftPresetID"] as? String, "firefox")
-            XCTAssertNil(plist["GraftBaseImage"])
-            XCTAssertNil(plist["GraftContainerName"])
+            XCTAssertEqual(plist["GraftGeneratedBy"] as? String, "Graft")
+            XCTAssertEqual(AppWrapperGenerator.scanWrappedApps(), [app])
 
             let sessionData = try Data(contentsOf: contents.appendingPathComponent("Resources/session.json"))
             let session = try JSONDecoder().decode(SclereidSessionConfiguration.self, from: sessionData)
@@ -336,50 +336,96 @@ final class AppWrapperGeneratorTests: XCTestCase {
         }
     }
 
-    func testMigrateLegacyWrapperPreservesBundleAndRemovesLegacyKeys() async throws {
-        try await withTemporaryWrappers { generator, directory in
-            let bundleURL = directory.appendingPathComponent("Legacy.app", isDirectory: true)
-            let contents = bundleURL.appendingPathComponent("Contents", isDirectory: true)
-            let macOS = contents.appendingPathComponent("MacOS", isDirectory: true)
-            let resources = contents.appendingPathComponent("Resources", isDirectory: true)
-            try FileManager.default.createDirectory(at: macOS, withIntermediateDirectories: true)
-            try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
-            try Data("#!/bin/bash\necho legacy\n".utf8).write(to: macOS.appendingPathComponent("launcher"))
-            let plist: [String: Any] = [
-                "CFBundleName": "Legacy",
-                "CFBundleDisplayName": "Legacy App",
-                "CFBundleIdentifier": "app.graft.linux.legacy",
-                "CFBundleExecutable": "launcher",
-                "GraftGeneratedBy": "Graft",
-                "GraftContainerName": "graft-runtime",
-                "GraftBaseImage": "ubuntu",
-                "GraftDesktopFile": "/usr/share/applications/legacy.desktop",
-                "GraftExec": "/usr/bin/legacy %U"
-            ]
-            let plistData = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
-            try plistData.write(to: contents.appendingPathComponent("Info.plist"))
+    func testUpgradeRequiresCurrentSessionAndNativeLauncher() async throws {
+        try await withTemporaryWrappers { generator, _ in
+            let entry = DesktopEntry(filePath: "/demo.desktop", name: "Demo", exec: "demo", iconName: nil)
+            var config = LauncherConfiguration(tools: ToolLocations(), resources: .init(cpuCount: 2, memoryGB: 2))
+            let app = try await generator.generate(entry: entry, icon: nil, configuration: config)
+            let contents = app.bundleURL.appendingPathComponent("Contents")
+            let session = contents.appendingPathComponent("Resources/session.json")
+            let script = contents.appendingPathComponent("Resources/launch.sh")
+            let launcher = contents.appendingPathComponent("MacOS/launcher")
+            config.outputScale = 2
+            XCTAssertTrue(generator.upgradeLauncherScript(at: app.bundleURL, entry: entry, configuration: config))
+            XCTAssertEqual(try SclereidSessionConfiguration.load(from: session).outputScale, 2)
+            XCTAssertFalse(generator.upgradeLauncherScript(at: app.bundleURL, entry: entry, configuration: config))
 
-            let configuration = LauncherConfiguration(
-                tools: ToolLocations(),
-                resources: SclereidResources(cpuCount: 2, memoryGB: 2)
-            )
-            XCTAssertTrue(generator.migrateLegacyWrapper(at: bundleURL, configuration: configuration))
-            XCTAssertFalse(generator.migrateLegacyWrapper(at: bundleURL, configuration: configuration))
+            config.outputScale = 1
+            let valid = try Data(contentsOf: session)
+            let originalScript = try Data(contentsOf: script)
+            try FileManager.default.removeItem(at: session)
+            XCTAssertTrue(AppWrapperGenerator.scanWrappedApps().isEmpty)
+            XCTAssertFalse(generator.upgradeLauncherScript(at: app.bundleURL, entry: entry, configuration: config))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: session.path))
 
-            let migratedPlistData = try Data(contentsOf: contents.appendingPathComponent("Info.plist"))
-            let migratedPlist = try XCTUnwrap(PropertyListSerialization.propertyList(from: migratedPlistData, format: nil) as? [String: Any])
-            XCTAssertEqual(migratedPlist["GraftRuntime"] as? String, "Sclereid")
-            XCTAssertNil(migratedPlist["GraftContainerName"])
-            XCTAssertNil(migratedPlist["GraftBaseImage"])
+            let invalid = Data("{}".utf8)
+            try invalid.write(to: session)
+            XCTAssertTrue(AppWrapperGenerator.scanWrappedApps().isEmpty)
+            XCTAssertFalse(generator.upgradeLauncherScript(at: app.bundleURL, entry: entry, configuration: config))
+            XCTAssertEqual(try Data(contentsOf: session), invalid)
 
-            let sessionData = try Data(contentsOf: resources.appendingPathComponent("session.json"))
-            let session = try JSONDecoder().decode(SclereidSessionConfiguration.self, from: sessionData)
-            XCTAssertEqual(session.appName, "Legacy App")
-            XCTAssertEqual(session.launchTokens, ["/usr/bin/legacy"])
-            let script = try String(contentsOf: resources.appendingPathComponent("launch.sh"), encoding: .utf8)
-            XCTAssertFalse(script.contains("legacy.sh"))
-            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: macOS.appendingPathComponent("launcher").path))
+            try valid.write(to: session)
+            let shell = Data("#!/bin/sh\nexit 0\n".utf8)
+            try shell.write(to: launcher)
+            XCTAssertTrue(AppWrapperGenerator.scanWrappedApps().isEmpty)
+            XCTAssertFalse(generator.upgradeLauncherScript(at: app.bundleURL, entry: entry, configuration: config))
+            XCTAssertEqual(try Data(contentsOf: session), valid)
+            XCTAssertEqual(try Data(contentsOf: launcher), shell)
+            XCTAssertEqual(try Data(contentsOf: script), originalScript)
         }
+    }
+
+    func testGenerationRefusesUnrelatedBundles() async throws {
+        try await withTemporaryWrappers { generator, _ in
+            let entry = DesktopEntry(filePath: "/demo.desktop", name: "Demo", exec: "demo", iconName: nil)
+            let other = DesktopEntry(filePath: "/other.desktop", name: "Demo", exec: "other", iconName: nil)
+            let config = LauncherConfiguration(tools: ToolLocations(), resources: .init(cpuCount: 2, memoryGB: 2))
+            let app = try await generator.generate(entry: entry, icon: nil, configuration: config)
+            let plistURL = app.bundleURL.appendingPathComponent("Contents/Info.plist")
+            let original = try Data(contentsOf: plistURL)
+            let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: original, format: nil) as? [String: Any])
+            for key: String? in [nil, "GraftRuntime", "GraftGeneratedBy"] {
+                var candidate = plist
+                if let key { candidate.removeValue(forKey: key) }
+                let data = try PropertyListSerialization.data(fromPropertyList: candidate, format: .xml, options: 0)
+                try data.write(to: plistURL)
+                let requested = key == nil ? other : entry
+                if key != nil { XCTAssertTrue(AppWrapperGenerator.scanWrappedApps().isEmpty) }
+                var changed = config
+                changed.outputScale = 2
+                XCTAssertFalse(generator.upgradeLauncherScript(at: app.bundleURL, entry: requested, configuration: changed))
+                do {
+                    try await generator.generate(entry: requested, icon: nil, configuration: config)
+                    XCTFail("Overwrote a different application")
+                } catch GraftError.wrapperGenerationFailed(let message) {
+                    XCTAssertTrue(message.contains(app.bundleURL.path))
+                }
+                XCTAssertEqual(try Data(contentsOf: plistURL), data)
+            }
+        }
+    }
+}
+
+final class InstallationRegistryTests: XCTestCase {
+    func testMixedRegistryPreservesOriginalAndLoadsOnlyCurrentRecords() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("installations.json")
+        let original = Data("""
+        [{"name":"Old","installedAt":0},
+         {"name":"Other","guestID":"Other","installedAt":0},
+         {"name":"Demo","guestID":"Sclereid","installedAt":0}]
+        """.utf8)
+        try original.write(to: url)
+        let registry = InstallationRegistry(fileURL: url)
+        XCTAssertEqual(registry.all().map(\.name), ["Demo"])
+        XCTAssertEqual(try Data(contentsOf: url), original)
+        registry.upsert(InstalledApplication(presetID: "new", name: "New"))
+        let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        let backup = try XCTUnwrap(files.first { $0.pathExtension == "bak" })
+        XCTAssertEqual(try Data(contentsOf: backup), original)
+        XCTAssertEqual(InstallationRegistry(fileURL: url).all().map(\.name), ["Demo", "New"])
     }
 }
 

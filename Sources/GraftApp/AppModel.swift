@@ -35,7 +35,6 @@ final class AppModel: ObservableObject {
     @Published private(set) var busyMessage: String?
     @Published private(set) var toast: String?
     private var toastTask: Task<Void, Never>?
-    @Published private(set) var isActionPending = false
     @Published var errorMessage: String?
     @Published var showingError = false
 
@@ -69,40 +68,10 @@ final class AppModel: ObservableObject {
     }
 
     private func bootstrap() async {
-        await considerShowingManagementWindow()
-        await environment.refresh()
-        reloadLegacyMigration()
-        reloadGuestApps()
+        await refresh()
         backfillInstallations()
-        upgradeLauncherScripts()
-    }
-
-    private func reloadLegacyMigration() {
-        let configuration = launcherConfiguration
-        var changed = false
-        for app in AppWrapperGenerator.scanWrappedApps() {
-            if wrapperGenerator.migrateLegacyWrapper(at: app.bundleURL, configuration: configuration) {
-                changed = true
-            }
-        }
-        wrappedApps = AppWrapperGenerator.scanWrappedApps()
-        installations = InstallationRegistry.shared.all()
-        if changed {
-            log.append("已将旧版 .app 启动器迁移到 Sclereid 运行时", level: .success)
-        }
-    }
-
-    private func upgradeLauncherScripts() {
-        let configuration = launcherConfiguration
-        for app in wrappedApps {
-            guard let entry = desktopEntry(for: app) else { continue }
-            _ = wrapperGenerator.upgradeLauncherScript(
-                at: app.bundleURL,
-                entry: entry,
-                configuration: configuration
-            )
-        }
-        wrappedApps = AppWrapperGenerator.scanWrappedApps()
+        applySettingsToWrappers(notify: false)
+        await considerShowingManagementWindow()
     }
 
     private func backfillInstallations() {
@@ -153,10 +122,10 @@ final class AppModel: ObservableObject {
                 .environmentObject(log)
             let controller = NSHostingController(rootView: root)
             let window = NSWindow(contentViewController: controller)
-            window.title = "Graft — Sclereid 应用管理"
+            window.title = "Graft · Linux 应用"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.setContentSize(NSSize(width: 1120, height: 700))
-            window.minSize = NSSize(width: 980, height: 620)
+            window.contentMinSize = NSSize(width: 860, height: 560)
             window.isReleasedWhenClosed = false
             window.isRestorable = false
             window.titleVisibility = .hidden
@@ -275,7 +244,7 @@ final class AppModel: ObservableObject {
         log.append("已修改设置：\(name)", level: .info)
     }
 
-    func applySettingsToWrappers() {
+    func applySettingsToWrappers(notify: Bool = true) {
         let configuration = launcherConfiguration
         var changed = false
         for app in wrappedApps {
@@ -288,7 +257,7 @@ final class AppModel: ObservableObject {
                 changed = true
             }
         }
-        if changed {
+        if changed && notify {
             showToast("已更新已封装应用的启动配置")
         }
     }

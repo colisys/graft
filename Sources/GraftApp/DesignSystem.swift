@@ -1,36 +1,23 @@
 import SwiftUI
 import AppKit
+import GraftCore
 
-enum GraftPanelStyle {
-    case material
-    case solid
+enum GraftLayout {
+    static let inset: CGFloat = 16
+    static let corner: CGFloat = 12
+    static let surface = Color(nsColor: .controlBackgroundColor).opacity(0.68)
 }
 
-/// Card style shared with MFan / MFish: regular material, continuous rounded
-/// corners and a hairline border. Settings uses the solid variant because a
-/// long page with many live-blur material layers is expensive on Intel Macs.
 struct GraftPanel<Content: View>: View {
-    var style: GraftPanelStyle = .material
     @ViewBuilder let content: Content
 
     var body: some View {
-        content
-            .padding(18)
+        let shape = RoundedRectangle(cornerRadius: GraftLayout.corner, style: .continuous)
+        VStack(alignment: .leading, spacing: 8) { content }
+            .padding(GraftLayout.inset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                switch style {
-                case .material:
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(.regularMaterial)
-                case .solid:
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color(nsColor: .controlBackgroundColor).opacity(0.88))
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(.primary.opacity(0.07), lineWidth: 1)
-            }
+            .background(GraftLayout.surface, in: shape)
+            .overlay { shape.stroke(.quaternary, lineWidth: 1) }
     }
 }
 
@@ -48,25 +35,29 @@ struct GraftIconBadge: View {
     }
 }
 
-struct GraftStatusPill: View {
-    let title: String
-    let value: String
-    let color: Color
+struct GraftRuntimeStatus: View {
+    @EnvironmentObject private var environment: EnvironmentManager
+
+    private var color: Color {
+        switch environment.state {
+        case .ready, .running: return .green
+        case .notPrepared: return .orange
+        case .failed: return .red
+        case .unknown: return .secondary
+        }
+    }
 
     var body: some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(color)
-                .frame(width: 6, height: 6)
-            Text(title)
-                .font(.caption2)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Circle().fill(color).frame(width: 7, height: 7)
+                Text("QEMU \(environment.state.displayName)").font(.callout.weight(.medium))
+            }
+            Text("\(environment.vmCPU) vCPU · \(environment.vmMemoryGB) GiB")
+                .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
-            Text(value)
-                .font(.caption.weight(.medium))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(.quaternary, in: Capsule())
+        .accessibilityElement(children: .combine)
     }
 }
 

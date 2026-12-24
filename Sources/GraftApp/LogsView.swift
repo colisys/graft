@@ -28,7 +28,7 @@ struct LogsView: View {
                     Label("清空", systemImage: "trash")
                 }
                 .controlSize(.small)
-                .disabled(log.entries.isEmpty || model.isBusy || model.isActionPending)
+                .disabled(log.entries.isEmpty || model.isBusy)
 
                 Button {
                     model.exportLogs()
@@ -36,7 +36,7 @@ struct LogsView: View {
                     Label("导出", systemImage: "square.and.arrow.up")
                 }
                 .controlSize(.small)
-                .disabled(model.isBusy || model.isActionPending)
+                .disabled(model.isBusy)
             }
             .padding(12)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

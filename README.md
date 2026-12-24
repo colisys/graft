@@ -36,7 +36,7 @@ Graft 是一个用 **纯 Swift（SwiftUI + AppKit）** 编写的 macOS 菜单栏
 
 取消后不会下载任何文件，也不会执行任何安装命令。XQuartz 的 `.pkg` 由 XQuartz 官方发布在 GitHub Releases，Graft 只负责下载并调用 macOS 安装器。
 
-Graft 生成的 `.app` 中只包含：`Info.plist`、图标、一个启动脚本。Linux 软件本体始终运行在用户自己的 Colima 虚拟机里。
+Graft 生成的 `.app` 包含原生启动器、会话配置及辅助资源。Linux 应用本体在 Sclereid 来宾系统中运行。
 
 ---
 
@@ -82,7 +82,7 @@ Graft/
 │   │       ├── IconComposer.swift        # PNG/SVG → NSImage → iconset → .icns
 │   │       └── LauncherScriptBuilder.swift # 生成 launch.sh 与原生 launcher 配置
 │   ├── GraftLauncher/                # 封装 .app 的原生 AppKit 启动器
-│   │   └── main.swift                # 完成 NSApplication 启动后运行 launch.sh
+│   │   └── main.swift                # 读取 session.json 并启动 Sclereid 会话
 │   └── GraftApp/                     # SwiftUI 菜单栏应用
 │       ├── GraftApp.swift            # @main、MenuBarExtra
 │       ├── AppDelegate.swift          # 单实例保护、重新打开管理窗口
@@ -128,17 +128,9 @@ Graft/
 └──────────────────────────────────────────────────────────────┘
 ```
 
-封装 `.app` 的 `Contents/MacOS/launcher` 现在是一个原生 AppKit 小程序（`GraftLauncher`）。它会先完成 `NSApplication` 启动，因此 macOS 不会再让 Dock 图标无限弹跳；随后它运行 `Contents/Resources/launch.sh` 完成整条链路：
+封装应用的原生 `GraftLauncher` 读取 `Contents/Resources/session.json`，通过 GraftCore 启动 Sclereid 会话。无需先打开 Graft。
 
-1. 写入 `org.xquartz.X11 nolisten_tcp = false`，必要时启动 XQuartz，等待 `/tmp/.X11-unix/X0` 就绪，执行 `xhost + 127.0.0.1`。
-2. 若 Colima 未运行，执行 `colima start --vm-type=vz --mount-type=virtiofs --cpu N --memory M`；`vz` 失败时自动回退 `qemu`。
-3. 若容器不存在则创建，存在但停止则启动。
-4. `docker exec -d` 启动应用（Electron 自动追加 `--no-sandbox --disable-gpu`）。
-5. 原生 launcher 等待脚本退出；脚本轮询容器内进程，进程退出后删除会话标记，Dock 图标随之消失。
-
-旧版本生成的 .app 仍是 shell 脚本主程序。新版 Graft 启动时会自动把它们迁移为原生 launcher（原脚本保存到 `Contents/Resources/launch.sh`），无需重新封装。
-
-第 5 步也让 **空闲自动休眠** 成为可能：`EnvironmentManager` 通过 `~/Library/Application Support/Graft/sessions/*.session` 统计仍在运行的 GUI 会话，数量为 0 且超过设定时间后自动 `colima stop`。构建镜像、安装软件、启动应用等操作进行期间，Graft 会暂停自动休眠，避免把正在安装的 Colima 停掉。
+Graft 只识别和更新带有 Graft 与 Sclereid 标记、有效会话配置和原生启动器的应用。旧封装保留原样，不会自动迁移。如需继续使用，请在 Sclereid 中重新封装；若目标位置已有其他应用，请先手动移走或重命名它。
 
 ---
 
@@ -278,7 +270,7 @@ make app UNIVERSAL=0
 5. 生成的快捷方式位于：
 
    ```text
-   ~/Applications/AquaLinux Apps/<应用名>.app
+   ~/Applications/AquaLinux Apps/<应用名> [Sclereid].app
    ```
 
 6. 直接双击 `.app`，或在菜单栏弹窗中点击播放按钮启动。
@@ -289,12 +281,9 @@ make app UNIVERSAL=0
 
 管理窗口采用与 MFan / MFish 一致的界面语言：毛玻璃侧边栏、`.regularMaterial` 卡片、底部常驻状态栏。
 
-**应用商店与容器管理**
+**安装记录**
 
-- 已安装的应用卡片右侧会显示「启动」「重新安装」「卸载」；卡片标注所属基础镜像/容器。卸载会尝试从对应容器移除软件包，并删除 `.app` 与安装记录。
-- Graft 会在 `~/Library/Application Support/Graft/installations.json` 记录「预设应用 → 基础镜像 → 容器」，现有旧封装会在启动时自动回填。
-- 「设置 → Linux 容器」会列出 Colima 中所有容器（包括 Graft 运行时和已有其他容器），显示状态、镜像、占用空间、已记录应用，并提供启动/停止/删除与 Colima 启停。删除容器会同时移除该容器对应的 `.app` 与安装记录（home volume 保留）。
-- 「自定义安装」顶部新增「目标容器」选择器，可把 apt / pacman / apk 软件包或源码命令安装到指定基础镜像的容器，而不是只能装到当前环境。
+- `~/Library/Application Support/Graft/installations.json` 只加载明确标记为 `Sclereid` 的安装记录。读取时不会改写文件；若含有无法识别的记录，首次保存更改前会在同目录保留原文件的 `.bak` 副本。
 - 「日志」页改为「自动滚动」「记录日志」两个开关，勾选为开启；关闭「记录日志」会同时停止内存与文件日志记录。
 
 「容器应用」页会扫描容器内：
@@ -329,19 +318,19 @@ sudo make install
 ## 7. 生成的 .app 结构
 
 ```text
-MyApp.app/
+MyApp [Sclereid].app/
 └── Contents/
-    ├── Info.plist          # CFBundleIdentifier / CFBundleIconFile / LSUIElement=false
+    ├── Info.plist
     ├── MacOS/
-    │   └── launcher        # 原生 AppKit 启动器（GraftLauncher，0755）
+    │   └── launcher        # 原生 GraftLauncher
     └── Resources/
-        ├── AppIcon.icns    # 从容器图标转换而来
-        └── launch.sh       # 实际的 X11 / Colima / docker 启动脚本（0755）
+        ├── AppIcon.icns    # 可选图标
+        ├── session.json    # Sclereid 会话配置
+        ├── Sclereid/bridge # 可用时随包复制的来宾桥
+        └── launch.sh       # 从终端调用原生启动器
 ```
 
-`Info.plist` 额外写入 `GraftContainerName`、`GraftDesktopFile`、`GraftExec`，便于排查与后续升级。主程序不再是 shell 脚本，因此 Dock 会正常结束“正在启动”状态。
-
-启动脚本对每个参数都使用 POSIX 单引号转义；应用名、路径、包名均无法注入 shell 命令。
+`Info.plist` 包含 `GraftGeneratedBy`、`GraftRuntime`、`GraftDesktopFile`、`GraftExec` 和可选的 `GraftPresetID`。仅有桌面条目或命令信息的应用不会被视为当前封装。
 
 ---
 
@@ -422,7 +411,7 @@ GRAFT_MAX_REFRESH=<目标 Hz>
 
 shim 同时拦截 Xlib 与 XCB 的 XRandR 响应，只改写客户端看到的刷新率，不修改 XQuartz。Chromium 因此按所选上限（默认匹配 macOS，例如 60/120 Hz）合成，而不是 1 Hz 或无限帧率。
 
-「设置 → 图形性能 → 最大刷新率」可选：匹配 macOS、30、60、120 Hz、不限制（旧行为）。上限不会超过当前显示器刷新率；例如显示器是 60 Hz 时，选择 120 Hz 实际仍按 60 Hz 上报。已封装 `.app` 的启动脚本会在下次启动 Graft 时按当前设置自动重写（正在运行的应用会跳过，下次启动再更新）；正在运行的 Linux 应用需重启。若 shim 无法加载，Graft 会回退到旧的 `--disable-frame-rate-limit` 行为。
+「设置 → 图形性能 → 最大刷新率」可选：匹配 macOS、30、60、120 Hz、不限制（旧行为）。上限不会超过当前显示器刷新率；例如显示器是 60 Hz 时，选择 120 Hz 实际仍按 60 Hz 上报。正在运行的 Linux 应用需重启。若 shim 无法加载，Graft 会回退到旧的 `--disable-frame-rate-limit` 行为。
 
 ### 8.6 macOS Wayland compositor（最小实现）
 
@@ -495,12 +484,11 @@ Linux 侧最小冒烟测试：
 | XQuartz 未就绪 | 确认已安装；手动打开一次 XQuartz，允许网络客户端 |
 | Firefox 安装卡在 `apt-get update`，日志里 curl 只下载了 163 字节 | 旧版使用 `packages.mozilla.org` APT 源。新版 Firefox 改为下载 Mozilla 官方 `.tar.xz` 并解压到 `/opt/firefox`，不再执行该 APT 源。退出旧实例并重新打开 `dist/Graft.app`。 |
 | 大型 `.deb` / XQuartz 安装看起来卡住 | curl 与 apt 现在会输出进度；apt 请求有 30 秒超时、2 次重试并强制 IPv4。若仍失败，查看 `graft.log` 中最后一条命令与 URL。 |
-| 封装的 .app 在 Dock 一直弹跳 | 旧版把 shell 脚本当作主程序，macOS 收不到 NSApplication 启动完成信号。新版使用原生 `GraftLauncher`；重启 Graft 会自动迁移现有 .app，或重新封装该应用。 |
-| 启动应用时 XQuartz 总是跳到前台 / 出现在 Dock | 新 launcher 使用 `open -g` 后台启动 XQuartz，不再抢焦点；如需完全隐藏 Dock/Cmd-Tab，设置里点击「隐藏图标」（修改 Info.plist，自动备份，需要管理员）。 |
+| 旧封装未出现在列表中 | 请在 Sclereid 中重新封装。Graft 不会改写旧应用。 |
 | 中文显示为方块 | 确认镜像构建包含 Noto CJK 字体（`fonts-noto-cjk` / `noto-fonts-cjk` / `font-noto-cjk`）；重新构建基础镜像 |
 | Electron 应用闪退 | 确认容器以 `--shm-size=2g` 启动；日志中检查 `--no-sandbox` |
 | 源码命令停在 `Proceed with installation? [Y/n]` | 源码命令现在以非交互方式执行并自动回答 `y`；也可直接在命令中写 `--noconfirm` / `-y`。安装普通软件包时使用「软件包」模式更稳妥。 |
-| Electron 应用（VS Code / Chrome / Slack）卡顿、画面每秒只刷新一两次 | XQuartz rootless 模式报告 1 Hz 刷新率。新版 Graft 会通过 XRandR shim 向应用报告 macOS 刷新率；确认「设置 → 图形性能 → 最大刷新率」不是「不限制」以外的异常值，并重启应用。旧封装会在下次启动 Graft 时自动升级启动脚本。 |
+| Electron 应用（VS Code / Chrome / Slack）卡顿、画面每秒只刷新一两次 | XQuartz rootless 模式报告 1 Hz 刷新率。新版 Graft 会通过 XRandR shim 向应用报告 macOS 刷新率；确认「设置 → 图形性能 → 最大刷新率」不是「不限制」以外的异常值，并重启应用。 |
 | 图标是占位图 | 该应用可能只有 `.xpm` 图标；安装 `librsvg` 或手动替换 `.icns` |
 | 生成的应用打不开 | 查看 `~/Library/Application Support/Graft/logs/<id>.log` |
 
@@ -557,13 +545,13 @@ swift run Graft      # 调试运行
 - `Exec` 分词（引号、字段码 `%U`/`%F`、`%%`、`env VAR=` 前缀）
 - POSIX shell 引用与命令注入防护
 - 架构 → Docker 平台 / deb 架构映射
-- 生成的启动脚本包含完整引导链、通过 `bash -n` 语法校验，且恶意应用名被正确转义
+- 启动脚本通过 `session.json` 调用原生启动器
 - `ProcessRunner` 的输出捕获、非零退出、超时终止与 `\r` 进度流
 - 包管理器选择（自动优先 MacPorts、显式选择、Homebrew 命令计划、MacPorts 提权计划）
 - XQuartz GitHub Release JSON 解析、`.pkg` 选择与下载文件名
 - 安装前法律确认文案包含完整免责声明
 - Electron GPU 开关会移除 `--disable-gpu` 并加入实验性 GPU 参数
-- 旧 shell 启动器迁移为原生 `GraftLauncher` 后的目录与脚本布局
+- Sclereid 封装识别、启动器更新、同名应用保护与安装记录备份
 - 基础镜像命名、包管理器映射、Dockerfile 内容与预设支持矩阵
 - Docker 镜像前缀改写（官方镜像、显式 registry、带 tag 的镜像）
 - 预设目录 ID 唯一性
