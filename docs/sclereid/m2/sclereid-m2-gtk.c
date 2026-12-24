@@ -123,7 +123,150 @@ static int deleted(GtkWidget *w, void *event, void *label) {
     return 0;
 }
 
+typedef struct GdkPixbuf GdkPixbuf;
+typedef struct GError GError;
+typedef struct GList {
+    void *data;
+    struct GList *next, *prev;
+} GList;
+
+static GtkWidget *native_actions[8];
+static void (*gtk_window_set_title)(GtkWidget *, const char *);
+static const char *(*gtk_window_get_title)(GtkWidget *);
+static GdkPixbuf *(*gtk_window_get_icon)(GtkWidget *);
+static int (*gdk_pixbuf_save_to_buffer)(GdkPixbuf *, char **, size_t *, const char *, GError **, ...);
+static void (*g_free)(void *);
+static GList *(*gtk_container_get_children)(GtkWidget *);
+static void (*g_list_free)(GList *);
+static GtkWidget *(*gtk_menu_item_get_submenu)(GtkWidget *);
+static const char *(*gtk_menu_item_get_label)(GtkWidget *);
+static int (*gtk_widget_is_sensitive)(GtkWidget *);
+static void (*gtk_menu_item_activate)(GtkWidget *);
+static unsigned long (*g_signal_connect_data)(void *, const char *, SignalHandler, void *, void (*)(void *, void *), int);
+
+static void hex_line(const void *bytes, size_t length) {
+    const unsigned char *p = bytes;
+    for (size_t i = 0; i < length; ++i) fprintf(stderr, "%02x", (unsigned)p[i]);
+    fputc('\n', stderr);
+}
+
+static void native_title(GtkWidget *window, void *property, void *data) {
+    (void)property; (void)data;
+    const char *title = gtk_window_get_title(window);
+    fputs("M2_TITLE ", stderr);
+    hex_line(title, title ? strlen(title) : 0);
+}
+
+static void native_icon(GtkWidget *window, void *property, void *data) {
+    (void)property; (void)data;
+    GdkPixbuf *icon = gtk_window_get_icon(window);
+    char *png = NULL;
+    size_t size = 0;
+    if (icon && gdk_pixbuf_save_to_buffer(icon, &png, &size, "png", NULL, (char *)NULL)) {
+        fputs("M2_ICON ", stderr);
+        hex_line(png, size);
+        g_free(png);
+    }
+}
+
+static void native_export_menu(GtkWidget *shell, int depth, unsigned *count) {
+    GList *children = gtk_container_get_children(shell);
+    for (GList *child = children; child; child = child->next) {
+        GtkWidget *item = child->data;
+        GtkWidget *submenu = gtk_menu_item_get_submenu(item);
+        const char *label = gtk_menu_item_get_label(item);
+        if (!label || !*label) continue;
+        unsigned id = 0;
+        if (!submenu) {
+            if (*count == sizeof native_actions / sizeof *native_actions) continue;
+            native_actions[(*count)++] = item;
+            id = *count;
+        }
+        fprintf(stderr, "M2_MENU %d %u %d ", depth, id, !!gtk_widget_is_sensitive(item));
+        hex_line(label, strlen(label));
+        if (submenu) native_export_menu(submenu, depth + 1, count);
+    }
+    g_list_free(children);
+}
+
+static int native_key(GtkWidget *window, void *event, void *data) {
+    (void)window; (void)data;
+    unsigned key;
+    if (gdk_event_get_event_type(event) != 8 || !gdk_event_get_keyval(event, &key) ||
+        key < 0xffc2 || key > 0xffc9) return 0;
+    GtkWidget *item = native_actions[key - 0xffc2];
+    if (item && gtk_widget_is_sensitive(item)) gtk_menu_item_activate(item);
+    return 1;
+}
+
+static void native_change_title(GtkWidget *item, void *data) {
+    (void)item;
+    GtkWidget *window = data;
+    const char *changed = "Sclereid GTK — Native Menu";
+    gtk_window_set_title(window, strcmp(gtk_window_get_title(window), changed) ? changed : "Sclereid GTK A");
+}
+
+static int native_setup(void *gtk, GtkWidget *window, GtkWidget **content,
+                        void (*show)(GtkWidget *)) {
+    GtkWidget *(*gtk_menu_bar_new)(void), *(*gtk_menu_new)(void), *(*gtk_box_new)(int, int);
+    GtkWidget *(*gtk_menu_item_new_with_label)(const char *);
+    void (*gtk_menu_shell_append)(GtkWidget *, GtkWidget *);
+    void (*gtk_menu_item_set_submenu)(GtkWidget *, GtkWidget *);
+    void (*gtk_widget_set_sensitive)(GtkWidget *, int);
+    void (*gtk_window_set_icon)(GtkWidget *, GdkPixbuf *);
+    GdkPixbuf *(*gdk_pixbuf_new)(int, int, int, int, int);
+    void (*gdk_pixbuf_fill)(GdkPixbuf *, unsigned);
+    void (*g_object_unref)(void *);
+    LOAD(gtk_window_get_title); LOAD(gtk_window_get_icon); LOAD(gtk_window_set_icon);
+    LOAD(gdk_pixbuf_new); LOAD(gdk_pixbuf_fill); LOAD(gdk_pixbuf_save_to_buffer);
+    LOAD(g_free); LOAD(g_object_unref); LOAD(g_list_free);
+    LOAD(gtk_box_new); LOAD(gtk_container_add); LOAD(gtk_container_get_children);
+    LOAD(gtk_menu_bar_new); LOAD(gtk_menu_new); LOAD(gtk_menu_item_new_with_label);
+    LOAD(gtk_menu_shell_append); LOAD(gtk_menu_item_set_submenu); LOAD(gtk_menu_item_get_submenu);
+    LOAD(gtk_menu_item_get_label); LOAD(gtk_menu_item_activate);
+    LOAD(gtk_widget_set_sensitive); LOAD(gtk_widget_is_sensitive);
+
+    *content = gtk_box_new(1, 0);
+    GtkWidget *bar = gtk_menu_bar_new(), *root = gtk_menu_new(), *nested = gtk_menu_new();
+    GtkWidget *demo = gtk_menu_item_new_with_label("Demo");
+    GtkWidget *title = gtk_menu_item_new_with_label("Change Title");
+    GtkWidget *more = gtk_menu_item_new_with_label("More");
+    GtkWidget *disabled = gtk_menu_item_new_with_label("Unavailable");
+    GtkWidget *alternate = gtk_menu_item_new_with_label("Toggle Title");
+    gtk_container_add(window, *content);
+    gtk_container_add(*content, bar);
+    show(*content);
+    gtk_menu_shell_append(bar, demo);
+    gtk_menu_item_set_submenu(demo, root);
+    gtk_menu_shell_append(root, title);
+    gtk_menu_shell_append(root, more);
+    gtk_menu_item_set_submenu(more, nested);
+    gtk_menu_shell_append(nested, disabled);
+    gtk_menu_shell_append(nested, alternate);
+    gtk_widget_set_sensitive(disabled, 0);
+    g_signal_connect_data(title, "activate", (SignalHandler)native_change_title, window, NULL, 0);
+    g_signal_connect_data(alternate, "activate", (SignalHandler)native_change_title, window, NULL, 0);
+    g_signal_connect_data(window, "event", (SignalHandler)native_key, NULL, NULL, 0);
+
+    GdkPixbuf *icon = gdk_pixbuf_new(0, 1, 8, 16, 16);
+    if (icon) {
+        gdk_pixbuf_fill(icon, 0x487bc1ff);
+        gtk_window_set_icon(window, icon);
+        g_object_unref(icon);
+    }
+    g_signal_connect_data(window, "notify::title", (SignalHandler)native_title, NULL, NULL, 0);
+    g_signal_connect_data(window, "notify::icon", (SignalHandler)native_icon, NULL, NULL, 0);
+    native_title(window, NULL, NULL);
+    native_icon(window, NULL, NULL);
+    unsigned count = 0;
+    native_export_menu(bar, 0, &count);
+    fputs("M2_MENU_END\n", stderr);
+    return 0;
+}
+
 int main(int argc, char **argv) {
+    const char *chrome = getenv("M2_NATIVE_CHROME");
+    int native = chrome && !strcmp(chrome, "1");
     keyboard_mode = getenv("M2_GTK_KEYBOARD") && !strcmp(getenv("M2_GTK_KEYBOARD"), "1");
     int tree = keyboard_mode || (getenv("M2_GTK_MENU_TREE") && !strcmp(getenv("M2_GTK_MENU_TREE"), "1"));
     /* Fixture capacity only: eight shared slots minus the owning window.
@@ -146,13 +289,11 @@ int main(int argc, char **argv) {
         (getenv("M2_GTK_MENU") && !strcmp(getenv("M2_GTK_MENU"), "1"));
     int (*gtk_init_check)(int *, char ***);
     GtkWidget *(*gtk_window_new)(int);
-    void (*gtk_window_set_title)(GtkWidget *, const char *);
     void (*gtk_window_set_default_size)(GtkWidget *, int, int);
     void (*gtk_window_set_decorated)(GtkWidget *, int);
     void (*gtk_widget_show)(GtkWidget *);
 
     void (*gtk_widget_add_events)(GtkWidget *, int);
-    unsigned long (*g_signal_connect_data)(void *, const char *, SignalHandler, void *, void (*)(void *, void *), int);
     void (*gtk_main)(void);
     if (setenv("GDK_BACKEND", "wayland", 1)) return 1;
     void *gtk = dlopen("libgtk-3.so.0", RTLD_NOW | RTLD_LOCAL);
@@ -186,12 +327,15 @@ int main(int argc, char **argv) {
         LOAD(gtk_widget_add_tick_callback); LOAD(gtk_widget_queue_draw); LOAD(gtk_main_quit);
         LOAD(cairo_set_source_rgb); LOAD(cairo_paint);
     }
-    for (int i = 0; i < (menu_mode ? 1 : 2); ++i) {
+    if (native) remaining = 1;
+    for (int i = 0; i < (menu_mode || native ? 1 : 2); ++i) {
         GtkWidget *window = gtk_window_new(0);
         gtk_window_set_title(window, titles[i]);
         gtk_window_set_default_size(window, 128 + i * 32, 96);
-        gtk_window_set_decorated(window, getenv("M2_GTK_DECORATED") != NULL);
-        if (getenv("M2_GTK_HEADERBAR")) {
+        gtk_window_set_decorated(window, !native && getenv("M2_GTK_DECORATED") != NULL);
+        GtkWidget *content = NULL;
+        if (native && native_setup(gtk, window, &content, gtk_widget_show)) return 1;
+        if (!native && getenv("M2_GTK_HEADERBAR")) {
             GtkWidget *(*gtk_header_bar_new)(void);
             void (*gtk_window_set_titlebar)(GtkWidget *, GtkWidget *);
             LOAD(gtk_header_bar_new); LOAD(gtk_window_set_titlebar);
@@ -229,8 +373,8 @@ int main(int argc, char **argv) {
                 GtkWidget *(*gtk_box_new)(int, int), *(*gtk_button_new)(void);
                 void (*gtk_widget_grab_focus)(GtkWidget *);
                 LOAD(gtk_box_new); LOAD(gtk_button_new); LOAD(gtk_container_add); LOAD(gtk_widget_grab_focus);
-                GtkWidget *box=gtk_box_new(1,0);
-                gtk_container_add(window,box);
+                GtkWidget *box=content ? content : gtk_box_new(1,0);
+                if (!content) gtk_container_add(window,box);
                 for (int j=0;j<2;j++) {
                     controls[j]=gtk_button_new();
                     gtk_container_add(box,controls[j]);

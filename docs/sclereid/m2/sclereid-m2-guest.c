@@ -412,7 +412,23 @@ static void client_gone(struct wl_listener *listener, void *data) {
         if (held[i].buffer) fail("disconnect with occupied slot");
     wl_display_terminate(display);
 }
+static void transfer_client_gone(struct wl_listener *listener, void *client) {
+    wl_list_remove(&listener->link);
+    free(listener);
+    int source = drag.source && wl_resource_get_client(drag.source)==client;
+    int target = drag.target_device && wl_resource_get_client(drag.target_device)==client;
+    if (target) drag.target_device=NULL;
+    if (source || target) drag_end(!source);
+    if (selection_owner && wl_resource_get_client(selection_owner)==client) clear_selection(0);
+}
 static void client_created(struct wl_listener *listener, void *data) {
+    if (shared) {
+        struct wl_listener *watch=calloc(1,sizeof *watch);
+        if (!watch) { wl_client_post_no_memory(data); return; }
+        watch->notify=transfer_client_gone;
+        wl_client_add_destroy_listener(data,watch);
+        return;
+    }
     static struct wl_listener gone = { .notify = client_gone };
     wl_list_remove(&listener->link);
     wl_client_add_destroy_listener(data, &gone);
@@ -496,7 +512,7 @@ static int server(const char *socket_name) {
     alarm(0);
     if(root_geometry_mode && getenv("M2_REPORT_CAPACITY") && EMIT(capacity,Capacity,width,height,shared_output_scale)) fail("capacity send failed");
     if (animate || xdg) {
-        if (!shared) wl_display_add_client_created_listener(display, &created);
+        wl_display_add_client_created_listener(display, &created);
         int flags = fcntl(STDIN_FILENO, F_GETFL);
         if (flags < 0 || fcntl(STDIN_FILENO, F_SETFL, flags | O_NONBLOCK)) sysfail("host fd flags");
         acks = wl_event_loop_add_fd(wl_display_get_event_loop(display), STDIN_FILENO,
@@ -511,8 +527,11 @@ static int server(const char *socket_name) {
             if (held[i].buffer) wl_list_remove(&held[i].destroy.link);
         if (pending) wl_list_remove(&watch_buffer.link);
     }
-    if(shared) clear_selection(0);
-    if(shared) shared_frame_shutdown();
+    if (shared) {
+        drag_end(0);
+        clear_selection(0);
+        shared_frame_shutdown();
+    }
     wl_display_destroy_clients(display);
     wl_display_destroy(display);
     if (dma_table>=0) close(dma_table);
@@ -721,9 +740,15 @@ static int popup_fixture(void) {
     static void (*popup_ops[])(void)={(void(*)(void))popup_geometry,(void(*)(void))fixture_close};
     static const struct wl_callback_listener cb_ops={fixture_done};
     if (!fixture_base || wl_display_roundtrip(display)<0 || (output_scale!=1 && output_scale!=2)) fail("missing popup fixture globals");
-    for (int i=0; i<2; ++i) {
-        s[i]=wl_compositor_create_surface(compositor);
-        wl_surface_set_buffer_scale(s[i],output_scale);
+    int retired_done=0;
+    int remap=getenv("M2_POPUP_REMAP")!=NULL;
+    for (int pass=0; pass<2+remap; ++pass) {
+        int i=pass!=0;
+        if (pass<2) {
+            s[i]=wl_compositor_create_surface(compositor);
+            wl_surface_set_buffer_scale(s[i],output_scale);
+        }
+        state[i]=(struct fixture_role){0};
         xd[i]=wl_proxy_marshal_constructor(fixture_base,2,&shell_surface,NULL,s[i]);
         wl_proxy_add_listener(xd[i],configure,&state[i]);
         if (!i) role_proxy[i]=wl_proxy_marshal_constructor(xd[i],1,&shell_top,NULL);
@@ -741,9 +766,18 @@ static int popup_fixture(void) {
         if (i && !state[i].w) fail("missing popup geometry before surface configure");
         struct wl_buffer *b=fixture_buffer((i ? 24 : 64)*output_scale,(i ? 16 : 48)*output_scale);
         int done=0;
-        wl_callback_add_listener(wl_surface_frame(s[i]),&cb_ops,&done);
+        struct wl_callback *callback=wl_surface_frame(s[i]);
+        int retire=remap && pass==1;
+        wl_callback_add_listener(callback,&cb_ops,retire ? &retired_done : &done);
         wl_surface_attach(s[i],b,0,0); wl_surface_commit(s[i]);
-        while (!done) if (wl_display_dispatch(display)<0) fail("popup fixture frame");
+        if (retire) {
+            fixture_destroy_proxy(role_proxy[i]);
+            fixture_destroy_proxy(xd[i]);
+            if (wl_display_roundtrip(display)<0 || retired_done) fail("popup retired before ACK");
+            wl_callback_destroy(callback);
+        } else {
+            while (!done) if (wl_display_dispatch(display)<0) fail("popup fixture frame");
+        }
         wl_buffer_destroy(b);
     }
     for (int i=1; i>=0; --i) {
@@ -865,8 +899,11 @@ static int fixture(struct wl_buffer *b) {
     fprintf(stderr,"FIXTURE_PARENT_FIRST_DONE\n");
     wl_display_disconnect(display); return 0;
 }
+#include "sclereid-m2-raw.h"
 static void global(void *data, struct wl_registry *r, uint32_t name, const char *iface, uint32_t version) {
     (void)data; (void)version;
+    if(shared && getenv("M2_RAW") && version>=3 && !strcmp(iface,"wl_data_device_manager"))
+        raw_manager=wl_registry_bind(r,name,&wl_data_device_manager_interface,3);
     if(shared && !strcmp(iface,"wl_output")) wl_proxy_add_dispatcher(wl_registry_bind(r,name,&wl_output_interface,2),output_event,NULL,NULL);
     if(shared && !strcmp(iface,"wl_subcompositor")) fixture_sub=wl_registry_bind(r,name,&wl_subcompositor_interface,1);
     if(shared && !strcmp(iface,"wl_seat")) fixture_seat=wl_registry_bind(r,name,&wl_seat_interface,1);
@@ -978,6 +1015,7 @@ static int client(const char *socket_name) {
     struct wl_registry *r = wl_display_get_registry(display);
     if (!r || wl_registry_add_listener(r, &registry_ops, NULL) || wl_display_roundtrip(display) < 0 ||
         !shm || !compositor) fail("missing Wayland globals");
+    if (popup_mode && getenv("M2_RAW")) return raw_fixture();
     if (popup_mode) return getenv("M2_RESIZE_FIXTURE") ? resize_fixture() : popup_fixture();
     int fd = memfd_create("sclereid-shm", MFD_CLOEXEC);
     if (fd < 0 || ftruncate(fd, slots * PIXELS)) sysfail("create SHM pool");

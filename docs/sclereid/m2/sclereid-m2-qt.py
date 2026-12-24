@@ -117,8 +117,42 @@ def boot(work, vm, port):
     return c
 
 
-def run(work, iso, apks, qt):
-    cmd = prepare(work, iso, apks, qt, CLIENT)
+MANUAL_CLIENT = """from PySide6.QtWidgets import QApplication, QLineEdit
+from PySide6.QtCore import Qt, qVersion
+app = QApplication([])
+assert app.platformName() == 'wayland'
+class Field(QLineEdit):
+    def keyPressEvent(self, e):
+        if e.key() == Qt.Key_F4:
+            print('QT_MANUAL_QUIT', flush=True)
+            self.close()
+            return
+        if e.key() == Qt.Key_F2:
+            self.setMaximumSize(270, 155)
+            self.update()
+        if e.key() == Qt.Key_F3:
+            # Above the DAX slot: exercise the host cap, not the app maximum.
+            self.setMaximumSize(1600, 1200)
+            self.update()
+        super().keyPressEvent(e)
+    def closeEvent(self, e):
+        print('QT_CLOSE', flush=True)
+        super().closeEvent(e)
+w = Field()
+w.setContextMenuPolicy(Qt.NoContextMenu)
+w.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
+w.setMinimumSize(116, 62)
+w.setMaximumSize(310, 190)
+w.setPlaceholderText('F2: cap  F4: quit')
+w.resize(160, 80)
+w.show()
+print('QT_VERSION', qVersion(), flush=True)
+raise SystemExit(app.exec())
+"""
+
+
+def run(work, iso, apks, qt, manual=False):
+    cmd = prepare(work, iso, apks, qt, MANUAL_CLIENT if manual else CLIENT)
     with (work / "region").open("xb+") as f:
         f.truncate(M.REGION_BYTES)
         with (
@@ -128,9 +162,23 @@ def run(work, iso, apks, qt):
         ):
             c = boot(work, vm, port)
             vm.stdin.write(
-                b'(export XDG_RUNTIME_DIR=/tmp/m2 WAYLAND_DISPLAY=m2; set -- /dev/vport*p1; exec 3<>"$1"; M2_PRIVATE_CLIPBOARD=1 M2_GTK_KEYBOARD=1 M2_ROOT_GEOMETRY=1 M2_OUTPUT_SCALE=1 XKB_CONFIG_ROOT=/qt/usr/share/X11/xkb LD_LIBRARY_PATH=/tmp/bridge /tmp/bridge/bridge shared-popup <&3 >&3 & server=$!; for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; export QT_QPA_PLATFORM=wayland QT_WAYLAND_CLIENT_BUFFER_INTEGRATION=shm QT_WAYLAND_DISABLE_WINDOWDECORATION=1; (while test ! -f /tmp/start-reader; do sleep 0.1; done; chroot /qt /usr/bin/python3 /tmp/bridge/field.py reader; echo QT_READER_RC=$?) 3>&- & reader=$!; (while test ! -f /tmp/start-reader2; do sleep 0.1; done; chroot /qt /usr/bin/python3 /tmp/bridge/field.py reader target; echo QT_READER2_RC=$?) 3>&- & reader2=$!; chroot /qt /usr/bin/python3 /tmp/bridge/field.py 3>&-; echo QT_RC=$?; wait "$reader"; wait "$reader2"; wait "$server" && test ! -e /tmp/m2/m2 && test ! -e /tmp/m2/m2.lock && echo QT_CLEAN)\n'
+                b'(export XDG_RUNTIME_DIR=/tmp/m2 WAYLAND_DISPLAY=m2; set -- /dev/vport*p1; exec 3<>"$1"; M2_PRIVATE_CLIPBOARD=1 M2_GTK_KEYBOARD=1 M2_ROOT_GEOMETRY=1 M2_OUTPUT_SCALE=1 XKB_CONFIG_ROOT=/qt/usr/share/X11/xkb LD_LIBRARY_PATH=/tmp/bridge /tmp/bridge/bridge shared-popup <&3 >&3 & server=$!; for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; export QT_QPA_PLATFORM=wayland QT_WAYLAND_CLIENT_BUFFER_INTEGRATION=shm QT_WAYLAND_DISABLE_WINDOWDECORATION=1; '
+                + (b'' if manual else b'(while test ! -f /tmp/start-reader; do sleep 0.1; done; chroot /qt /usr/bin/python3 /tmp/bridge/field.py reader; echo QT_READER_RC=$?) 3>&- & reader=$!; (while test ! -f /tmp/start-reader2; do sleep 0.1; done; chroot /qt /usr/bin/python3 /tmp/bridge/field.py reader target; echo QT_READER2_RC=$?) 3>&- & reader2=$!; ')
+                + b'chroot /qt /usr/bin/python3 /tmp/bridge/field.py 3>&-; echo QT_RC=$?; '
+                + (b'' if manual else b'wait "$reader"; wait "$reader2"; ')
+                + b'wait "$server" && test ! -e /tmp/m2/m2 && test ! -e /tmp/m2/m2.lock && echo QT_CLEAN)\n'
             )
             guest = M.Channel(port, 1, M.pb.KEYBOARD)
+            if manual:
+                relay = runpy.run_path(str(Path(__file__).with_name("sclereid-m2-electron.py")))["manual_root"]
+                with M.menu_host([work / "window", "--menu-input-host"], work) as win:
+                    relay(guest, region, win, c, "QT")
+                vm.stdin.write(b"poweroff\n")
+                guest.expect_eof()
+                if vm.wait(20) != 0:
+                    raise RuntimeError("Qt VM shutdown failed")
+                print("QT_MANUAL_EXIT_OK", flush=True)
+                return
             try:
                 with M.menu_host([work / "window", "--menu-input-host"], work) as win:
                     host = M.Reader(win.stdout.fileno())
@@ -406,8 +454,9 @@ if __name__ == "__main__":
     p.add_argument("iso", type=Path)
     p.add_argument("--apks", type=Path, required=True)
     p.add_argument("--qt-apks", type=Path, required=True)
+    p.add_argument("--manual", action="store_true", help="physical input only; F2 tightens bounds, F3 relaxes them, F4 quits")
     a = p.parse_args()
     with tempfile.TemporaryDirectory(
         prefix="qt-", dir=os.environ["COMMANDCODE_SCRATCHPAD"]
     ) as d:
-        run(Path(d), a.iso.resolve(), a.apks.resolve(), a.qt_apks.resolve())
+        run(Path(d), a.iso.resolve(), a.apks.resolve(), a.qt_apks.resolve(), manual=a.manual)

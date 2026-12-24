@@ -98,3 +98,28 @@ Selected evidence is also in [`m2-final-evidence.txt`](m2-final-evidence.txt). I
 * **Unit and protocol regressions.** `swift test --scratch-path "$s/proto-swift"`: 89 XCTest tests, 0 failures. `python -m unittest -v session.test_session`: 12 tests passed. `sclereid-m2-transfer.py --check` passed (`TRANSFER_BOARD_POLICY_OK`, `TRANSFER_DRAG_ACCEPT_OK types=public.utf8-plain-text,dyn.ah62d4rv4gu8y6y4 entered=copy performed=true`, `TRANSFER_DRAG_FILE_URL_REJECT_OK`, `TRANSFER_CLEAN_OK`). Bridge rebuilt with `zig cc ... -Wall -Wextra -Werror`; temporary diagnostics removed before the final run; `m2-smoke` GTK4 retry and all final GTK4 runs used the cleaned build.
 * **Still separate from automated closeout:** physical/continuous operator drag and real-human fast menu reopen, Dock/multi-screen/fractional-scale/live hardware input, cross-boundary native Wayland DnD, raw-protocol negative selection cases, repeated disconnect recovery, and GPU/EGL (G1). No screenshots or physical scanout evidence are implied.
 * **Code-review follow-ups not hit by final runs:** a popup remap while a child popup or outstanding frame callback is still live, stale remap fields (`close_pending`/grab state), drag/selection teardown ordering when a client disconnects during a pending transfer, and poster cursor/button restoration on an abnormal process exit. These are recommended hardening/tests before relying on those exact edge interleavings; the verified slide/nested and desktop paths do not reproduce them.
+
+## M2 2026-12-23
+
+This update supersedes the open items above. Use the environment in [the manual acceptance guide](m2-manual.md#准备与启动), in `docs/sclereid/m2`. Run one desktop probe at a time. For GTK 4, `M2_GTK4_APKS` must contain the base packages and the files in `sclereid-m2-gtk4.lock`.
+
+```sh
+"$py" sclereid-m2.py --raw --apks "$gtk" "$iso"
+"$py" sclereid-m2.py --popup --apks "$apk" "$iso"
+"$py" sclereid-m2.py --shared --disconnect --output-scale 1 --apks "$apk" "$iso"
+for scale in 1 2; do
+  for mode in slide nested; do
+    "$py" sclereid-m2.py --gtk4 "$mode" --output-scale "$scale" --apks "${M2_GTK4_APKS:?}" "$iso"
+  done
+done
+"$py" sclereid-m2-dnd.py --native-dnd --check --apks "$gtk" "$iso"
+```
+
+- Real libwayland clients on Alpine: `RAW_SELECTION_OK`, `RAW_DRAG_REJECT_OK`, `RAW_DRAG_DEATH_OK`, `RAW_REENTER_OK`, `RAW_PORT_LOSS_OK`. Invalid/stale serials, malformed UTF-8, stalled sources, client exit and loss of the host port with both transfers pending. The stale offer yielded zero bytes; the fresh offer delivered exactly nine. The bridge cancels transfers before destroying resources and checks for leaked transfer state on reset.
+- `POPUP_REMAP_OK`: 65538 → 65539, slots 1 → 2, delayed ACK followed by `MOVE_OK`, `CLOSE_OK`, `DONE`, `POPUP_SMOKE_OK`. The remap guard also rejects a live child or pending close; this fixture exercises the outstanding callback, not the live-child rejection.
+- `--shared --disconnect`: three abrupt port losses on one VM, each with three unacknowledged slots. Recovered generations 2, 3 and 4 verified slot reuse, fresh IDs and stale input/ACK rejection; generation 4 reached `SHARED_OK` and normal shutdown.
+- Rebuilt the packaged bridge from the same source as the raw fixture. `swift test`: 50 passed. `python -B -m unittest session.test_session`: 13 passed.
+- `GTK4_MENU_OK` for slide and nested at both scales, activation and Escape in each run. Checked-in driver, locked runtime, Cairo, animations disabled, synthetic input. Integer guest scales do not test movement between physical displays.
+- [Native text COPY](m2-native-dnd.md): `DND_CHECK_OK` with real guest and AppKit callbacks driven by private pasteboard/test dragging information. This is a separate opt-in probe, not a change to the product session ABI.
+- Poster: Swift build and `--preflight` passed. On normal exit, posting failure or handled INT/TERM/HUP/QUIT it attempts to release its own synthetic button and restore the cursor. No guarantee for SIGKILL or a system crash. No foreground gesture was injected for this check.
+- **Operator acceptance remains unclaimed.** [Commands, actions and expected results](m2-manual.md) cover Qt/Electron continuous resize and quit, Dock, physical input, rapid GTK reopen, edges, mixed displays and TextEdit round trip. Qt and Electron require their own runtime assets; the GTK cache alone is insufficient.

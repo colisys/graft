@@ -423,11 +423,16 @@ private func receiveXDG() {
 // or trailing delimiter. One texel per logical point. x/y and MOVE dx dy use
 // right/down-positive points relative to parent content and current origin respectively.
 // CLOSE removes only the popup; EOF closes any remaining windows.
-private func popupHeader() -> [Substring]? {
+private func popupHeader(input: Bool = false) -> [Substring]? {
     var bytes = Data()
+    var limit = 128
     while let byte = readBytes(1)?.first {
         if byte == 10 { return String(decoding: bytes, as: UTF8.self).split(separator: " ") }
-        guard (32...126).contains(byte), bytes.count < 128 else { fail("invalid popup header") }
+        if input && bytes.count == 128 {
+            let command = String(decoding: bytes.prefix(while: { $0 != 32 }), as: UTF8.self)
+            if ["TREE_TITLE", "TREE_ICON", "TREE_MENU"].contains(command) { limit = 4 * 1024 * 1024 }
+        }
+        guard (32...126).contains(byte), bytes.count < limit else { fail("invalid popup header") }
         bytes.append(byte)
     }
     guard bytes.isEmpty else { fail("EOF in popup header") }
@@ -1016,8 +1021,79 @@ private final class MenuTree: NSObject, NSWindowDelegate {
         }
     }
 
+    private var treeTitle: String?
+    private var pendingMenu: [NSMenu] = []
+    private var nativeMenu: NSMenu?
+    private var nativeClose = false
+
+    func setTitle(_ title: String) {
+        treeTitle = title
+        nodes[0]?.win.title = title
+    }
+
+    func setIcon(_ data: Data) {
+        guard data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]),
+              let icon = NSImage(data: data), icon.isValid else { fail("invalid tree PNG") }
+        NSApp.applicationIconImage = icon
+    }
+
+    private func makeMenuBar() -> NSMenu {
+        let bar = NSMenu()
+        bar.autoenablesItems = false
+        let appItem = bar.addItem(withTitle: "Sclereid", action: nil, keyEquivalent: "")
+        appItem.submenu = NSMenu(title: "Sclereid")
+        return bar
+    }
+
+    func addMenuItem(depth: Int, id: Int, enabled: Bool, label: String) {
+        if pendingMenu.isEmpty { pendingMenu = [makeMenuBar()] }
+        guard depth < pendingMenu.count else { fail("missing tree menu parent") }
+        pendingMenu.removeLast(pendingMenu.count - depth - 1)
+        let item = pendingMenu[depth].addItem(withTitle: label,
+            action: id == 0 ? nil : #selector(menuAction(_:)), keyEquivalent: "")
+        if id == 0 {
+            let submenu = NSMenu(title: label)
+            submenu.autoenablesItems = false
+            item.submenu = submenu
+            pendingMenu.append(submenu)
+        } else {
+            item.target = self
+            item.tag = id
+        }
+        item.isEnabled = enabled
+    }
+
+    func finishMenu() {
+        nativeMenu = pendingMenu.first ?? makeMenuBar()
+        pendingMenu.removeAll()
+        if nodes[0] != nil { applyNativeMenu() }
+    }
+
+    private func applyNativeMenu() {
+        guard let nativeMenu, let bar = NSApp.mainMenu, let windows = NSApp.windowsMenu,
+              let windowItem = bar.items.first(where: { $0.submenu === windows }) else { return }
+        while bar.index(of: windowItem) > 1 { bar.removeItem(at: 1) }
+        for item in nativeMenu.items.dropFirst() {
+            nativeMenu.removeItem(item)
+            bar.insertItem(item, at: bar.index(of: windowItem))
+        }
+    }
+
+    @objc private func menuAction(_ item: NSMenuItem) {
+        if item.isEnabled { report("MENU_ACTION \(item.tag)") }
+    }
+
+    func enableNativeClose() {
+        guard let root = nodes[0]?.win as? MenuInputRoot else { fail("missing input root") }
+        nativeClose = true
+        root.styleMask.insert(.closable)
+        root.standardWindowButton(.closeButton)?.isHidden = false
+        root.standardWindowButton(.closeButton)?.isEnabled = true
+    }
+
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        false // Only runner EOF tears down the root; never ask the guest to close.
+        if nativeClose, sender === nodes[0]?.win { report("INPUT 0 C 0 0") }
+        return false
     }
 
     func nativeResize(_ size: NSSize) {
@@ -1238,6 +1314,8 @@ private final class MenuTree: NSObject, NSWindowDelegate {
             win = openWindow(view, inputDelegate: input ? self : nil)
             if let inputView = view as? MenuInputView {
                 knownSize = size
+                if let treeTitle { win.title = treeTitle }
+                applyNativeMenu()
                 if let root = win as? MenuInputRoot { applyLimits(root) }
                 // AppKit can consume Command chord releases before NSResponder.keyUp.
                 keyUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyUp) { [weak win, weak inputView] event in
@@ -1356,12 +1434,51 @@ private final class MenuTree: NSObject, NSWindowDelegate {
 private func receiveMenuTree(input: Bool = false) {
     let host = MenuTree(input: input)
     var privateBoard: NSPasteboard?, importedCount: Int?
-    while let f = popupHeader() {
+    while let f = popupHeader(input: input) {
         func number(_ i: Int, _ range: ClosedRange<Int>) -> Int {
             guard let v = Int(f[i]), range.contains(v) else { fail("invalid tree argument \(f[i])") }
             return v
         }
+        func hex(_ i: Int) -> Data {
+            let bytes = f[i].utf8
+            guard bytes.count.isMultiple(of: 2) else { fail("invalid tree hex") }
+            var data = Data(capacity: bytes.count / 2)
+            var high: UInt8?
+            for byte in bytes {
+                let digit: UInt8
+                switch byte {
+                case 48...57: digit = byte - 48
+                case 65...70: digit = byte - 55
+                case 97...102: digit = byte - 87
+                default: fail("invalid tree hex")
+                }
+                if let value = high { data.append(value << 4 | digit); high = nil }
+                else { high = digit }
+            }
+            return data
+        }
+        func text(_ i: Int) -> String {
+            guard let value = String(data: hex(i), encoding: .utf8) else { fail("invalid tree UTF-8") }
+            return value
+        }
         switch (f.first, f.count) {
+        case ("TREE_TITLE", 2) where input:
+            let title = text(1)
+            DispatchQueue.main.sync { host.setTitle(title); report("TREE_TITLE_OK") }
+        case ("TREE_ICON", 2) where input:
+            let data = hex(1)
+            DispatchQueue.main.sync { host.setIcon(data); report("TREE_ICON_OK") }
+        case ("TREE_MENU", 5) where input:
+            let depth = number(1, 0...Int.max), id = number(2, 0...8), enabled = number(3, 0...1) == 1
+            let label = text(4)
+            DispatchQueue.main.sync {
+                host.addMenuItem(depth: depth, id: id, enabled: enabled, label: label)
+                report("TREE_MENU_OK")
+            }
+        case ("TREE_MENU_END", 1) where input:
+            DispatchQueue.main.sync { host.finishMenu(); report("TREE_MENU_END_OK") }
+        case ("TREE_NATIVE_CLOSE", 1) where input:
+            DispatchQueue.main.sync { host.enableNativeClose(); report("TREE_NATIVE_CLOSE_OK") }
         case ("BOARD_IMPORT", 2) where input, ("BOARD_NATIVE", 2) where input:
             guard let data = Data(base64Encoded: String(f[1])), data.count <= 96,
                   let text = String(data:data, encoding:.utf8), !text.contains("\0") else { fail("invalid private clipboard") }

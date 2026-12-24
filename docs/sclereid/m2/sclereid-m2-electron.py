@@ -3,6 +3,7 @@
 Zig, Swift and Python protobuf. Supply --runtime for offline reuse; only a
 fresh runtime install requires QEMU user networking and Alpine edge packages.
 Run: python3 sclereid-m2-electron.py ALPINE.iso --apks M2_BUILD_APKS --runtime electron.ext4
+Build a reusable runtime disk once: python3 sclereid-m2-electron.py --prepare-runtime electron.ext4 ALPINE.iso
 All transient host artifacts are kept under COMMANDCODE_SCRATCHPAD.
 """
 
@@ -10,6 +11,8 @@ import argparse
 import mmap
 import os
 import runpy
+import selectors
+import shutil
 import socket
 import tempfile
 import threading
@@ -18,28 +21,235 @@ from pathlib import Path
 from types import SimpleNamespace
 
 M = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("sclereid-m2.py"))))
+ELECTRON_VERSION = "43.9.1"
+EDGE_REPO = "https://dl-cdn.alpinelinux.org/alpine/edge"
 APP = """const {app,BrowserWindow}=require('electron');
 app.whenReady().then(async()=>{
- const win=new BrowserWindow({width:240,height:160,minWidth:180,minHeight:144,useContentSize:true,autoHideMenuBar:true}); win.removeMenu();
+ const win=new BrowserWindow({frame:!manual,title:'Electron',width:240,height:160,minWidth:180,minHeight:144,useContentSize:true,autoHideMenuBar:true}); win.removeMenu();
+ if (manual) {
+   const title=()=>console.log('M2_TITLE '+Buffer.from(win.getTitle() || 'Electron').toString('hex'));
+   win.on('page-title-updated',()=>setImmediate(()=>{if(!win.isDestroyed()) title()}));
+   title();
+ }
  const html=`<style>*{margin:0}body{background:#204060}i{position:fixed;width:12px;height:12px;background:#d02040}b{position:fixed;right:0;bottom:0;width:12px;height:12px;background:#308050}#pulse{position:fixed;left:100px;top:80px;width:10px;height:10px}</style><em id="pulse"></em><script>let n=0;function paint(){pulse.style.background=++n%2?"#123456":"#654321";requestAnimationFrame(paint)}paint()</script><i></i><b></b><button style="position:absolute;left:40px;top:40px;width:80px;height:32px" onclick="document.title='fixture-quit'">Quit</button>`;
- await win.loadURL('data:text/html,'+encodeURIComponent(html));
+ let timer,closing=false;
+ win.on('close',()=>{closing=true;console.log('BROWSER_CLOSE')});
+ win.on('closed',()=>{clearInterval(timer);console.log('BROWSER_CLOSED')});
+ try{await win.loadURL('data:text/html,'+encodeURIComponent(html))}
+ catch(error){if(!closing)throw error;return}
+ if(closing)return;
  win.on('page-title-updated',(_,title)=>{if(title==='fixture-quit'){console.log('FIXTURE_QUIT');app.quit()}});
  console.log('ELECTRON_VERSION='+process.versions.electron);
  const inset=win.getSize()[1]-win.getContentSize()[1];console.log('CHROME='+inset);
- let stage=0,busy=false; const timer=setInterval(async()=>{if(busy)return;busy=true;
- try{const size=await win.webContents.executeJavaScript('[innerWidth,innerHeight,devicePixelRatio].join("x")');
- if(size===[`320x${280-inset}x1`,`360x${240-inset}x1`,'300x210x1'][stage]){
- console.log('VIEW='+size);stage++;if(stage===1)setTimeout(()=>{console.log('CALL=setSize');win.setSize(360,240)},800);
- if(stage===2)setTimeout(()=>{console.log('CALL=setContentSize');win.setContentSize(300,210)},800);
- if(stage===3)clearInterval(timer)}}finally{busy=false}},100);
- win.on('close',()=>console.log('BROWSER_CLOSE'));win.on('closed',()=>{clearInterval(timer);console.log('BROWSER_CLOSED')});
+ if (manual) {
+   win.webContents.on('before-input-event', (event, input) => {
+     if (input.type==='keyDown' && input.key==='F4') {
+       event.preventDefault(); console.log('FIXTURE_QUIT'); app.quit();
+     }
+   });
+ }
+ let stage=0,busy=false,last='';
+ timer=setInterval(async()=>{if(busy||closing)return;busy=true;
+  try{const size=await win.webContents.executeJavaScript('[innerWidth,innerHeight,devicePixelRatio].join("x")');
+  if(manual){if(size!==last){console.log('VIEW='+size);last=size}return}
+  if(size===[`320x${280-inset}x1`,`360x${240-inset}x1`,'300x210x1'][stage]){
+  console.log('VIEW='+size);stage++;if(stage===1)setTimeout(()=>{console.log('CALL=setSize');win.setSize(360,240)},800);
+  if(stage===2)setTimeout(()=>{console.log('CALL=setContentSize');win.setContentSize(300,210)},800);
+  if(stage===3)clearInterval(timer)}}catch(error){if(!closing)throw error}finally{busy=false}},100);
 });app.on('window-all-closed',()=>app.quit());"""
 
 
-def run(work, iso, packages, runtime):
+def manual_root(guest, region, win, console, toolkit):
+    """Single scale-one root, shared with the Qt driver. No generated input."""
+    host = M.Reader(win.stdout.fileno())
+    root = None
+    seq = 0
+    closed = False
+    previous = None
+    markers = set()
+    exit_line = toolkit + '_RC=0'
+    clean = 'QT_CLEAN' if toolkit == 'QT' else 'BRIDGE_CLEAN'
+    required = ({'QT_MANUAL_QUIT', 'QT_CLOSE'} if toolkit == 'QT' else
+                {'BROWSER_CLOSE', 'BROWSER_CLOSED'})
+
+    def forward(line):
+        kind, target, op, a, b = line.split()
+        if (kind, target) != ('INPUT', '0') or root is None:
+            raise ValueError(line)
+        if closed:
+            return
+        if op not in ('M', 'K'):
+            print(line, flush=True)
+        guest.send_commands(f'I {root} {op} {a} {b}\n'.encode())
+
+    def command(line, expected, data=b''):
+        if line:
+            buf = memoryview(line.encode() + b'\n' + data)
+            while buf:
+                written = win.stdin.write(buf)
+                if not written:
+                    raise EOFError('AppKit stdin')
+                buf = buf[written:]
+        deadline = time.monotonic() + 15
+        while True:
+            reply = host.until(b'\n', max(0, deadline-time.monotonic())).decode()
+            if reply == expected:
+                return
+            forward(reply)
+
+    def serial(timeout=0):
+        line = console.until(b'\n', timeout).decode(errors='replace').strip().removeprefix('localhost:~# ')
+        print('serial:', line, flush=True)
+        if toolkit == 'ELECTRON' and not closed and line.startswith('M2_TITLE '):
+            M.native_metadata(line, command)
+        if line.startswith(toolkit + '_RC=') and line != exit_line:
+            raise RuntimeError(line)
+        if line in required or line == exit_line or line == clean:
+            markers.add(line)
+
+    # A stationary Qt widget may produce no frames at all. Poll input and
+    # serial independently, including records read ahead during host replies.
+    with selectors.DefaultSelector() as sel:
+        readers = (host, guest, console)
+        for reader in readers:
+            sel.register(reader.fd, selectors.EVENT_READ, reader)
+        deadline = time.monotonic() + 60
+        while not closed or exit_line not in markers:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError('manual startup or shutdown')
+            buffered = any(b'\n' in r.buffer for r in readers)
+            for key, _ in sel.select(0 if buffered else min(remaining, 60)):
+                reader = key.data
+                chunk = reader.read()
+                if chunk == b'':
+                    raise EOFError('manual session interrupted')
+                reader.buffer += chunk or b''
+            if b'\n' in host.buffer:
+                forward(host.until(b'\n', 0).decode())
+            if b'\n' in console.buffer:
+                serial()
+                if exit_line in markers:
+                    deadline = min(deadline, time.monotonic()+15)
+            if b'\n' not in guest.buffer:
+                continue
+            pkt = guest.until(b'\n', 0).decode().split()
+            if pkt[0] == 'OPEN' and root is None:
+                _, root = pkt
+            elif pkt[:2] == ['LIMITS', root]:
+                print(*pkt, flush=True)
+                command('TREE_LIMITS ' + ' '.join(pkt[2:]), 'TREE_LIMITS_OK')
+            elif pkt[:2] == ['MOVE', root] and seq and not closed and len(pkt) == 3:
+                press = int(pkt[2])
+                if not 0 < press <= 0x7fffffff:
+                    raise ValueError(pkt)
+                command(f'TREE_BEGIN_MOVE {press}', f'TREE_BEGIN_MOVE_OK {press}')
+            elif pkt == ['CLOSED', root]:
+                print(*pkt, flush=True)
+                closed = True
+                deadline = time.monotonic() + 15
+            elif pkt[:2] == ['PIXELS', root] and not closed:
+                n, slot, w, h, scale = map(int, pkt[2:7])
+                if n != seq+1 or scale != 1 or not 0 <= slot < 8 or w > 896 or h > 720:
+                    raise ValueError(pkt)
+                seq = n
+                rect = M.root_content_rect(w, h, pkt[7:11])
+                x, y, cw, ch = rect
+                gen = int(pkt[11])
+                marker = M.MARKER[:-1] + bytes([M.MARKER[-1]+slot])
+                offset = region.find(marker)
+                start = offset + len(marker)
+                frame = region[start:start+w*h*4]
+                if offset < 0 or offset % 4096 or len(frame) != w*h*4:
+                    raise ValueError('invalid manual DAX frame')
+                if seq == 1:
+                    command(f'PARENT {cw} {ch}', 'PARENT_OK', M.initial_root_pixels(frame, w, h, rect))
+                    if toolkit == 'ELECTRON':
+                        command('TREE_NATIVE_CLOSE', 'TREE_NATIVE_CLOSE_OK')
+                command(f'TREE_FRAME 0 {w} {h} {x} {y} {cw} {ch} {gen}', 'TREE_FRAME_OK 0', frame)
+                guest.send('surfaceAck', surface=root, sequence=n)
+                if previous != (w, h, rect, gen):
+                    print(f'FRAME seq={n} gen={gen} buffer={w}x{h} geometry={cw}x{ch}', flush=True)
+                    previous = w, h, rect, gen
+                if seq == 1:
+                    print(toolkit + '_MANUAL_READY: F4 to quit', flush=True)
+                    if exit_line not in markers:
+                        deadline = float('inf')
+            else:
+                raise ValueError(pkt)
+    if not seq or not required <= markers:
+        raise RuntimeError(f'Unexpected shutdown: missing {required - markers}')
+    guest.send('stop')
+    if guest.until(b'\n', 15) != b'DONE':
+        raise ValueError('missing DONE')
+    deadline = time.monotonic() + 15
+    while clean not in markers:
+        serial(max(0, deadline-time.monotonic()))
+    win.stdin.close()
+    command(None, 'CLEANUP_OK')
+    if win.wait(10) != 0:
+        raise RuntimeError('AppKit cleanup failed')
+    print('DONE CLEANUP_OK', flush=True)
+
+
+def prepare_runtime(work, iso, destination):
+    """Boot the pinned ISO and build a reusable Alpine edge + Electron disk."""
+    M.verify(iso, M.ISO_SHA)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    part = destination.with_name(destination.name + ".part")
+    part.unlink(missing_ok=True)
+    with part.open("xb") as disk:
+        disk.truncate(1536 << 20)
+    cmd = M.vm_command(work, iso, block_payload=True)
+    cmd[cmd.index("-nic") + 1] = "user,model=virtio-net-pci"
+    cmd[cmd.index("-m") + 1] = "4G,slots=1,maxmem=5G"
+    cmd += ["-smp", "2", "-drive", "if=virtio,format=raw,file=" + str(part).replace(",", ",,")]
+    ok = False
+    with M.child(cmd, work) as vm:
+        c = M.Reader(vm.stdout.fileno())
+        c.until(b"localhost login:", 120)
+        vm.stdin.write(b"root\n")
+        c.until(b"localhost:~# ", 10)
+        vm.stdin.write(b"stty -echo\n")
+        c.until(b"localhost:~# ", 10)
+
+        def step(sh, marker, timeout):
+            vm.stdin.write((sh + " && echo " + marker + " || echo PROBE_STEP_FAILED\n").encode())
+            deadline = time.monotonic() + timeout
+            while True:
+                line = c.until(b"\n", max(0, deadline - time.monotonic())).decode(errors="replace").strip()
+                print(line, flush=True)
+                if line.removeprefix("localhost:~# ") == marker:
+                    c.until(b"localhost:~# ", 10)
+                    return
+                if line == "PROBE_STEP_FAILED":
+                    raise RuntimeError(marker)
+
+        step(
+            "modprobe ext4 && modprobe virtio_blk && mdev -s && apk add --no-network e2fsprogs && mkfs.ext4 -F /dev/vda && mkdir -p /edge && mount /dev/vda /edge",
+            "EDGE_MOUNTED",
+            120,
+        )
+        step(
+            "modprobe virtio_net && ip link set eth0 up && udhcpc -q -n -i eth0 && mkdir -p /edge/etc/apk/keys && cp /etc/apk/keys/* /edge/etc/apk/keys && for repo in main community testing; do echo " + EDGE_REPO + "/$repo; done >/tmp/repos && apk --root /edge --initdb --repositories-file /tmp/repos add alpine-base electron=" + ELECTRON_VERSION + "-r1 xkeyboard-config font-dejavu",
+            "ELECTRON_INSTALLED",
+            900,
+        )
+        step("sync && umount /edge", "EDGE_SYNCED", 60)
+        vm.stdin.write(b"poweroff\n")
+        if vm.wait(timeout=30) != 0:
+            raise RuntimeError("runtime VM shutdown failed")
+        ok = True
+    if not ok:
+        part.unlink(missing_ok=True)
+        raise RuntimeError("runtime image was not synced")
+    part.replace(destination)
+
+
+def run(work, iso, packages, runtime, manual=False):
     M.verify(iso, M.ISO_SHA)
     M.build(work, packages, False)
-    (work / "bundle/app.js").write_text(APP)
+    (work / "bundle/app.js").write_text(f"const manual={str(manual).lower()};\n" + APP)
     M.sp.run(
         ["bsdtar", "-czf", work / "guest.tar", "-C", work / "bundle", "."], check=True
     )
@@ -118,7 +328,7 @@ def run(work, iso, packages, runtime):
             )
             if not cached:
                 step(
-                    "modprobe virtio_net && ip link set eth0 up && udhcpc -q -n -i eth0 && mkdir -p /edge/etc/apk/keys && cp /etc/apk/keys/* /edge/etc/apk/keys && for repo in main community testing; do echo https://mirrors.ustc.edu.cn/alpine/edge/$repo; done >/tmp/repos && apk --root /edge --initdb --repositories-file /tmp/repos add alpine-base electron=42.11.18-r0 xkeyboard-config font-dejavu",
+                    "modprobe virtio_net && ip link set eth0 up && udhcpc -q -n -i eth0 && mkdir -p /edge/etc/apk/keys && cp /etc/apk/keys/* /edge/etc/apk/keys && for repo in main community testing; do echo " + EDGE_REPO + "/$repo; done >/tmp/repos && apk --root /edge --initdb --repositories-file /tmp/repos add alpine-base electron=" + ELECTRON_VERSION + "-r1 xkeyboard-config font-dejavu",
                     "ELECTRON_INSTALLED",
                     360,
                 )
@@ -130,8 +340,20 @@ def run(work, iso, packages, runtime):
             )
             vm.stdin.write(
                 (b'(export WAYLAND_DEBUG=server; ' if os.environ.get("M2_WAYLAND_DEBUG") else b"( ")
-                + b'export XDG_RUNTIME_DIR=/tmp/m2 WAYLAND_DISPLAY=m2; set -- /dev/vport*p1; exec 3<>"$1"; M2_OUTPUT_SCALE=1 M2_GTK_KEYBOARD=1 M2_ROOT_GEOMETRY=1 LD_LIBRARY_PATH=/tmp/bridge XKB_CONFIG_ROOT=/edge/usr/share/X11/xkb /tmp/bridge/bridge shared-popup <&3 >&3 & server=$!; for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; M2_RESIZE_FIXTURE=1 LD_LIBRARY_PATH=/tmp/bridge /tmp/bridge/bridge client-popup && echo ZOOM_FIXTURE_OK || exit 1; chroot /edge chown probe /tmp/m2/m2; chroot /edge su probe -s /bin/sh -c "id; ls -ld /tmp /tmp/m2 /tmp/m2/m2; electron --ozone-platform=wayland --disable-gpu --disable-features=WaylandTextInputV3 /tmp/bridge/app.js" 3>&-; echo ELECTRON_RC=$?; wait "$server" && test ! -e /tmp/m2/m2 && echo BRIDGE_CLEAN)\n'
+                + b'export XDG_RUNTIME_DIR=/tmp/m2 WAYLAND_DISPLAY=m2; set -- /dev/vport*p1; exec 3<>"$1"; M2_OUTPUT_SCALE=1 M2_GTK_KEYBOARD=1 M2_ROOT_GEOMETRY=1 LD_LIBRARY_PATH=/tmp/bridge XKB_CONFIG_ROOT=/edge/usr/share/X11/xkb /tmp/bridge/bridge shared-popup <&3 >&3 & server=$!; for i in 1 2 3 4 5; do test -S /tmp/m2/m2 && break; sleep 1; done; '
+                + (b'' if manual else b'M2_RESIZE_FIXTURE=1 LD_LIBRARY_PATH=/tmp/bridge /tmp/bridge/bridge client-popup && echo ZOOM_FIXTURE_OK || exit 1; ')
+                + b'chroot /edge chown probe /tmp/m2/m2; chroot /edge su probe -s /bin/sh -c "id; ls -ld /tmp /tmp/m2 /tmp/m2/m2; electron --ozone-platform=wayland --disable-gpu --disable-features=WaylandTextInputV3 /tmp/bridge/app.js" 3>&-; echo ELECTRON_RC=$?; wait "$server" && test ! -e /tmp/m2/m2 && echo BRIDGE_CLEAN)\n'
             )
+            if manual:
+                guest = M.Channel(port, 1, M.pb.KEYBOARD)
+                with M.menu_host([work / "window", "--menu-input-host"], work) as win:
+                    manual_root(guest, region, win, c, 'ELECTRON')
+                vm.stdin.write(b"poweroff\n")
+                guest.expect_eof()
+                if vm.wait(timeout=20) != 0:
+                    raise RuntimeError("Electron VM shutdown failed")
+                print("ELECTRON_MANUAL_EXIT_OK", flush=True)
+                return
             # Drain serial alongside the frame port, so startup errors remain visible
             # even when a failed client never produces OPEN or PIXELS.
             transcript = []
@@ -523,7 +745,7 @@ def exercise(guest, region, win, transcript, final_view, clean, exited):
         raise TimeoutError("bridge cleanup")
     evidence = transcript
     for marker in [
-        "ELECTRON_VERSION=42.11.18",
+        f"ELECTRON_VERSION={ELECTRON_VERSION}",
         f"VIEW=320x{280 - inset}x1",
         "CALL=setSize",
         f"VIEW=360x{240 - inset}x1",
@@ -552,7 +774,16 @@ if __name__ == "__main__":
         type=Path,
         help="offline reuse of electron.ext4 from a previous EDGE_SYNCED run",
     )
+    parser.add_argument("--manual", action="store_true", help="physical input only; click Quit or press F4 to exit")
+    parser.add_argument(
+        "--prepare-runtime",
+        type=Path,
+        metavar="DISK",
+        help="build a reusable Alpine edge + Electron runtime disk (requires network) and exit",
+    )
     args = parser.parse_args()
+    if args.manual and os.environ.get("M2_DESKTOP") in ("1", "quit"):
+        parser.error("unset M2_DESKTOP for --manual")
     if os.environ.get("M2_DESKTOP") in ("1", "quit"):
         M.sp.run(["swift", "-module-cache-path", os.environ.get("CLANG_MODULE_CACHE_PATH", os.environ["COMMANDCODE_SCRATCHPAD"]+"/clang-cache"),
                   Path(__file__).with_name("sclereid-m2-post.swift"), "--preflight"],check=True)
@@ -562,9 +793,14 @@ if __name__ == "__main__":
     print(work, flush=True)
     os.environ.setdefault("ZIG_GLOBAL_CACHE_DIR", str(work / "zig-cache"))
     os.environ.setdefault("CLANG_MODULE_CACHE_PATH", str(work / "clang-cache"))
+    if args.prepare_runtime:
+        prepare_runtime(work, args.iso.resolve(), args.prepare_runtime.expanduser().resolve())
+        print(f"RUNTIME_OK {args.prepare_runtime.expanduser().resolve()}", flush=True)
+        raise SystemExit(0)
     run(
         work,
         args.iso.resolve(),
         args.apks.resolve() if args.apks else None,
         args.runtime.resolve(strict=True) if args.runtime else None,
+        manual=args.manual,
     )

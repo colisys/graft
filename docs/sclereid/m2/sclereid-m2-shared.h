@@ -432,7 +432,9 @@ static void seat_input(unsigned id,char op,int x,int y) {
     }
     int button=op=='B' ? BTN_LEFT : strchr("DQU",op) ? BTN_RIGHT : op=='P' ? x : 0;
     int down=op=='B' ? x : op=='P' ? y : op=='D' || op=='Q';
+    if(keyboard_mode && op=='F') probe_enable(id);
     if(drag.source && !drag.dropped) {
+        if(drag.exporting && op=='M') return;
         if(op=='M') { drag_motion(id,x,y); return; }
         if(button==BTN_LEFT && !down) drag_release();
         if(op=='L') drag_end(1);
@@ -1158,6 +1160,10 @@ static int shared_dispatch(const void *iface, void *target, uint32_t op, const s
         return 0;
     } else if (popup_mode && iface==&shell_surface && op==2 && !p->top && a[1].o) {
         int recreate=p->parent_id != 0;
+        if (recreate && (p->close_pending || popup_child(p->id))) {
+            wl_resource_post_error(r,0,"popup remapped before its children closed");
+            return 0;
+        }
         if (!place_popup(p,wl_resource_get_user_data((void *)a[1].o),wl_resource_get_user_data((void *)a[2].o))) goto invalid;
         if (recreate) {
             if ((next_id & 0xffff) == 0xffff) {
@@ -1178,6 +1184,10 @@ static int shared_dispatch(const void *iface, void *target, uint32_t op, const s
                 p->busy=0;
                 p->frame_slot=0;
             }
+            end_grab(p);
+            blur(p);
+            cancel_repaint(p);
+            if (p->submitted_cb) wl_resource_destroy(p->submitted_cb);
             p->id=++next_id;
             p->seq=p->serial=p->configured=p->acked_gen=0;
             p->dismissed=0;
@@ -1208,6 +1218,8 @@ static int shared_dispatch(const void *iface, void *target, uint32_t op, const s
             if (a[2].i<=0 || a[3].i<=0) goto invalid;
             for (int i=0;i<4;i++) p->pending_geometry[i]=a[i].i;
         }
+        return 0;
+    } else if (iface==&shell_top && (op==4 || (op>=9 && op<=13))) {
         return 0;
     } else if (iface==&shell_top && op==5) {
         if (keyboard_mode && !grab && pointer_focus==p && pressed && p->move_press>0 &&
@@ -1247,10 +1259,13 @@ static void shared_reset(void) {
     for (int i = 0; i < NSURF; ++i) {
         struct shared_surface *p = &windows[i];
         if (p->s || p->xd || p->top || p->popup || p->cb || p->submitted_cb || p->deferred_cb || p->sub || p->sub_parent || p->base || p->visible || p->cached || p->buf) fail("live Wayland resource after teardown");
-        abandoned += p->busy;
+        abandoned += p->busy + (retired_frames[i].slot!=0);
         *p = (struct shared_surface){0};
     }
     memset(retired_frames, 0, sizeof retired_frames);
+    if (!wl_list_empty(&selection_devices) || selection_owner || selection_io || selection_timer || selection_fd>=0 ||
+        drag.source || drag.origin || drag.target || drag.target_device || drag.offer || drag.io || drag.timer || drag.fd>=0)
+        fail("live data transfer after teardown");
     if (!wl_list_empty(&devices) || grab || trigger || pointer_focus || key_focus || pressed || right_down || extra_down)
         fail("live seat state after teardown");
     for (size_t i = 0; i < sizeof held_keys; ++i)
@@ -1379,7 +1394,7 @@ static void shared_command(void) {
             windows[i].ack_pending=0;
             shared_ack_finish(&windows[i]);
         }
-        for(int i=0;i<NSURF;i++) if(windows[i].s || windows[i].sub || windows[i].busy || windows[i].deferred) fail("STOP with live surface");
+        for(int i=0;i<NSURF;i++) if(windows[i].s || windows[i].sub || windows[i].busy || windows[i].deferred || retired_frames[i].slot) fail("STOP with live surface");
         wl_display_terminate(display); return;
     }
     if(command.which_payload!=TAG(surfaceAck)) fail("invalid shared command");

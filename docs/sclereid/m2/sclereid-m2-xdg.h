@@ -37,7 +37,10 @@ static const struct wl_message top_requests[] = {
     {"show_window_menu", "ouii", (const struct wl_interface *[]){ &wl_seat_interface, NULL, NULL, NULL }},
     {"move", "ou", (const struct wl_interface *[]){ &wl_seat_interface, NULL }},
     {"resize", "ouu", (const struct wl_interface *[]){ &wl_seat_interface, NULL, NULL }},
-    {"set_max_size", "ii", NULL}, {"set_min_size", "ii", NULL}
+    {"set_max_size", "ii", NULL}, {"set_min_size", "ii", NULL},
+    {"set_maximized", "", NULL}, {"unset_maximized", "", NULL},
+    {"set_fullscreen", "?o", (const struct wl_interface *[]){ &wl_output_interface }},
+    {"unset_fullscreen", "", NULL}, {"set_minimized", "", NULL}
 };
 static const struct wl_message top_events[] = { {"configure", "iia", NULL}, {"close", "", NULL} };
 #define SHELL_INTERFACE(name, requests, events) \
